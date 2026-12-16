@@ -8,11 +8,15 @@
 <meta name="description" content="Rated by Kurt: honest ratings for sleep, saunas, spas, massages and recovery gear, plus the books and podcasts worth your time.">
 <meta property="og:title" content="Rated by Kurt">
 <meta property="og:description" content="Wellness & recovery, rated honestly.">
-<meta property="og:image" content="https://ratedbykurt.com/kurt.jpg">
+<meta property="og:image" content="https://ratedbykurt.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://ratedbykurt.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ratedbykurt.com/og.jpg">
 <link rel="icon" href="kurt.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
 <style>
 /* PALETTE v2
    Ivory    #FAF7F2  ground, ~60%
@@ -127,6 +131,18 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
 .chips button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#FBF8F3;font:500 13px Montserrat,sans-serif;color:var(--ink);cursor:pointer}
 .chips button.on{background:var(--sage);border-color:var(--sage);color:#fff}
 .rank a{text-decoration:none}
+.vote{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-top:30px}
+.vote button{position:relative;overflow:hidden;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:150px;padding:22px;border-radius:22px;border:1px solid var(--line);background:#FBF8F3;color:var(--ink);font:inherit;cursor:pointer;transition:transform .2s,border-color .2s}
+.vote button:hover:not(:disabled){transform:translateY(-2px);border-color:var(--sage)}
+.vote button:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.vote button:disabled{cursor:default}
+.vote .g svg{width:34px;height:34px;fill:none;stroke:var(--sage);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.vote b{font-family:"Playfair Display",serif;font-weight:500;font-size:22px}
+.vote small{color:#5E6253;font-size:14px}
+.vote .bar{position:absolute;left:0;bottom:0;height:6px;width:0;background:var(--blush);transition:width .8s ease}
+.vote .pct{position:absolute;right:20px;top:20px;font-weight:600;font-size:15px;color:var(--sage-d);opacity:0;transition:opacity .4s}
+.vote.done .pct{opacity:1}
+.vote button.mine{border-color:var(--rose)}.vote button.mine .bar{background:var(--rose)}
 .page{display:none}.page.on{display:block}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -167,6 +183,14 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
     <h2>Sleep</h2>
     <p class="lead">You spend a third of your life asleep. This week: which sleeping position actually lets your body recover, plus the books and podcasts I'd start with.</p>
     <div class="btns"><a class="btn sage" href="#sleep">Open the sleep guide</a></div>
+  </div></section>
+
+  <section><div class="wrap">
+    <p class="eyebrow">You decide</p>
+    <h2>What should I rate next?</h2>
+    <p class="lead">Pick the topic you want next. The one with the most votes gets the next video.</p>
+    <div class="vote" id="vote"></div>
+    <p class="note" id="vnote">One vote per person. Results show after you vote.</p>
   </div></section>
 
   <section><div class="wrap">
@@ -377,6 +401,32 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
   rc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;topic=b.dataset.t;chips();draw()});
   rq.addEventListener('input',draw);rs.addEventListener('change',draw);
   chips();draw();
+  const V=[
+    {k:'vote-red-light',g:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',n:'Red light',d:'Saunas, masks and panels: worth it?'},
+    {k:'vote-cold-plunge',g:'<svg viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5"/></svg>',n:'Cold plunge',d:'How cold, how long, and does it help?'},
+    {k:'vote-lymphatic',g:'<svg viewBox="0 0 24 24"><path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0"/></svg>',n:'Lymphatic drainage',d:'The therapist\'s honest take.'},
+    {k:'vote-caffeine',g:'<svg viewBox="0 0 24 24"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3c-.8 1 .8 2 0 3M12 3c-.8 1 .8 2 0 3"/></svg>',n:'Caffeine',d:'Your coffee vs. your sleep.'}
+  ];
+  const ve=document.getElementById('vote'),vn=document.getElementById('vnote');
+  let voted=null;try{voted=localStorage.getItem('rbk-vote')}catch(e){}
+  ve.innerHTML=V.map(v=>`<button type="button" data-k="${v.k}"><span class="g" aria-hidden="true">${v.g}</span><b>${v.n}</b><small>${v.d}</small><span class="pct"></span><span class="bar"></span></button>`).join('');
+  async function results(){
+    ve.classList.add('done');ve.querySelectorAll('button').forEach(b=>{b.disabled=true;b.classList.toggle('mine',b.dataset.k===voted)});
+    vn.textContent='Thanks for voting! Live results:';
+    try{
+      const n=await Promise.all(V.map(v=>fetch('https://ratedbykurt.goatcounter.com/counter/'+encodeURIComponent(v.k)+'.json').then(r=>r.ok?r.json():{count:'0'}).then(j=>parseInt(String(j.count).replace(/\D/g,''))||0).catch(()=>0)));
+      if(voted){const i=V.findIndex(v=>v.k===voted);if(i>=0&&n[i]===0)n[i]=1}
+      const tot=n.reduce((a,b)=>a+b,0)||1;
+      ve.querySelectorAll('button').forEach((b,i)=>{const p=Math.round(n[i]/tot*100);b.querySelector('.pct').textContent=p+'%';b.querySelector('.bar').style.width=p+'%'});
+    }catch(e){vn.textContent='Thanks for voting! Results will show soon.'}
+  }
+  ve.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b||voted)return;
+    voted=b.dataset.k;try{localStorage.setItem('rbk-vote',voted)}catch(e){}
+    try{window.goatcounter&&window.goatcounter.count({path:voted,title:'Vote: '+b.querySelector('b').textContent,event:true})}catch(e){}
+    setTimeout(results,600);
+  });
+  if(voted)results();
   menu.addEventListener('click',()=>{const o=links.classList.toggle('open');menu.setAttribute('aria-expanded',o)});
   addEventListener('hashchange',show);show();
 }
