@@ -189,6 +189,14 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
 .vid h3{margin-top:6px}.vid p{margin-top:6px;margin-bottom:0;color:#5E6253;font-size:15px}
 .vid.soon{cursor:default}.vid.soon:hover{transform:none}
 .vote .pct{opacity:1}
+
+.miles .win{display:block;margin-top:10px;font-style:normal;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--rose);font-weight:600}
+#support-sec .tip{padding:22px;margin-top:22px}
+#support-sec .tip .amt{font-size:46px;margin:0 0 10px}
+#support-sec .packs{margin-top:18px}
+#support-sec .pack{padding:22px}
+#support-sec .pack .ic{width:44px;height:44px;margin-bottom:10px}
+#support-sec .pack p{font-size:15px;margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -238,7 +246,21 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
       <div class="meter"><i id="fbar"></i></div>
       <div class="miles" id="fmiles"></div>
     </div>
-    <div class="btns"><a class="btn sage" href="#support">Support the channel</a></div>
+  </div></section>
+
+  <section class="band" id="support-sec"><div class="wrap">
+    <p class="eyebrow">Support</p>
+    <h2>Like what I make?</h2>
+    <p class="lead">Everything here is free. If a video helped you, you can send a small thank-you or help fill one of the goals below.</p>
+    <div class="tip">
+      <div class="amt" id="tamt">$5</div>
+      <input type="range" id="trange" min="0" max="1000" step="1" value="495" aria-label="Amount">
+      <div class="ends"><span>$0.50</span><span>$500</span></div>
+      <div class="presets" id="tpre"><button type="button" data-v="3">$3</button><button type="button" data-v="10">$10</button><button type="button" data-v="25">$25</button><button type="button" data-v="50">$50</button><button type="button" data-v="100">$100</button></div>
+      <div class="btns" style="justify-content:center;margin-top:18px"><a class="btn fill" id="tbtn" href="#" rel="noopener" aria-disabled="true">Coming soon</a></div>
+      <p class="note" style="margin-top:10px">Card, Apple Pay, Google Pay and PayPal.</p>
+    </div>
+    <div class="packs" id="packs"></div>
   </div></section>
   <section><div class="wrap">
     <p class="eyebrow">You decide</p>
@@ -393,30 +415,6 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
   </div>
 </div>
 
-<!-- SUPPORT -->
-<div class="page" id="p-support">
-  <div class="wrap phead">
-    <p class="eyebrow">Support</p>
-    <h1>Like what I make?</h1>
-    <p class="lead" style="margin-top:18px">Everything here is free. If my videos helped you sleep better or saved you from a bad purchase, you can send a small thank-you. Every bit goes straight back into the content.</p>
-  </div>
-  <div class="wrap" style="padding-bottom:72px">
-    <div class="tip">
-      <p class="eyebrow" style="margin:0">Choose your amount</p>
-      <div class="amt" id="tamt">$5</div>
-      <input type="range" id="trange" min="0" max="1000" step="1" value="495" aria-label="Amount">
-      <div class="ends"><span>$0.50</span><span>$500</span></div>
-      <div class="presets" id="tpre"><button type="button" data-v="3">$3</button><button type="button" data-v="10">$10</button><button type="button" data-v="25">$25</button><button type="button" data-v="50">$50</button><button type="button" data-v="100">$100</button></div>
-      <div class="btns" style="justify-content:center"><a class="btn fill" id="tbtn" href="#" rel="noopener" aria-disabled="true">Coming soon</a></div>
-      <p class="note" style="margin-top:12px">Card, Apple Pay, Google Pay and PayPal. Thank you, it means a lot.</p>
-    </div>
-
-    <h2 style="margin-top:64px">Goals you can fill</h2>
-    <p class="lead">Pick what you want to see. When a bar is full, I deliver.</p>
-    <div class="packs" id="packs"></div>
-  </div>
-</div>
-
 <!-- ABOUT -->
 <div class="page" id="p-about">
   <div class="wrap phead"><p class="eyebrow">About</p><h1>Hi, I'm Kurt.</h1></div>
@@ -449,15 +447,15 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
 
 <script>
 {
-  const pages={'':'home','home':'home','rated':'rated','topics':'topics','sleep':'sleep','reading':'reading','podcasts':'podcasts','work':'work','about':'about','support':'support'};
+  const pages={'':'home','home':'home','rated':'rated','topics':'topics','sleep':'sleep','reading':'reading','podcasts':'podcasts','work':'work','about':'about','support':'home'};
   const links=document.getElementById('links'),menu=document.getElementById('menu');
   function show(){
     const key=location.hash.replace(/^#\/?/,'').replace('topics/sleep','sleep');
     const id=pages[key]||'home';
     document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+id));
-    document.querySelectorAll('.links a').forEach(a=>a.classList.toggle('on',a.dataset.p===(id==='sleep'?'topics':id)));
+    document.querySelectorAll('.links a').forEach(a=>a.classList.toggle('on',a.dataset.p===(key==='support'?'support':id==='sleep'?'topics':id)));
     links.classList.remove('open');menu.setAttribute('aria-expanded','false');
-    window.scrollTo(0,0);
+    if(key==='support'){setTimeout(()=>document.getElementById('support-sec').scrollIntoView({behavior:'smooth'}),50)}else window.scrollTo(0,0);
     try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'/'+(id==='home'?'':id),title:id})}catch(e){}
   }
   const R=[
@@ -513,9 +511,9 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
   const FOLLOWERS=10;                       // total followers on all platforms
   const PAY_URL='';                        // payment page link (leave empty = coming soon)
   const GOALS=[
-    {n:100,t:'One follower wins a sauna day',d:'A wellness day gift card for a sauna near them.'},
-    {n:1000,t:'20 followers get my beef tallow cream',d:'Twenty jars, sent to twenty followers.'},
-    {n:10000,t:'One follower gets the course they want',d:'Any course or training of their choice, up to $1,000.'}];
+    {n:100,t:'One follower wins a sauna day',d:'A wellness day gift card for a sauna near them.',w:''},
+    {n:1000,t:'20 followers get a beef tallow cream',d:'Worth about $29 (€25) each.',w:''},
+    {n:10000,t:'One follower gets the course they want',d:'Any course or training of their choice, up to $1,000.',w:''}];
   const PACKS=[
     {t:'Better gear, better videos',g:100,r:0,ic:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M16 11l5-3v9l-5-3"/><circle cx="9.5" cy="12.5" r="2.5"/></svg>',d:'A proper microphone and a light, so every rating looks and sounds as good as it should.',l:['Clip-on microphone','Soft LED light'],p:'When it is full: new gear, and you hear and see the difference in the next video.'},
     {t:'You pick, I test',g:1000,r:0,ic:'<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>',d:'A massage in the Netherlands, a spa in Switzerland, a sauna you always wanted to try. You vote, I go and rate it honestly.',l:['Followers choose the place','Entry, travel and the full experience','An honest rating video'],p:'When it is full: you vote on the place, and I go test it.'},
@@ -527,7 +525,7 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
   document.getElementById('fcount').textContent=fmt(FOLLOWERS);
   document.getElementById('fnext').textContent=FOLLOWERS>=nextG.n?'All goals reached!':fmt(nextG.n-FOLLOWERS)+' to go until the next goal';
   setTimeout(()=>{document.getElementById('fbar').style.width=Math.min(100,Math.max(2,(FOLLOWERS-prevN)/(nextG.n-prevN)*100))+'%'},300);
-  document.getElementById('fmiles').innerHTML=GOALS.map(g=>`<div class="${FOLLOWERS>=g.n?'done':g===nextG?'next':''}"><b>${fmt(g.n)}</b><span><strong>${esc(g.t)}</strong><br>${esc(g.d)}</span></div>`).join('');
+  document.getElementById('fmiles').innerHTML=GOALS.map(g=>`<div class="${FOLLOWERS>=g.n?'done':g===nextG?'next':''}"><b>${fmt(g.n)}</b><span><strong>${esc(g.t)}</strong><br>${esc(g.d)}</span><em class="win">${g.w?'Winner: '+esc(g.w):'Winner announced here'}</em></div>`).join('');
   const tr=document.getElementById('trange'),ta=document.getElementById('tamt'),tb=document.getElementById('tbtn');
   const toAmt=v=>{const a=0.5*Math.pow(1000,v/1000);return a<10?Math.round(a*2)/2:a<100?Math.round(a):Math.round(a/5)*5};
   const toPos=a=>Math.round(Math.log(a/0.5)/Math.log(1000)*1000);
@@ -535,7 +533,7 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
   tr.addEventListener('input',tset);
   document.getElementById('tpre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tr.value=toPos(+b.dataset.v);tset()});
   tset();
-  document.getElementById('packs').innerHTML=PACKS.map(p=>`<div class="pack"><div class="ic">${p.ic}</div><h3>${esc(p.t)}</h3><p style="color:#5E6253">${esc(p.d)}</p><ul>${p.l.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><div class="meter"><i style="width:${Math.max(2,Math.min(100,p.r/p.g*100))}%"></i></div><div class="nums"><span><b>$${fmt(p.r)}</b> raised</span><span>goal $${fmt(p.g)}</span></div><p class="promise">${esc(p.p)}</p><div class="btns" style="margin-top:16px"><a class="btn fill" href="${PAY_URL?esc(PAY_URL):'#'}" rel="noopener" ${PAY_URL?'':'aria-disabled="true"'}>${PAY_URL?'Support this goal':'Coming soon'}</a></div></div>`).join('');
+  document.getElementById('packs').innerHTML=PACKS.map(p=>`<div class="pack"><div class="ic">${p.ic}</div><h3>${esc(p.t)}</h3><p style="color:#5E6253">${esc(p.d)}</p><div class="meter"><i style="width:${Math.max(2,Math.min(100,p.r/p.g*100))}%"></i></div><div class="nums"><span><b>$${fmt(p.r)}</b> raised</span><span>goal $${fmt(p.g)}</span></div><p class="promise">${esc(p.p)}</p><div class="btns" style="margin-top:16px"><a class="btn fill" href="${PAY_URL?esc(PAY_URL):'#'}" rel="noopener" ${PAY_URL?'':'aria-disabled="true"'}>${PAY_URL?'Support this goal':'Coming soon'}</a></div></div>`).join('');
   menu.addEventListener('click',()=>{const o=links.classList.toggle('open');menu.setAttribute('aria-expanded',o)});
   addEventListener('hashchange',show);show();
 }
