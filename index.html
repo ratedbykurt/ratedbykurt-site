@@ -197,6 +197,17 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
 #support-sec .pack{padding:22px}
 #support-sec .pack .ic{width:44px;height:44px;margin-bottom:10px}
 #support-sec .pack p{font-size:15px;margin:6px 0 0}
+
+.miles div{display:flex;flex-direction:column}
+.miles .win{margin-top:auto;padding-top:10px}
+.pack{display:flex;flex-direction:column}
+.pack .meter{margin-top:auto}
+.who{text-align:center;margin-top:26px}
+.who .list{max-width:520px;margin:16px auto 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 20px;text-align:left}
+.who .list ul{list-style:none;margin:0;padding:0}
+.who .list li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.who .list li:last-child{border:0}.who .list li span{color:var(--mute)}
+.who .list p{margin:0;text-align:center;color:var(--mute);font-size:15px}
 </style>
 </head>
 <body>
@@ -246,6 +257,7 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
       <div class="meter"><i id="fbar"></i></div>
       <div class="miles" id="fmiles"></div>
     </div>
+    <div class="who"><button type="button" class="btn" data-t="wl">Winners</button><div class="list" id="wl" hidden></div></div>
   </div></section>
 
   <section class="band" id="support-sec"><div class="wrap">
@@ -261,6 +273,7 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
       <p class="note" style="margin-top:10px">Card, Apple Pay, Google Pay and PayPal.</p>
     </div>
     <div class="packs" id="packs"></div>
+    <div class="who"><button type="button" class="btn" data-t="sl">Supporters</button><div class="list" id="sl" hidden></div></div>
   </div></section>
   <section><div class="wrap">
     <p class="eyebrow">You decide</p>
@@ -512,12 +525,14 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
   const PAY_URL='';                        // payment page link (leave empty = coming soon)
   const GOALS=[
     {n:100,t:'One follower wins a sauna day',d:'A wellness day gift card for a sauna near them.',w:''},
-    {n:1000,t:'20 followers get a beef tallow cream',d:'Worth about $29 (€25) each.',w:''},
+    {n:1000,t:'20 followers get a Beef Tallow Cream',d:'Worth about $29 (€25) each.',w:''},
     {n:10000,t:'One follower gets the course they want',d:'Any course or training of their choice, up to $1,000.',w:''}];
   const PACKS=[
-    {t:'Better gear, better videos',g:100,r:0,ic:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M16 11l5-3v9l-5-3"/><circle cx="9.5" cy="12.5" r="2.5"/></svg>',d:'A proper microphone and a light, so every rating looks and sounds as good as it should.',l:['Clip-on microphone','Soft LED light'],p:'When it is full: new gear, and you hear and see the difference in the next video.'},
-    {t:'You pick, I test',g:1000,r:0,ic:'<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>',d:'A massage in the Netherlands, a spa in Switzerland, a sauna you always wanted to try. You vote, I go and rate it honestly.',l:['Followers choose the place','Entry, travel and the full experience','An honest rating video'],p:'When it is full: you vote on the place, and I go test it.'},
-    {t:'China Wellness Tour',g:10000,r:0,ic:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>',d:'China is where a huge part of the world\'s wellness gear is made and where ancient recovery traditions live. I want to test it all on the ground.',l:['30 days on the road','Factories, spas, massages and products','30 videos in 30 days'],p:'When it is full: I fly out and bring back 30 honest ratings in 30 days.'}];
+    {t:'Better gear, better videos',g:100,r:0,ic:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M16 11l5-3v9l-5-3"/><circle cx="9.5" cy="12.5" r="2.5"/></svg>',d:'A proper mic and a light, so every rating looks and sounds its best.',l:['Clip-on microphone','Soft LED light'],p:'When it is full: new gear, and you hear and see the difference in the next video.'},
+    {t:'You pick, I test',g:1000,r:0,ic:'<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>',d:'A massage in the Netherlands, a spa in Switzerland. You vote, I go.',l:['Followers choose the place','Entry, travel and the full experience','An honest rating video'],p:'When it is full: you vote on the place, and I go test it.'},
+    {t:'China Wellness Tour',g:10000,r:0,ic:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>',d:'Products, trade fairs, wellness culture and the most famous spas, all tested on the ground.',l:['30 days on the road','Factories, spas, massages and products','30 videos in 30 days'],p:'When it is full: I fly out and bring back 30 honest ratings in 30 days.'}];
+  const WINNERS=[];      // e.g. {n:'@name',g:'Sauna day'}
+  const SUPPORTERS=[];   // e.g. {n:'Anna',g:'Better gear'}
   /* ---------------------------- */
   const fmt=n=>n.toLocaleString('en-US');
   const nextG=GOALS.find(g=>FOLLOWERS<g.n)||GOALS[GOALS.length-1];
@@ -534,6 +549,11 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
   document.getElementById('tpre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tr.value=toPos(+b.dataset.v);tset()});
   tset();
   document.getElementById('packs').innerHTML=PACKS.map(p=>`<div class="pack"><div class="ic">${p.ic}</div><h3>${esc(p.t)}</h3><p style="color:#5E6253">${esc(p.d)}</p><div class="meter"><i style="width:${Math.max(2,Math.min(100,p.r/p.g*100))}%"></i></div><div class="nums"><span><b>$${fmt(p.r)}</b> raised</span><span>goal $${fmt(p.g)}</span></div><p class="promise">${esc(p.p)}</p><div class="btns" style="margin-top:16px"><a class="btn fill" href="${PAY_URL?esc(PAY_URL):'#'}" rel="noopener" ${PAY_URL?'':'aria-disabled="true"'}>${PAY_URL?'Support this goal':'Coming soon'}</a></div></div>`).join('');
+
+  const li=(L,empty)=>L.length?'<ul>'+L.map(x=>`<li><b>${esc(x.n)}</b><span>${esc(x.g)}</span></li>`).join('')+'</ul>':'<p>'+empty+'</p>';
+  document.getElementById('wl').innerHTML=li(WINNERS,'No winners yet. The first one could be you.');
+  document.getElementById('sl').innerHTML=li(SUPPORTERS,'No supporters yet. Be the first one on this list.');
+  document.querySelectorAll('.who .btn').forEach(b=>b.addEventListener('click',()=>{const l=document.getElementById(b.dataset.t);l.hidden=!l.hidden}));
   menu.addEventListener('click',()=>{const o=links.classList.toggle('open');menu.setAttribute('aria-expanded',o)});
   addEventListener('hashchange',show);show();
 }
