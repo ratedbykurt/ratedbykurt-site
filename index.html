@@ -266,7 +266,7 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
     <div class="tip">
       <div class="amt" id="tamt">$5</div>
       <input type="range" id="trange" min="0" max="1000" step="1" value="495" aria-label="Amount">
-      <div class="ends"><span>$0.50</span><span>$500</span></div>
+      <div class="ends"><span>$1</span><span>$500</span></div>
       <div class="presets" id="tpre"><button type="button" data-v="3">$3</button><button type="button" data-v="10">$10</button><button type="button" data-v="25">$25</button><button type="button" data-v="50">$50</button><button type="button" data-v="100">$100</button></div>
       <div class="btns" style="justify-content:center;margin-top:18px"><a class="btn fill" id="tbtn" href="#" rel="noopener" aria-disabled="true">Coming soon</a></div>
       <p class="note" style="margin-top:10px">Secure payment via Ko-fi with PayPal or card.</p>
@@ -540,8 +540,8 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
   setTimeout(()=>{document.getElementById('fbar').style.width=Math.min(100,Math.max(2,(FOLLOWERS-prevN)/(nextG.n-prevN)*100))+'%'},300);
   document.getElementById('fmiles').innerHTML=GOALS.map(g=>`<div class="${FOLLOWERS>=g.n?'done':g===nextG?'next':''}"><b>${fmt(g.n)}</b><span><strong>${esc(g.t)}</strong><br>${esc(g.d)}</span><em class="win">${g.w?'Winner: '+esc(g.w):'Winner announced here'}</em></div>`).join('');
   const tr=document.getElementById('trange'),ta=document.getElementById('tamt'),tb=document.getElementById('tbtn');
-  const toAmt=v=>{const a=0.5*Math.pow(1000,v/1000);return a<10?Math.round(a*2)/2:a<100?Math.round(a):Math.round(a/5)*5};
-  const toPos=a=>Math.round(Math.log(a/0.5)/Math.log(1000)*1000);
+  const toAmt=v=>{const a=Math.pow(500,v/1000);return a<10?Math.round(a*2)/2:a<100?Math.round(a):Math.round(a/5)*5};
+  const toPos=a=>Math.round(Math.log(a)/Math.log(500)*1000);
   function tset(){const a=toAmt(+tr.value);ta.textContent='$'+(a%1?a.toFixed(2):a);if(PAY_URL){tb.href=PAY_URL;tb.textContent='Send $'+(a%1?a.toFixed(2):a);tb.removeAttribute('aria-disabled')}}
   tr.addEventListener('input',tset);
   document.getElementById('tpre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tr.value=toPos(+b.dataset.v);tset()});
