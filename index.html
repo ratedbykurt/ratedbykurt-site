@@ -214,6 +214,33 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
 .who .list li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .who .list li:last-child{border:0}.who .list li span{color:var(--mute)}
 .who .list p{margin:0;text-align:center;color:var(--mute);font-size:15px}
+#next-topic{padding-bottom:0}
+#next-topic .wrap:after{content:"";display:block;margin-top:42px;border-bottom:1px solid var(--line)}
+#next-topic+section{padding-top:42px}
+#packs .pack .meter{margin:18px 0 6px}
+#packs .nums{display:grid;grid-template-columns:1fr auto;align-items:start}
+#packs .nums span:last-child{white-space:nowrap}
+#packs .promise{margin-top:14px}
+@media(min-width:901px){
+ #packs .pack,.paths .pack{display:grid;grid-template-rows:subgrid;grid-row:span 7;row-gap:0;grid-template-columns:minmax(0,1fr)}
+ .paths .pack{grid-row:span 4}
+}
+.paths{margin:0 0 28px}
+.paths p{color:#515747;font-size:15px;margin:12px 0 24px}
+.paths .btn{justify-self:start;align-self:start}
+#p-work button,#p-work .btn{cursor:pointer;justify-content:center;text-align:center;padding:10px 17px}
+#p-work button:not(.fill){background:transparent;color:var(--ink)}
+.paths .pack:nth-child(2) .ic{background:#fbe7ee}
+.paths .pack:nth-child(3) .ic{background:#e8ecdf}
+.pitch{padding:clamp(18px,4vw,36px);width:min(570px,94vw);max-height:90vh;max-height:90dvh;border:1px solid var(--line);border-radius:24px;color:var(--ink);background:var(--ivory);margin:auto;overscroll-behavior:contain}
+.pitch::backdrop{background:rgba(35,39,29,.62)}
+body:has(.pitch[open]){overflow:hidden}
+.pitch h2{font-size:clamp(24px,5vw,34px);padding-right:36px}
+#p-work .pitch .dismiss{position:absolute;right:10px;top:10px;font:26px/1 sans-serif;border:0;padding:10px}
+.pitch label{display:block;font-size:14px;font-weight:600;margin:15px 0}
+.pitch input,.pitch textarea{width:100%;display:block;font-family:inherit;font-size:16px;font-weight:400;line-height:1.45;background:white;border:1px solid #aeb39f;padding:10px;border-radius:10px;margin-top:5px;color:var(--ink);resize:vertical}
+.pitch .note{font-size:14px;color:#515747;overflow-wrap:anywhere}
+.pitch .btns{margin-top:16px}
 </style>
 </head>
 <body>
@@ -253,6 +280,14 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
   </div></section>
 
 
+  <section id="next-topic"><div class="wrap">
+    <p class="eyebrow">You decide</p>
+    <h2>What should I rate next?</h2>
+    <p class="lead">Pick the topic you want next. The one with the most votes gets the next video.</p>
+    <div class="vote" id="vote"></div>
+    <p class="note" id="vnote">One vote per person. Results show after you vote.</p>
+  </div></section>
+
   <section><div class="wrap">
     <p class="eyebrow">Community goals</p>
     <h2>Grow with me, win with me.</h2>
@@ -280,13 +315,7 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
     <div class="packs" id="packs"></div>
     <div class="who"><button type="button" class="btn" data-t="sl">Supporters</button><div class="list" id="sl" hidden></div></div>
   </div></section>
-  <section><div class="wrap">
-    <p class="eyebrow">You decide</p>
-    <h2>What should I rate next?</h2>
-    <p class="lead">Pick the topic you want next. The one with the most votes gets the next video.</p>
-    <div class="vote" id="vote"></div>
-    <p class="note" id="vnote">One vote per person. Results show after you vote.</p>
-  </div></section>
+
 
 
   <section class="band"><div class="wrap">
@@ -296,7 +325,7 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
       <a class="card" href="#topics"><span class="tag">Topics</span><h3>Weekly guides</h3><p>One topic a week: my video, my ratings, and what to read and listen to.</p><span class="go">Browse topics →</span></a>
       <a class="card" href="#reading"><span class="tag">Reading room</span><h3>Books</h3><p>The books on sleep, breath and recovery I'd hand to a friend.</p><span class="go">See the list →</span></a>
       <a class="card" href="#podcasts"><span class="tag">Listen</span><h3>Podcasts</h3><p>The shows I trust for evidence-based health talk.</p><span class="go">See the list →</span></a>
-      <a class="card" href="#work"><span class="tag">Work with me</span><h3>Massage & brands</h3><p>Sessions, collaborations, and honest reviews for spas and brands.</p><span class="go">Learn more →</span></a>
+      <a class="card" href="#work"><span class="tag">Work with me</span><h3>Work together</h3><p>Film with me, offer products for testing, sponsor a story or join the massage waitlist.</p><span class="go">Learn more →</span></a>
     </div>
   </div></section>
 </div>
@@ -423,11 +452,55 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
   <div class="wrap phead">
     <p class="eyebrow">Work with me</p>
     <h1>Let's work together.</h1>
-    <p class="lead" style="margin-top:18px">Hands-on sessions for you, honest reviews for spas and brands.</p>
+    <p class="lead" style="margin-top:18px">Have an idea for Rated by Kurt? Choose a proposal below or join the massage waitlist.</p>
   </div>
   <div class="wrap" style="padding-bottom:72px">
+    <div class="packs paths"><article class="pack"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M2 20v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 3q4 1 4 6"/></svg></div><h3>Creator Collaboration</h3><p>Let’s try the same class, spa or recovery routine and compare our scores on camera. I’d love to hear where you think we’ll disagree.</p><button class="btn fill" type="button" aria-haspopup="dialog" data-pitch="pitch0">Pitch a collab</button></article>
+<article class="pack"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9Q2 8 6 4Q10 1 12 9Q14 1 18 4Q22 8 12 9Z"/></svg></div><h3>Brand / Product Testing</h3><p>I’d rather give followers a product to try for free than share a discount code. I test it myself, too. A sample never guarantees coverage or a positive rating.</p><button class="btn fill" type="button" aria-haspopup="dialog" data-pitch="pitch1">Propose a test</button></article>
+<article class="pack"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h20M4 21h16M6 17a6 6 0 0 1 12 0M12 3v4M3 7l3 3m15-3-3 3M2 14h1m18 0h1"/></svg></div><h3>Sponsorship</h3><p>Help fund a video or bring a follower along for a wellness experience. I disclose sponsorships and keep the final say on what I recommend.</p><button class="btn fill" type="button" aria-haspopup="dialog" data-pitch="pitch2">Sponsor a story</button></article>
+</div>
+<dialog class="pitch" id="pitch0" aria-labelledby="pt0"><button type="button" class="dismiss" aria-label="Close">×</button>
+<h2 id="pt0">Creator Collaboration</h2>
+<form method="dialog"><p class="note">All fields are required. Review your draft here, then send it from your email app.</p>
+<label>Your name<input type="text" required pattern=".*\S.*" maxlength="180"></label>
+<label>Your email<input type="email" required  maxlength="180"></label>
+<label>Where can I see your work?<input type="url" required placeholder="https://" maxlength="180"></label>
+<label>Who watches your videos?<input type="text" required pattern=".*\S.*" maxlength="180"></label>
+<label>What would we try together, and what would you rate differently?<textarea rows="3" maxlength="400" required></textarea></label>
+<label>Where and when could we film?<input type="text" required pattern=".*\S.*" maxlength="180"></label>
+<button class="btn fill">Review email</button></form>
+<div hidden class="review"><p class="note">Your draft is ready. Open your email app and press Send, or copy the text and email team@ratedbykurt.com.</p>
+<label>Your proposal<textarea readonly rows="10"></textarea></label>
+<div class="btns"><a class="btn fill">Open email app</a><button type="button" class="btn copy">Copy text</button><button type="button" class="btn edit">Edit</button></div><p role="status" class="note"></p></div></dialog>
+<dialog class="pitch" id="pitch1" aria-labelledby="pt1"><button type="button" class="dismiss" aria-label="Close">×</button>
+<h2 id="pt1">Brand / Product Testing</h2>
+<form method="dialog"><p class="note">All fields are required. Review your draft here, then send it from your email app.</p>
+<label>Your name<input type="text" required pattern=".*\S.*" maxlength="180"></label>
+<label>Your email<input type="email" required  maxlength="180"></label>
+<label>What’s your brand and product?<input type="text" required pattern=".*\S.*" maxlength="180"></label>
+<label>Where can I see the product?<input type="url" required placeholder="https://" maxlength="180"></label>
+<label>What claim would you like me to test?<textarea rows="3" maxlength="400" required></textarea></label>
+<label>How many free units can you offer followers?<input type="number" required min="0" step="1" maxlength="180"></label>
+<label>Which countries can you ship to, and who covers shipping?<input type="text" required pattern=".*\S.*" maxlength="180"></label>
+<button class="btn fill">Review email</button></form>
+<div hidden class="review"><p class="note">Your draft is ready. Open your email app and press Send, or copy the text and email team@ratedbykurt.com.</p>
+<label>Your proposal<textarea readonly rows="10"></textarea></label>
+<div class="btns"><a class="btn fill">Open email app</a><button type="button" class="btn copy">Copy text</button><button type="button" class="btn edit">Edit</button></div><p role="status" class="note"></p></div></dialog>
+<dialog class="pitch" id="pitch2" aria-labelledby="pt2"><button type="button" class="dismiss" aria-label="Close">×</button>
+<h2 id="pt2">Sponsorship</h2>
+<form method="dialog"><p class="note">All fields are required. Review your draft here, then send it from your email app.</p>
+<label>Your name<input type="text" required pattern=".*\S.*" maxlength="180"></label>
+<label>Your email<input type="email" required  maxlength="180"></label>
+<label>Which organisation do you represent?<input type="text" required pattern=".*\S.*" maxlength="180"></label>
+<label>What would you like to fund, and why?<textarea rows="3" maxlength="400" required></textarea></label>
+<label>What should the partnership include?<textarea rows="3" maxlength="400" required></textarea></label>
+<label>What dates do you have in mind?<input type="text" required pattern=".*\S.*" maxlength="180"></label>
+<label>What budget and currency or in-kind support can you offer?<input type="text" required pattern=".*\S.*" maxlength="180"></label>
+<button class="btn fill">Review email</button></form>
+<div hidden class="review"><p class="note">Your draft is ready. Open your email app and press Send, or copy the text and email team@ratedbykurt.com.</p>
+<label>Your proposal<textarea readonly rows="10"></textarea></label>
+<div class="btns"><a class="btn fill">Open email app</a><button type="button" class="btn copy">Copy text</button><button type="button" class="btn edit">Edit</button></div><p role="status" class="note"></p></div></dialog>
     <div class="offer"><div><span class="tag" style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--sage-d)">For you</span><h3 style="margin-top:6px">Massage & lymphatic drainage</h3><p>Relaxing and recovery massage and Brazilian lymphatic drainage, from someone with 500+ massages and a 4.9-star rating. Bookings open in February 2027.</p></div><a class="btn sage" href="mailto:team@ratedbykurt.com?subject=Massage%20waitlist">Join the waitlist</a></div>
-    <div class="offer"><div><span class="tag" style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--sage-d)">For spas & brands</span><h3 style="margin-top:6px">Honest reviews</h3><p>I visit your spa or test your product and rate it on camera. The score is always mine, and paid work is always clearly marked.</p></div><a class="btn fill" href="mailto:team@ratedbykurt.com?subject=Collaboration">Get in touch</a></div>
     <p class="note">Email: <a href="mailto:team@ratedbykurt.com">team@ratedbykurt.com</a></p>
   </div>
 </div>
@@ -575,5 +648,38 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
 }
 </script>
 <script data-goatcounter="https://ratedbykurt.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+document.querySelectorAll('[data-pitch]').forEach(button=>{
+ const dialog=document.getElementById(button.dataset.pitch);
+ const find=selector=>dialog.querySelector(selector);
+ const form=find('form'),review=find('.review'),draft=find('.review textarea');
+ button.onclick=()=>dialog.showModal();
+ find('.dismiss').onclick=()=>dialog.close();
+ window.addEventListener('hashchange',()=>dialog.close());
+ function showReview(on){
+   review.hidden=!on;
+   form.hidden=on;
+   find('[role=status]').textContent='';
+   (on?draft:find('input')).focus();
+   dialog.scrollTop=0;
+ }
+ form.onsubmit=event=>{
+   event.preventDefault();
+   const fields=Array.from(form.querySelectorAll('input,textarea'));
+   for(const el of fields){
+     if(!el.value.trim()){el.value='';el.reportValidity();return}
+   }
+   const subject=find('h2').textContent+' | Rated by Kurt';
+   draft.value=subject+'\n\n'+fields.map(el=>el.parentElement.firstChild.textContent+'\n'+el.value.trim()).join('\n\n');
+   find('.review a').href='mailto:team@ratedbykurt.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(draft.value);
+   showReview(true);
+ };
+ find('.edit').onclick=()=>showReview(false);
+ find('.copy').onclick=async()=>{
+   try{await navigator.clipboard.writeText(draft.value);find('[role=status]').textContent='Copied. Paste into your email to team@ratedbykurt.com.'}
+   catch{draft.focus();draft.select();find('[role=status]').textContent='Text selected. Use Copy on your device.'}
+ };
+});
+</script>
 </body>
 </html>
