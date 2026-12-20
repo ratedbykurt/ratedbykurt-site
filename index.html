@@ -380,7 +380,7 @@ body:has(.pitch[open]){overflow:hidden}
   </div>
   <div class="wrap"><div class="grid" style="margin-bottom:72px">
     <a class="card topic" href="#sleep"><div class="im"><img src="sleep.jpg" alt="Sleeping positions rated for recovery"></div><div class="tx"><span class="tag">Previous week</span><h3>Sleep</h3><p>Three videos: sleeping positions, the 7-day reset and sleepmaxxing.</p><span class="go">Open guide →</span></div></a>
-    <a class="card topic" href="#sessions"><div class="ic">∿</div><div class="tx"><span class="tag">This week</span><h3>Breathwork &amp; Frequencies</h3><p>Three breathing patterns, three soundscapes and a three-hour mix.</p><span class="go">Explore Midnight Tide →</span></div></a>
+    <a class="card topic" href="#sessions"><div class="ic">∿</div><div class="tx"><span class="tag">This week</span><h3>Breathwork &amp; Frequencies</h3><p>Three breathing patterns, three soundscapes and a four-hour mix.</p><span class="go">Explore Midnight Tide →</span></div></a>
     <div class="card topic soon"><div class="ic">$</div><div class="tx"><span class="tag">Coming soon</span><h3>The wellness industry</h3><p>Where the money in wellness really goes.</p></div></div>
     <div class="card topic soon"><div class="ic">◐</div><div class="tx"><span class="tag">Coming soon</span><h3>Red light</h3><p>Red light saunas and masks, tested.</p></div></div>
     <div class="card topic soon"><div class="ic">❄</div><div class="tx"><span class="tag">Coming soon</span><h3>Cold plunge</h3><p>How cold, how long, and is it worth it?</p></div></div>
@@ -466,7 +466,7 @@ body:has(.pitch[open]){overflow:hidden}
       <article class="card" data-session="cyclic"><span class="tag">01 &nbsp; / &nbsp; 1 hour · 3.2 Hz</span><h3>Cyclic Sighing</h3><p>Two inhales followed by one long, slow exhale.</p><a class="go" href="https://www.youtube.com/watch?v=cL95-9mBraQ" rel="noopener">Watch on YouTube →</a></article>
       <article class="card" data-session="box"><span class="tag">02 &nbsp; / &nbsp; 1 hour · 2.4 Hz</span><h3>Box Breathing</h3><p>Trace the four sides of a square at four counts per side.</p><span class="go">Coming soon</span></article>
       <article class="card" data-session="478"><span class="tag">03 &nbsp; / &nbsp; 1 hour · 1.8 Hz</span><h3>4-7-8 Breathing</h3><p>Follow the ring for a four-count inhale, a seven-count pause and an eight-count exhale.</p><span class="go">Coming soon</span></article>
-      <article class="card" data-session="tide"><span class="tag">04 &nbsp; / &nbsp; 3 hours · Full collection</span><h3>Midnight Tide</h3><p>All three sessions in order. Skip to 1:00:00 for Box Breathing or 2:00:00 for 4-7-8.</p><span class="go">Coming soon</span></article>
+      <article class="card" data-session="tide"><span class="tag">04 &nbsp; / &nbsp; 4 hours · Full collection</span><h3>Midnight Tide</h3><p>All three sessions in order. Skip to 1:00:00 for Box Breathing or 2:00:00 for 4-7-8.</p><span class="go">Coming soon</span></article>
     </div>
     <p class="note">Hz shows the difference between the tones in your left and right ears. Listen in stereo for the binaural effect, or use speakers for the music.</p>
     <div class="btns" style="margin:22px 0 42px"><a class="btn fill" href="https://www.youtube.com/@ratedbykurt/videos" rel="noopener">Visit my YouTube channel</a></div>
@@ -673,11 +673,11 @@ body:has(.pitch[open]){overflow:hidden}
   tr.addEventListener('input',tset);
   document.getElementById('tpre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tr.value=toPos(+b.dataset.v);tset()});
   tset();
-  document.getElementById('packs').innerHTML=PACKS.map(p=>`<div class="pack"><div class="ic">${p.ic}</div><h3>${esc(p.t)}</h3><p style="color:#5E6253">${esc(p.d)}</p><div class="meter" role="progressbar" aria-label="${esc(p.t)} (EUR)" aria-valuemin="0" aria-valuemax="${p.g}" aria-valuenow="${p.r}"><i style="width:${Math.max(0,Math.min(100,p.r*100/p.g))}%"></i></div><div class="nums"><span>${p.usdCents?'<b>$'+(p.usdCents/100).toFixed(2)+'</b> raised (≈ €'+p.r.toFixed(2)+')':'<b>€'+fmt(p.r)+'</b> raised'}</span><span>goal €${fmt(p.g)}</span></div><p class="promise">${esc(p.p)}</p><div class="btns" style="margin-top:16px"><a class="btn fill" href="${PAY_URL?esc(PAY_URL):'#'}" target="_blank" rel="noopener" ${PAY_URL?'':'aria-disabled="true"'}>${PAY_URL?'Support this goal':'Coming soon'}</a></div></div>`).join('');
+  document.getElementById('packs').innerHTML=PACKS.map(p=>`<div class="pack"><div class="ic">${p.ic}</div><h3>${esc(p.t)}</h3><p style="color:#5E6253">${esc(p.d)}</p><div class="meter" role="progressbar" aria-label="${esc(p.t)} (EUR)" aria-valuemin="0" aria-valuemax="${p.g}" aria-valuenow="${p.r}"><i style="width:${Math.max(0,Math.min(100,p.r*100/p.g))}%"></i></div><div class="nums"><span><b>€${p.usdCents?p.r.toFixed(2):fmt(p.r)}</b> raised</span><span>goal €${fmt(p.g)}</span></div><p class="promise">${esc(p.p)}</p><div class="btns" style="margin-top:16px"><a class="btn fill" href="${PAY_URL?esc(PAY_URL):'#'}" target="_blank" rel="noopener" ${PAY_URL?'':'aria-disabled="true"'}>${PAY_URL?'Support this goal':'Coming soon'}</a></div></div>`).join('');
 
   const li=(L,empty)=>L.length?'<ul>'+L.map(x=>`<li><b>${esc(x.n)}</b><span>${esc(x.g)}</span></li>`).join('')+'</ul>':'<p>'+empty+'</p>';
   document.getElementById('wl').innerHTML=li(WINNERS,'No winners yet. The first one could be you.');
-  document.getElementById('sl').innerHTML=li(SUPPORTERS.map(x=>({...x,g:'$'+(x.usdCents/100).toFixed(2)+' · '+PACKS[x.pack].t})),'No supporters yet. Be the first one on this list.');
+  document.getElementById('sl').innerHTML=li(SUPPORTERS.map(x=>({...x,g:'€'+(x.usdCents/x.usdPerEuro/100).toFixed(2)+' · '+PACKS[x.pack].t})),'No supporters yet. Be the first one on this list.');
   document.querySelectorAll('.who .btn').forEach(b=>b.addEventListener('click',()=>{const l=document.getElementById(b.dataset.t);l.hidden=!l.hidden}));
   menu.addEventListener('click',()=>{const o=links.classList.toggle('open');menu.setAttribute('aria-expanded',o)});
   addEventListener('hashchange',show);show();
