@@ -249,9 +249,11 @@ body:has(.pitch[open]){overflow:hidden}
 .choices svg{width:54px;height:54px;padding:12px;border-radius:16px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;background:var(--linen)}
 .choices a:nth-child(2) svg{background:#fbe7ee}
 .shelf .go{color:#a52a60;padding-top:12px}
-.tonebox .btns,.shelf .grid{margin-top:0}
-.tonebox button{background:var(--ivory);color:var(--ink);cursor:pointer}
-.tonebox button[aria-pressed=true]{background:var(--ink);color:white}
+.shelf .grid{margin-top:0}
+.shelf .massage-music{background:var(--linen);padding:clamp(22px,4vw,40px)}
+.massage-music h3{font-size:clamp(26px,3vw,34px)}
+.massage-music .tag,.upcoming .tag{color:var(--ink)}
+.upcoming{margin-top:20px}
 @media(max-width:620px){.choices{grid-template-columns:1fr}}
 </style>
 </head>
@@ -336,7 +338,7 @@ body:has(.pitch[open]){overflow:hidden}
     <div class="grid">
       <a class="card" href="#topics"><span class="tag">Topics</span><h3>Weekly guides</h3><p>One topic a week: my video, my ratings, and what to read and listen to.</p><span class="go">Browse topics →</span></a>
       <a class="card" href="#reading"><span class="tag">Reading room</span><h3>Books</h3><p>The books on sleep, breath and recovery I'd hand to a friend.</p><span class="go">See the list →</span></a>
-      <a class="card" href="#listening"><span class="tag">Listening</span><h3>Podcasts &amp; frequencies</h3><p>Pick a conversation or explore sound frequencies.</p><span class="go">Start listening →</span></a>
+      <a class="card" href="#listening"><span class="tag">Listening</span><h3>Podcasts &amp; music</h3><p>Find a podcast for your walk or music for your next massage.</p><span class="go">Start listening →</span></a>
       <a class="card" href="#work"><span class="tag">Work with me</span><h3>Work together</h3><p>Film with me, send a product for testing or invite me to your spa.</p><span class="go">Learn more →</span></a>
     </div>
   </div></section>
@@ -443,8 +445,24 @@ body:has(.pitch[open]){overflow:hidden}
 <a class="card" href="https://bookshop.org/search?keywords=Outlive+Peter+Attia" rel="noopener"><span class="tag">Longevity</span><h3>Outlive</h3><p>Peter Attia</p><span class="go">Find print edition →</span></a>
 <a class="card" href="https://bookshop.org/search?keywords=Spark+John+Ratey" rel="noopener"><span class="tag">Movement</span><h3>Spark</h3><p>John J. Ratey</p><span class="go">Find print edition →</span></a>
 </div></div></div>
-<div class="page" id="p-listening"><div class="wrap phead"><p class="eyebrow">Listening</p><h1>What would you like to hear?</h1></div><div class="wrap shelf"><div class="choices"><a href="#podcasts" class="card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 20v-4a12 12 0 0 1 24 0v4M4 18h6v10H7q-3 0-3-3zM28 18h-6v10h3q3 0 3-3z"/></svg><h3>Podcasts</h3><p>Conversations on sleep, recovery and living longer.</p><span class="go">Explore podcasts →</span></a><a href="#frequencies" class="card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 14v4M7 9v14M12 4v24M17 11v10M22 6v20M27 12v8M31 15v2"/></svg><h3>Frequencies</h3><p>Listen to short tones and compare how each pitch sounds.</p><span class="go">Try the player →</span></a></div></div></div>
-<div class="page" id="p-frequencies"><div class="wrap phead"><p class="eyebrow"><a href="#listening">← Listening</a></p><h1>Frequencies</h1><p class="lead" style="margin-top:16px">Start with your volume low. These short sound samples are generated in your browser.</p></div><div class="wrap shelf"><div class="tonebox card"><span class="tag">Pure tones · 15 seconds</span><div class="btns"><button class="btn" type="button" data-hz="396" aria-pressed="false">Play 396 Hz</button><button class="btn" type="button" data-hz="432" aria-pressed="false">Play 432 Hz</button><button class="btn" type="button" data-hz="528" aria-pressed="false">Play 528 Hz</button></div><p role="status" id="toneStatus">Select a tone to play. Tap it again to stop.</p></div></div></div>
+<div class="page" id="p-listening"><div class="wrap phead"><p class="eyebrow">Listening</p><h1>What would you like to hear?</h1></div><div class="wrap shelf"><div class="choices"><a href="#podcasts" class="card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 20v-4a12 12 0 0 1 24 0v4M4 18h6v10H7q-3 0-3-3zM28 18h-6v10h3q3 0 3-3z"/></svg><h3>Podcasts</h3><p>Conversations on sleep, recovery and living longer.</p><span class="go">Explore podcasts →</span></a><a href="#sessions" class="card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 14v4M7 9v14M12 4v24M17 11v10M22 6v20M27 12v8M31 15v2"/></svg><h3>Music &amp; Guided Sessions</h3><p>Listen to my massage playlist on YouTube. Sleep sounds and guided breathwork are coming next.</p><span class="go">Explore sessions →</span></a></div></div></div>
+<div class="page" id="p-sessions">
+  <div class="wrap phead"><p class="eyebrow"><a href="#listening">← Listening</a></p>
+    <h1>Music &amp; Guided Sessions</h1>
+  </div>
+  <div class="wrap shelf">
+    <a class="card massage-music" href="https://www.youtube.com/playlist?list=PLKyOr9qsyC1w" rel="noopener">
+      <span class="tag">YouTube playlist · Curated by Kurt</span>
+      <h3>Massage Music · Soft Piano &amp; Spa Sounds</h3>
+      <p>Whether you’re giving a massage or settling in for one, these are the tracks I’d put on in the room.</p>
+      <span class="go">Play on YouTube →</span>
+    </a>
+    <div class="choices upcoming">
+      <div class="card"><span class="tag">Coming soon</span><h3>Sleep Sounds</h3><p>Soft ambient music and gentle frequencies that fade into a dark screen at bedtime.</p></div>
+      <div class="card"><span class="tag">Coming soon</span><h3>Guided Breathwork</h3><p>Short breathing sessions with a visual rhythm you can follow at your own pace.</p></div>
+    </div>
+  </div>
+</div>
 <!-- PODCASTS -->
 <div class="page" id="p-podcasts">
   <div class="wrap phead">
@@ -540,13 +558,13 @@ body:has(.pitch[open]){overflow:hidden}
 
 <script>
 {
-  const pages={'':'home','home':'home','rated':'home','topics':'topics','sleep':'sleep','reading':'reading','online':'online','print':'print','listening':'listening','frequencies':'frequencies','podcasts':'podcasts','work':'work','about':'about','support':'home'};
+  const pages={'':'home','home':'home','rated':'home','topics':'topics','sleep':'sleep','reading':'reading','online':'online','print':'print','listening':'listening','frequencies':'sessions','sessions':'sessions','podcasts':'podcasts','work':'work','about':'about','support':'home'};
   const links=document.getElementById('links'),menu=document.getElementById('menu');
   function show(){
     const key=location.hash.replace(/^#\/?/,'').replace('topics/sleep','sleep');
     const id=pages[key]||'home';
     document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+id));
-    document.querySelectorAll('.links a').forEach(a=>a.classList.toggle('on',a.dataset.p===(key==='support'?'support':id==='sleep'?'topics':['online','print'].includes(id)?'reading':['podcasts','frequencies'].includes(id)?'listening':id)));
+    document.querySelectorAll('.links a').forEach(a=>a.classList.toggle('on',a.dataset.p===(key==='support'?'support':id==='sleep'?'topics':['online','print'].includes(id)?'reading':['podcasts','sessions'].includes(id)?'listening':id)));
     links.classList.remove('open');menu.setAttribute('aria-expanded','false');
     if(key==='support'){setTimeout(()=>document.getElementById('support-sec').scrollIntoView({behavior:'smooth'}),50)}else window.scrollTo(0,0);
     try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'/'+(id==='home'?'':id),title:id})}catch(e){}
@@ -683,47 +701,6 @@ document.querySelectorAll('[data-pitch]').forEach(button=>{
    catch{draft.focus();draft.select();find('[role=status]').textContent='Text selected. Use Copy on your device.'}
  };
 });
-</script>
-<script>
-(()=>{
- const status=document.getElementById('toneStatus');
- let context,active;
- function stop(){
-   if(!active)return;
-   const {osc,gain,button}=active;
-   active=null;
-   const now=context.currentTime;
-   gain.gain.cancelScheduledValues(now);
-   gain.gain.setTargetAtTime(0,now,.012);
-   osc.stop(now+.08);
-   button.textContent='Play '+button.dataset.hz+' Hz';
-   button.setAttribute('aria-pressed','false');
-   status.textContent='Select a tone to play. Tap it again to stop.';
- }
- document.querySelectorAll('[data-hz]').forEach(button=>button.onclick=()=>{
-   const same=active && active.button===button;
-   stop();
-   if(same)return;
-   try{
-     context=context||new (window.AudioContext||window.webkitAudioContext)();
-     const osc=context.createOscillator(),gain=context.createGain(),now=context.currentTime;
-     const hz=button.dataset.hz;
-     osc.frequency.value=Number(hz);
-     gain.gain.setValueAtTime(0,now).linearRampToValueAtTime(.035,now+.12).setValueAtTime(.035,now+14.8).linearRampToValueAtTime(0,now+15);
-     osc.connect(gain).connect(context.destination);
-     active={osc,gain,button};
-     osc.onended=()=>{if(active && active.osc===osc)stop();osc.disconnect();gain.disconnect()};
-     osc.start();osc.stop(now+15);
-     button.setAttribute('aria-pressed','true');
-     button.textContent='Stop '+hz+' Hz';
-     status.textContent='Playing '+hz+' Hz for 15 seconds.';
-     context.resume().catch(()=>{if(active && active.osc===osc){stop();status.textContent='Audio unavailable. Check your browser settings.'}});
-   }catch{status.textContent='Audio unavailable in this browser.'}
- });
- window.addEventListener('hashchange',stop);
- window.addEventListener('pagehide',stop);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-})();
 </script>
 </body>
 </html>
