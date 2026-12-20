@@ -202,6 +202,12 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
 .miles .win{margin-top:auto;padding-top:10px}
 .pack{display:flex;flex-direction:column}
 .pack .meter{margin-top:auto}
+.pack .nums{flex-wrap:wrap;gap:4px 8px}
+#sl li{flex-wrap:wrap;gap:4px 12px}
+#sl li span{margin-left:auto;text-align:right}
+.pack .meter i{width:0}
+.pack .meter[aria-valuenow]:not([aria-valuenow="0"]) i{background:var(--sage-d);position:relative}
+.pack .meter[aria-valuenow]:not([aria-valuenow="0"]) i::after{content:"";position:absolute;right:-5px;top:2px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:var(--rose);border:2px solid var(--sage-d)}
 .who{text-align:center;margin-top:26px}
 .who .list{max-width:520px;margin:16px auto 0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 20px;text-align:left}
 .who .list ul{list-style:none;margin:0;padding:0}
@@ -252,7 +258,7 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
     <h2>Grow with me, win with me.</h2>
     <p class="lead">Every follower counts, on every platform. When we hit a goal, I keep my promise.</p>
     <div class="goal">
-      <div class="top"><div class="big"><span id="fcount">0</span><small>followers so far</small></div><div class="note" id="fnext"></div></div>
+      <div class="top"><div class="big"><span id="fcount">15</span><small>followers so far</small></div><div class="note" id="fnext"></div></div>
       <div class="meter"><i id="fbar"></i></div>
       <div class="miles" id="fmiles"></div>
     </div>
@@ -526,15 +532,27 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
     {n:1000,t:'20 followers get a Beef Tallow Cream',d:'Worth €25 each.',w:''},
     {n:10000,t:'One follower gets the course they want',d:'Any course or training of their choice, up to €1,000.',w:''}];
   const PACKS=[
-    {t:'Better gear, better videos',g:100,r:1.87,ic:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M16 11l5-3v9l-5-3"/><circle cx="9.5" cy="12.5" r="2.5"/></svg>',d:'A proper mic and a light, so every rating looks and sounds its best.',l:['Clip-on microphone','Soft LED light'],p:'When it is full: new gear, and you hear and see the difference in the next video.'},
+    {t:'Better gear, better videos',g:100,r:0,ic:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M16 11l5-3v9l-5-3"/><circle cx="9.5" cy="12.5" r="2.5"/></svg>',d:'A proper mic and a light, so every rating looks and sounds its best.',l:['Clip-on microphone','Soft LED light'],p:'When it is full: new gear, and you hear and see the difference in the next video.'},
     {t:'You pick, I test',g:1000,r:0,ic:'<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>',d:'A massage in the Netherlands, a spa in Switzerland. You vote, I go.',l:['Followers choose the place','Entry, travel and the full experience','An honest rating video'],p:'When it is full: you vote on the place, and I go test it.'},
     {t:'China Wellness Tour',g:10000,r:0,ic:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>',d:'Products, trade fairs, wellness culture and the most famous spas, all tested on the ground.',l:['30 days on the road','Factories, spas, massages and products','30 videos in 30 days'],p:'When it is full: I fly out and bring back 30 honest ratings in 30 days.'}];
   const WINNERS=[];      // e.g. {n:'@name',g:'Sauna day'}
-  const SUPPORTERS=[{n:'sabin',g:'$2.00 · Better gear, better videos'}];   // support is reflected once in the equipment goal
+  // The amount is recorded once in USD. EUR goal progress uses the ECB reference rate of 18 Dec 2026.
+  const SUPPORTERS=[{n:'sabin',pack:0,usdCents:200,usdPerEuro:1.0704}];
+  for(const entry of SUPPORTERS){
+    const pack=PACKS[entry.pack];
+    pack.r=(Math.round(pack.r*100)+Math.round(entry.usdCents/entry.usdPerEuro))/100;
+    pack.usdCents=(pack.usdCents||0)+entry.usdCents;
+  }
   /* ---------------------------- */
   const fmt=n=>n.toLocaleString('en-US');
   const nextG=GOALS.find(g=>FOLLOWERS<g.n)||GOALS[GOALS.length-1];
   const prevN=(GOALS[GOALS.indexOf(nextG)-1]||{n:0}).n;
+  const progress=document.getElementById('fbar').parentElement;
+  progress.setAttribute('role','progressbar');
+  progress.setAttribute('aria-label','Followers');
+  progress.setAttribute('aria-valuemin',prevN);
+  progress.setAttribute('aria-valuemax',nextG.n);
+  progress.setAttribute('aria-valuenow',Math.min(FOLLOWERS,nextG.n));
   document.getElementById('fcount').textContent=fmt(FOLLOWERS);
   document.getElementById('fnext').textContent=FOLLOWERS>=nextG.n?'All goals reached!':fmt(nextG.n-FOLLOWERS)+' to go until the next goal';
   setTimeout(()=>{document.getElementById('fbar').style.width=Math.min(100,Math.max(2,(FOLLOWERS-prevN)/(nextG.n-prevN)*100))+'%'},300);
@@ -546,11 +564,11 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
   tr.addEventListener('input',tset);
   document.getElementById('tpre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tr.value=toPos(+b.dataset.v);tset()});
   tset();
-  document.getElementById('packs').innerHTML=PACKS.map(p=>`<div class="pack"><div class="ic">${p.ic}</div><h3>${esc(p.t)}</h3><p style="color:#5E6253">${esc(p.d)}</p><div class="meter"><i style="width:${Math.max(2,Math.min(100,p.r/p.g*100))}%"></i></div><div class="nums"><span><b>€${fmt(p.r)}</b> raised</span><span>goal €${fmt(p.g)}</span></div><p class="promise">${esc(p.p)}</p><div class="btns" style="margin-top:16px"><a class="btn fill" href="${PAY_URL?esc(PAY_URL):'#'}" target="_blank" rel="noopener" ${PAY_URL?'':'aria-disabled="true"'}>${PAY_URL?'Support this goal':'Coming soon'}</a></div></div>`).join('');
+  document.getElementById('packs').innerHTML=PACKS.map(p=>`<div class="pack"><div class="ic">${p.ic}</div><h3>${esc(p.t)}</h3><p style="color:#5E6253">${esc(p.d)}</p><div class="meter" role="progressbar" aria-label="${esc(p.t)} (EUR)" aria-valuemin="0" aria-valuemax="${p.g}" aria-valuenow="${p.r}"><i style="width:${Math.max(0,Math.min(100,p.r*100/p.g))}%"></i></div><div class="nums"><span>${p.usdCents?'<b>$'+(p.usdCents/100).toFixed(2)+'</b> raised (≈ €'+p.r.toFixed(2)+')':'<b>€'+fmt(p.r)+'</b> raised'}</span><span>goal €${fmt(p.g)}</span></div><p class="promise">${esc(p.p)}</p><div class="btns" style="margin-top:16px"><a class="btn fill" href="${PAY_URL?esc(PAY_URL):'#'}" target="_blank" rel="noopener" ${PAY_URL?'':'aria-disabled="true"'}>${PAY_URL?'Support this goal':'Coming soon'}</a></div></div>`).join('');
 
   const li=(L,empty)=>L.length?'<ul>'+L.map(x=>`<li><b>${esc(x.n)}</b><span>${esc(x.g)}</span></li>`).join('')+'</ul>':'<p>'+empty+'</p>';
   document.getElementById('wl').innerHTML=li(WINNERS,'No winners yet. The first one could be you.');
-  document.getElementById('sl').innerHTML=li(SUPPORTERS,'No supporters yet. Be the first one on this list.');
+  document.getElementById('sl').innerHTML=li(SUPPORTERS.map(x=>({...x,g:'$'+(x.usdCents/100).toFixed(2)+' · '+PACKS[x.pack].t})),'No supporters yet. Be the first one on this list.');
   document.querySelectorAll('.who .btn').forEach(b=>b.addEventListener('click',()=>{const l=document.getElementById(b.dataset.t);l.hidden=!l.hidden}));
   menu.addEventListener('click',()=>{const o=links.classList.toggle('open');menu.setAttribute('aria-expanded',o)});
   addEventListener('hashchange',show);show();
