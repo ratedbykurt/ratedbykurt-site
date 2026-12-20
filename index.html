@@ -519,18 +519,18 @@ footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 
   paint();load();
 
   /* ---- edit these numbers ---- */
-  const FOLLOWERS=10;                       // total followers on all platforms
+  const FOLLOWERS=15;                       // total followers on all platforms
   const PAY_URL='https://ko-fi.com/ratedbykurt';                        // payment page link (leave empty = coming soon)
   const GOALS=[
     {n:100,t:'One follower wins a sauna day',d:'A wellness day gift card for a sauna near them.',w:''},
     {n:1000,t:'20 followers get a Beef Tallow Cream',d:'Worth €25 each.',w:''},
     {n:10000,t:'One follower gets the course they want',d:'Any course or training of their choice, up to €1,000.',w:''}];
   const PACKS=[
-    {t:'Better gear, better videos',g:100,r:0,ic:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M16 11l5-3v9l-5-3"/><circle cx="9.5" cy="12.5" r="2.5"/></svg>',d:'A proper mic and a light, so every rating looks and sounds its best.',l:['Clip-on microphone','Soft LED light'],p:'When it is full: new gear, and you hear and see the difference in the next video.'},
+    {t:'Better gear, better videos',g:100,r:1.87,ic:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M16 11l5-3v9l-5-3"/><circle cx="9.5" cy="12.5" r="2.5"/></svg>',d:'A proper mic and a light, so every rating looks and sounds its best.',l:['Clip-on microphone','Soft LED light'],p:'When it is full: new gear, and you hear and see the difference in the next video.'},
     {t:'You pick, I test',g:1000,r:0,ic:'<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>',d:'A massage in the Netherlands, a spa in Switzerland. You vote, I go.',l:['Followers choose the place','Entry, travel and the full experience','An honest rating video'],p:'When it is full: you vote on the place, and I go test it.'},
     {t:'China Wellness Tour',g:10000,r:0,ic:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>',d:'Products, trade fairs, wellness culture and the most famous spas, all tested on the ground.',l:['30 days on the road','Factories, spas, massages and products','30 videos in 30 days'],p:'When it is full: I fly out and bring back 30 honest ratings in 30 days.'}];
   const WINNERS=[];      // e.g. {n:'@name',g:'Sauna day'}
-  const SUPPORTERS=[];   // e.g. {n:'Anna',g:'Better gear'}
+  const SUPPORTERS=[{n:'sabin',g:'$2.00 · Better gear, better videos'}];   // support is reflected once in the equipment goal
   /* ---------------------------- */
   const fmt=n=>n.toLocaleString('en-US');
   const nextG=GOALS.find(g=>FOLLOWERS<g.n)||GOALS[GOALS.length-1];
