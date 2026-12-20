@@ -255,6 +255,15 @@ body:has(.pitch[open]){overflow:hidden}
 .massage-music .tag,.upcoming .tag{color:var(--ink)}
 .upcoming{margin-top:20px}
 @media(max-width:620px){.choices{grid-template-columns:1fr}}
+.tide-list{margin:26px 0 12px}
+.tide-list .card{position:relative;overflow:hidden;padding:28px}
+.tide-list .card::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:#ca6287}
+.tide-list [data-session="box"]::before{background:#478694}
+.tide-list [data-session="478"]::before{background:#59745b}
+.tide-list [data-session="tide"]::before{background:linear-gradient(#ca6287,#478694,#59745b)}
+.tide-list .card .tag,.tide-list span.go{color:#555949}
+.tide-list .card .go{font-size:12px}
+.tide-list a.go{text-underline-offset:4px}
 </style>
 </head>
 <body>
@@ -288,9 +297,9 @@ body:has(.pitch[open]){overflow:hidden}
 
   <section class="band"><div class="wrap">
     <p class="eyebrow">Topic of the week</p>
-    <h2><a href="#topics" style="text-decoration:none">Sleep →</a></h2>
-    <p class="lead">You spend a third of your life asleep. This week: three videos on sleep, my ratings, and the books and podcasts I'd start with. See what's coming next, too.</p>
-    <div class="btns"><a class="btn sage" href="#topics">See all topics</a></div>
+    <h2><a href="#sessions" style="text-decoration:none">Breathwork &amp; Frequencies →</a></h2>
+    <p class="lead">I made Midnight Tide for the moment you put your phone down. Follow the light for a few breaths, or just close your eyes and listen. Four sessions, one each day.</p>
+    <div class="btns"><a class="btn fill" href="#sessions">Explore Midnight Tide</a><a class="btn" href="#topics">See all topics</a></div>
   </div></section>
 
 
@@ -370,9 +379,9 @@ body:has(.pitch[open]){overflow:hidden}
     <p class="lead" style="margin-top:18px">Each guide collects my video, my ratings, and the books and podcasts worth your time on that topic.</p>
   </div>
   <div class="wrap"><div class="grid" style="margin-bottom:72px">
-    <a class="card topic" href="#sleep"><div class="im"><img src="sleep.jpg" alt="Sleeping positions rated for recovery"></div><div class="tx"><span class="tag">Live now</span><h3>Sleep</h3><p>Three videos: sleeping positions, the 7-day reset and sleepmaxxing.</p><span class="go">Open guide →</span></div></a>
+    <a class="card topic" href="#sleep"><div class="im"><img src="sleep.jpg" alt="Sleeping positions rated for recovery"></div><div class="tx"><span class="tag">Previous week</span><h3>Sleep</h3><p>Three videos: sleeping positions, the 7-day reset and sleepmaxxing.</p><span class="go">Open guide →</span></div></a>
+    <a class="card topic" href="#sessions"><div class="ic">∿</div><div class="tx"><span class="tag">This week</span><h3>Breathwork &amp; Frequencies</h3><p>Three breathing patterns, three soundscapes and a three-hour mix.</p><span class="go">Explore Midnight Tide →</span></div></a>
     <div class="card topic soon"><div class="ic">$</div><div class="tx"><span class="tag">Coming soon</span><h3>The wellness industry</h3><p>Where the money in wellness really goes.</p></div></div>
-    <div class="card topic soon"><div class="ic">∿</div><div class="tx"><span class="tag">Coming soon</span><h3>Frequencies</h3><p>Sound, breath and calm, rated.</p></div></div>
     <div class="card topic soon"><div class="ic">◐</div><div class="tx"><span class="tag">Coming soon</span><h3>Red light</h3><p>Red light saunas and masks, tested.</p></div></div>
     <div class="card topic soon"><div class="ic">❄</div><div class="tx"><span class="tag">Coming soon</span><h3>Cold plunge</h3><p>How cold, how long, and is it worth it?</p></div></div>
     <div class="card topic soon"><div class="ic">≈</div><div class="tx"><span class="tag">Coming soon</span><h3>Lymphatic drainage</h3><p>From the therapist's side of the table.</p></div></div>
@@ -404,12 +413,12 @@ body:has(.pitch[open]){overflow:hidden}
     </div>
   </div>
   <section><div class="wrap">
-    <p class="eyebrow">This week's videos</p>
+    <p class="eyebrow">Sleep series</p>
     <h2>Three videos on sleep</h2>
     <div class="vids">
       <a class="vid" href="https://www.youtube.com/shorts/vFf70Ukj3hE" rel="noopener"><img src="sleep.jpg" alt="Sleeping positions rated for recovery" loading="lazy"><span class="tag">Video 1 · Out now</span><h3>Sleeping positions, rated</h3><p>Five positions from worst to best for recovery.</p></a>
-      <a class="vid soon" id="vid2"><img src="sleep-reset.jpg" alt="One week sleep reset" loading="lazy"><span class="tag">Video 2 · Coming Saturday</span><h3>The 7-day sleep reset</h3><p>One rule, seven days. Rated 9/10.</p></a>
-      <a class="vid soon" id="vid3"><img src="sleepmaxxing.jpg" alt="Sleepmaxxing: 3 work, 2 skip" loading="lazy"><span class="tag">Video 3 · Coming Sunday</span><h3>Sleepmaxxing</h3><p>3 things that work, 2 you can skip.</p></a>
+      <a class="vid" id="vid2" href="https://www.youtube.com/shorts/BwK6goEqgLM" rel="noopener"><img src="sleep-reset.jpg" alt="One week sleep reset" loading="lazy"><span class="tag">Video 2 · Out now</span><h3>The 7-day sleep reset</h3><p>One rule, seven days. Rated 9/10.</p></a>
+      <a class="vid" id="vid3" href="https://www.youtube.com/shorts/YAW1wFwhMwk" rel="noopener"><img src="sleepmaxxing.jpg" alt="Sleepmaxxing: 3 work, 2 skip" loading="lazy"><span class="tag">Video 3 · Out now</span><h3>Sleepmaxxing</h3><p>3 things that work, 2 you can skip.</p></a>
     </div>
   </div></section>
   <section class="band"><div class="wrap">
@@ -445,22 +454,28 @@ body:has(.pitch[open]){overflow:hidden}
 <a class="card" href="https://bookshop.org/search?keywords=Outlive+Peter+Attia" rel="noopener"><span class="tag">Longevity</span><h3>Outlive</h3><p>Peter Attia</p><span class="go">Find print edition →</span></a>
 <a class="card" href="https://bookshop.org/search?keywords=Spark+John+Ratey" rel="noopener"><span class="tag">Movement</span><h3>Spark</h3><p>John J. Ratey</p><span class="go">Find print edition →</span></a>
 </div></div></div>
-<div class="page" id="p-listening"><div class="wrap phead"><p class="eyebrow">Listening</p><h1>What would you like to hear?</h1></div><div class="wrap shelf"><div class="choices"><a href="#podcasts" class="card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 20v-4a12 12 0 0 1 24 0v4M4 18h6v10H7q-3 0-3-3zM28 18h-6v10h3q3 0 3-3z"/></svg><h3>Podcasts</h3><p>Conversations on sleep, recovery and living longer.</p><span class="go">Explore podcasts →</span></a><a href="#sessions" class="card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 14v4M7 9v14M12 4v24M17 11v10M22 6v20M27 12v8M31 15v2"/></svg><h3>Music &amp; Guided Sessions</h3><p>Listen to my massage playlist on YouTube. Sleep sounds and guided breathwork are coming next.</p><span class="go">Explore sessions →</span></a></div></div></div>
+<div class="page" id="p-listening"><div class="wrap phead"><p class="eyebrow">Listening</p><h1>What would you like to hear?</h1></div><div class="wrap shelf"><div class="choices"><a href="#podcasts" class="card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 20v-4a12 12 0 0 1 24 0v4M4 18h6v10H7q-3 0-3-3zM28 18h-6v10h3q3 0 3-3z"/></svg><h3>Podcasts</h3><p>Conversations on sleep, recovery and living longer.</p><span class="go">Explore podcasts →</span></a><a href="#sessions" class="card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 14v4M7 9v14M12 4v24M17 11v10M22 6v20M27 12v8M31 15v2"/></svg><h3>Music &amp; Guided Sessions</h3><p>Explore Midnight Tide, my breathing sessions with sleep music, or play my massage playlist.</p><span class="go">Explore sessions →</span></a></div></div></div>
 <div class="page" id="p-sessions">
   <div class="wrap phead"><p class="eyebrow"><a href="#listening">← Listening</a></p>
     <h1>Music &amp; Guided Sessions</h1>
   </div>
   <div class="wrap shelf">
+    <h2>Midnight Tide</h2>
+    <p class="lead">Try a few comfortable breaths while you’re awake, then let the music play. The animations repeat so you can join whenever you like. Skip any holds that feel uncomfortable.</p>
+    <div class="choices tide-list">
+      <article class="card" data-session="cyclic"><span class="tag">01 &nbsp; / &nbsp; 1 hour · 3.2 Hz</span><h3>Cyclic Sighing</h3><p>Two inhales followed by one long, slow exhale.</p><span class="go">Coming soon</span></article>
+      <article class="card" data-session="box"><span class="tag">02 &nbsp; / &nbsp; 1 hour · 2.4 Hz</span><h3>Box Breathing</h3><p>Trace the four sides of a square at four counts per side.</p><span class="go">Coming soon</span></article>
+      <article class="card" data-session="478"><span class="tag">03 &nbsp; / &nbsp; 1 hour · 1.8 Hz</span><h3>4-7-8 Breathing</h3><p>Follow the ring for a four-count inhale, a seven-count pause and an eight-count exhale.</p><span class="go">Coming soon</span></article>
+      <article class="card" data-session="tide"><span class="tag">04 &nbsp; / &nbsp; 3 hours · Full collection</span><h3>Midnight Tide</h3><p>All three sessions in order. Skip to 1:00:00 for Box Breathing or 2:00:00 for 4-7-8.</p><span class="go">Coming soon</span></article>
+    </div>
+    <p class="note">Hz shows the difference between the tones in your left and right ears. Listen in stereo for the binaural effect, or use speakers for the music.</p>
+    <div class="btns" style="margin:22px 0 42px"><a class="btn fill" href="https://www.youtube.com/@ratedbykurt/videos" rel="noopener">Visit my YouTube channel</a></div>
     <a class="card massage-music" href="https://www.youtube.com/playlist?list=PLKyOr9qsyC1w" rel="noopener">
       <span class="tag">YouTube playlist · Curated by Kurt</span>
       <h3>Massage Music · Soft Piano &amp; Spa Sounds</h3>
       <p>Whether you’re giving a massage or settling in for one, these are the tracks I’d put on in the room.</p>
       <span class="go">Play on YouTube →</span>
     </a>
-    <div class="choices upcoming">
-      <div class="card"><span class="tag">Coming soon</span><h3>Sleep Sounds</h3><p>Soft ambient music and gentle frequencies that fade into a dark screen at bedtime.</p></div>
-      <div class="card"><span class="tag">Coming soon</span><h3>Guided Breathwork</h3><p>Short breathing sessions with a visual rhythm you can follow at your own pace.</p></div>
-    </div>
   </div>
 </div>
 <!-- PODCASTS -->
