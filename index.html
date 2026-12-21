@@ -439,6 +439,22 @@ body:has(.pitch[open]){overflow:hidden}
   </div></section>
 </div>
 
+<!-- VIDEO 30 · BREATHE resource guide -->
+<div class="page" id="p-breathe">
+  <div class="wrap phead">
+    <p class="eyebrow"><a href="#topics">← Rated by Kurt</a> · Sleep &amp; Breathwork</p>
+    <h1>Your sleep &amp; breathwork starter kit.</h1>
+    <p class="lead" style="margin-top:16px">Here are the books, podcast episodes and guided sessions from my video, all in one place. Pick what you want to explore.</p>
+  </div>
+  <div class="wrap shelf">
+    <div class="grid">
+      <a class="card" href="#reading"><span class="tag">Reading · 4 books</span><h3>Books</h3><p>Breath — James Nestor<br>Why We Sleep — Matthew Walker<br>The Oxygen Advantage — Patrick McKeown<br>Music as Medicine — Daniel J. Levitin</p><span class="go">Choose online or print books →</span></a>
+      <a class="card" href="#podcasts"><span class="tag">Listening · 2 episodes</span><h3>Podcasts</h3><p>Huberman Lab — How to Breathe Correctly<br>Speaking of Psychology — Music and Your Health</p><span class="go">Listen to the podcasts →</span></a>
+      <a class="card" href="#sessions"><span class="tag">Midnight Tide · Guided breathing</span><h3>Music &amp; Guided Sessions</h3><p>Cyclic Sighing · 3.2 Hz<br>Box Breathing · 2.4 Hz<br>4-7-8 Breathing · 1.8 Hz</p><span class="go">Explore available sessions →</span></a>
+    </div>
+    <div class="btns" style="margin:24px 0 42px"><a class="btn fill" href="https://www.youtube.com/@ratedbykurt/videos" rel="noopener">Visit my YouTube channel</a></div>
+  </div>
+</div>
 <div class="page" id="p-reading"><div class="wrap phead"><p class="eyebrow">Reading</p><h1>How do you like to read?</h1></div><div class="wrap shelf"><div class="choices"><a href="#online" class="card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 3h18v26H7zM11 9h10M11 13h8M15 25h2"/></svg><h3>Read online</h3><p>Look for a digital copy to borrow through Open Library.</p><span class="go">Browse online books →</span></a><a href="#print" class="card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8Q10 4 2 6v20Q10 24 16 28Q22 24 30 26V6Q22 4 16 8V28"/></svg><h3>Order a book</h3><p>Find a print edition for your bookshelf on Bookshop.org.</p><span class="go">Browse print books →</span></a></div></div></div>
 <div class="page" id="p-online"><div class="wrap phead"><p class="eyebrow"><a href="#reading">← Reading</a></p><h1>Read online</h1><p class="lead" style="margin-top:16px">Select a title to check Open Library. Borrowing may require a free account. Some titles only have a preview or a catalogue entry.</p></div><div class="wrap shelf"><div class="grid"><a class="card" href="https://openlibrary.org/search?q=Protocols+Andrew+Huberman" rel="noopener"><span class="tag">Sleep · New</span><h3>Protocols</h3><p>Andrew Huberman. His first book: science-based routines for sleep, light, stress, exercise and focus.</p><span class="go">Check availability →</span></a>
 <a class="card" href="https://openlibrary.org/search?q=Why+We+Sleep+Matthew+Walker" rel="noopener"><span class="tag">Sleep</span><h3>Why We Sleep</h3><p>Matthew Walker</p><span class="go">Check availability →</span></a>
@@ -579,7 +595,7 @@ body:has(.pitch[open]){overflow:hidden}
 
 <script>
 {
-  const pages={'':'home','home':'home','rated':'home','topics':'topics','sleep':'sleep','reading':'reading','online':'online','print':'print','listening':'listening','frequencies':'sessions','sessions':'sessions','podcasts':'podcasts','work':'work','about':'about','support':'home'};
+  const pages={'':'home','home':'home','rated':'home','topics':'topics','sleep':'sleep','breathe':'breathe','reading':'reading','online':'online','print':'print','listening':'listening','frequencies':'sessions','sessions':'sessions','podcasts':'podcasts','work':'work','about':'about','support':'home'};
   const links=document.getElementById('links'),menu=document.getElementById('menu');
   function show(){
     const key=location.hash.replace(/^#\/?/,'').replace('topics/sleep','sleep');
