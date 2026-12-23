@@ -1,7 +1,10 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as W from './world.js';
-import {$, store, hooks, openShop, openBasket, addPrize, mail, shelf, closeCast} from './shops.js';
+import {$, store, hooks, openShop, openBasket, addPrize, mail, shelf, closeCast, closeDialog, askWord, knows, openVote} from './shops.js';
+import {makeSky} from './sky.js';
+import {makeTree} from './wish.js';
+import {makePair, invited} from './pair.js';
 import {CONFIG, SHOPS, TIPS} from './data.js';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const {G, at} = W, PI = Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
@@ -15,7 +18,7 @@ const sc = new T.Scene(); sc.background = new T.Color('#DDE6DF');
 const cam = new T.PerspectiveCamera(30, 1, 1, 260);
 const sun = new T.DirectionalLight('#FFEBD2', 2.35), sunDir = new T.Vector3(-.5, 1, .8).normalize(); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .05; sun.shadow.radius = 5;
 Object.assign(sun.shadow.camera, {left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 120});
-sc.add(sun, sun.target, new T.HemisphereLight('#EEF1FB', '#CDBFA8', 1.75));
+const hemi = new T.HemisphereLight('#EEF1FB', '#CDBFA8', 1.75); sc.add(sun, sun.target, hemi);
 
 // ---------- everything that never moves becomes a few big meshes
 function bake(root, into) {
@@ -29,17 +32,22 @@ function bake(root, into) {
   walk(root); gone.forEach(o => o.parent.remove(o));
   for (const b of bins.values()) { const m = new T.Mesh(mergeGeometries(b.g), b.m); m.castShadow = b.s; m.receiveShadow = true; into.add(m); }
 }
-const town = W.town(), {wheel, yoga, fall, couple} = town.userData;
+const town = W.town(), {wheel, yoga, fall, couple, tree, secret} = town.userData;
 sc.add(town); bake(town, sc);
 const {disc, arm, bulbs, ptr} = wheel.userData, lit = new T.MeshBasicMaterial({color: '#FFF6D8'}), dim = new T.MeshBasicMaterial({color: '#D9A94E'});
 bulbs.forEach((b, i) => b.material = i % 2 ? lit : dim);
 
+// ---------- the visitor's own time of day, see sky.js
+const turn = ([x, z, q], a, b) => [x + a * Math.cos(q) + b * Math.sin(q), z - a * Math.sin(q) + b * Math.cos(q)];
+const sky = makeSky({sc, sun, hemi, sunDir, mats: W.mats, calm, spots: [...[.35, 1.2, 1.95, 2.8, -.45, -1.05, -2.05, -2.7].map(a => [Math.cos(a) * 5.25, Math.sin(a) * 5.25, 2.5]), ...[[-1.6, 16.2], [1.6, 16.2], [-1.6, 11.6], [1.6, 11.6], [-1.6, 7.6], [1.6, 7.6]].map(p => [...p, 2.3]), ...Object.values(W.PLACES).map(p => [...turn(p, .3, 3.1), 2.9]), [...turn(W.DOOR, 1.4, 1.4), 2.4], [W.WHEEL[0], W.WHEEL[1] + 1.4, 3.4]]});
+let pair = null, wish = null;
+
 // ---------- people
 const visitor = store.get('visitor', {name: '', man: false, robe: '#F4CFDC'}), ROBES = ['#F4CFDC', '#8A9578', '#EFE6DA', '#A9B2CF', '#F1D68F', '#D99A7C'], GOLD = '#E8B93A';
 let me, rm = null;
-const dress = () => { const p = me ? [me.position.clone(), me.rotation.y] : [new T.Vector3(0, .08, 9.6), .25]; const home = me?.parent || sc; if (me) home.remove(me); me = W.person(visitor.robe, visitor.man ? {man: 1, hair: '#33261f'} : {}); me.userData.full = me.scale.clone().multiplyScalar(1.3); me.scale.copy(me.userData.full); if (rm) me.scale.divideScalar(1.3); me.position.copy(p[0]); me.rotation.y = p[1]; home.add(me); store.set('visitor', visitor); };
+const dress = () => { const p = me ? [me.position.clone(), me.rotation.y] : [new T.Vector3(0, .08, 9.6), .25]; const home = me?.parent || sc; if (me) home.remove(me); me = W.person(visitor.robe, visitor.man ? {man: 1, hair: '#33261f'} : {}); me.userData.full = me.scale.clone().multiplyScalar(1.3); me.scale.copy(me.userData.full); if (rm) me.scale.divideScalar(1.3); me.position.copy(p[0]); me.rotation.y = p[1]; home.add(me); store.set('visitor', visitor); pair?.hello(); };
 dress();
-const stride = (s) => { const c = me.children; c[0].position.z = s * .1; c[1].position.z = -s * .1; c[2].position.z = .05 + s * .18; c[3].position.z = .05 - s * .18; c[6].position.z = -s * .1; c[8].position.z = -s * .16; c[7].position.z = s * .1; c[9].position.z = s * .16; };
+const stride = (s, f = me) => { const c = f.children; c[0].position.z = s * .1; c[1].position.z = -s * .1; c[2].position.z = .05 + s * .18; c[3].position.z = .05 - s * .18; c[6].position.z = -s * .1; c[8].position.z = -s * .16; c[7].position.z = s * .1; c[9].position.z = s * .16; };
 function yogi([top, o]) {           // same people as on the mats, with joints
   const sk = o.skin || '#D9A886', pt = '#FFFDF9', src = W.figure('tree', top, o), head = src.children.at(-1), g = G(W.limb([0, .95, 0], [0, 1.32, 0], .19, top)), legs = [], arms = [];
   head.position.set(0, 1.76, .03); g.add(head);
@@ -86,7 +94,7 @@ addEventListener('keydown', e => {
   if (!$('page').hidden || !$('veil').hidden || mode === 'intro') return;
   if (KEY[e.code] && mode === 'walk' && e.target.tagName !== 'INPUT') { keys[KEY[e.code]] = 1; goal = null; if (overview) setMap(false); e.preventDefault(); }
   if ((e.code === 'Space' || e.code === 'Enter') && near && mode === 'walk' && !(document.activeElement instanceof HTMLButtonElement)) { e.preventDefault(); $('go').click(); }
-  if (e.code === 'Escape') { if (mode === 'wheel') closeWheel(); else if (mode === 'yoga') endYoga(); else if (mode === 'chat') endChat(); else if (rm) backToShop(); else if (overview) setMap(false); }
+  if (e.code === 'Escape') { if (mode === 'wheel') closeWheel(); else if (mode === 'yoga') endYoga(); else if (mode === 'chat') endChat(); else if (mode === 'wish') wish.stop(); else if (rm) backToShop(); else if (overview) setMap(false); }
 });
 addEventListener('keyup', e => { if (KEY[e.code]) keys[KEY[e.code]] = 0; }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
 const ray = new T.Raycaster(), ground = new T.Plane(new T.Vector3(0, 1, 0), 0); let down = false;
@@ -94,28 +102,32 @@ const aim = e => { ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 
 r.domElement.style.touchAction = 'none';
 r.domElement.addEventListener('pointerdown', e => { if (e.button === 0 && mode === 'walk' && !overview) { down = true; aim(e); } }); addEventListener('pointermove', e => down && mode === 'walk' && aim(e)); addEventListener('pointerup', () => down = false); addEventListener('pointercancel', () => down = false);
 // solids: [x, z, radius] or [x, z, half width, half depth]
-const solid = [...Object.values(W.PLACES).map(([x, z]) => [x, z, 3.1]), [W.WHEEL[0], W.WHEEL[1], 2.1], [W.PLOT[0], W.PLOT[1], 4.3], [0, 0, 3], [0, -19.5, 5.2], [-4, -18.6, 2.6], [4, -18.6, 2.6], [21.2, -12.6, 2.4], [-21, -12.6, 3], [8.1, -13.05, 1.25], ...home.map(h => [h.x, h.z, .7]), [0, -14.4, .9], [-1.75, 20.4, .6], [1.75, 20.4, .6], ...W.TALK.map(([x, z]) => [x, z, .95])];
+const solid = [...Object.values(W.PLACES).map(([x, z]) => [x, z, 3.1]), [W.WHEEL[0], W.WHEEL[1], 2.1], [W.PLOT[0], W.PLOT[1], 4.3], [0, 0, 3], [0, -19.5, 5.2], [-4, -18.6, 2.6], [4, -18.6, 2.6], [21.2, -12.6, 2.4], [-21, -12.6, 3], [8.1, -13.05, 1.25], ...home.map(h => [h.x, h.z, .7]), [0, -14.4, .9], [W.DOOR[0], W.DOOR[1], 1.9], [-1.75, 20.4, .6], [1.75, 20.4, .6], ...W.TALK.map(([x, z]) => [x, z, .95])];
 const push = (list, x, z) => { for (const [a, b, q, h] of list) { const dx = x - a, dz = z - b; if (h) { const ox = q - Math.abs(dx), oz = h - Math.abs(dz); if (ox > 0 && oz > 0) { if (ox < oz) x = a + Math.sign(dx || 1) * q; else z = b + Math.sign(dz || 1) * h; } } else { const d = Math.hypot(dx, dz); if (d < q && d > 0) { x = a + dx / d * q; z = b + dz / d * q; } } } return [x, z]; };
 // the planted beds between the paths: slide along their edge
 const offBeds = (x, z) => { const r = Math.hypot(x, z); let a = Math.atan2(z, x); for (const [a1, a2, r1, r2] of W.BEDS) { let t = a; while (t < a1 - .2) t += 2 * PI; while (t > a2 + .2) t -= 2 * PI; if (r <= r1 - .3 || r >= r2 + .3 || t <= a1 || t >= a2) continue; const e = Math.asin(1.1 / r), l = (t - a1 - e) * r, m = (a2 - e - t) * r; if (l <= 0 || m <= 0) continue; const i = r - r1 + .3, o = r2 + .3 - r, k = Math.min(l, m, i, o); let R = r; if (k === i) R = r1 - .3; else if (k === o) R = r2 + .3; else t = k === l ? a1 + e : a2 - e; return [Math.cos(t) * R, Math.sin(t) * R]; } return [x, z]; };
 const spun = () => store.get('spin1', false), MAT = W.CLASS[W.FREE], mid = new T.Vector3((W.TALK[0][0] + W.TALK[1][0]) / 2, 0, (W.TALK[0][1] + W.TALK[1][1]) / 2);
-const SPOTS = [...Object.entries(W.PLACES).map(([n, [x, z, q]]) => ({n, top: new T.Vector3(x, 6.6, z), door: new T.Vector3(x + Math.sin(q) * 4.1, .08, z + Math.cos(q) * 4.1), d: 2.3, line: SHOPS[n].door, cta: 'Go inside', dp: SHOPS[n].dp, go: () => enter(n)})),
+const SPOTS = [...Object.entries(W.PLACES).map(([n, [x, z, q]]) => ({n, top: new T.Vector3(x, 6.6, z), low: n === 'Travel Agency' && new T.Vector3(x, 3.6, z), door: new T.Vector3(x + Math.sin(q) * 4.1, .08, z + Math.cos(q) * 4.1), d: 2.3, line: SHOPS[n].door, cta: 'Go inside', dp: SHOPS[n].dp, go: () => enter(n)})),
   {n: 'Lucky Lotus', g: 1, top: loc(0, 5.6, 0), door: loc(.6, .08, 3.4), d: 2.6, get line() { return spun() ? 'You already had your spin. Your prize is safe.' : 'One free spin. Everyone wins something.'; }, get cta() { return spun() ? 'See my prize' : 'Try my luck'; }, go: () => { if (spun()) { mode = 'page'; near = null; $('near').hidden = true; openBasket(); } else openWheel(); }},
   {n: 'Be a partner shop', g: 1, top: new T.Vector3(W.PLOT[0], 5.6, W.PLOT[1]), door: new T.Vector3(W.PLOT[0] + 1.1, .08, W.PLOT[1] + 4.7), c: new T.Vector3(W.PLOT[0], 0, W.PLOT[1]), d: 6.1, line: 'This spot is open for one brand.', cta: 'See this spot', go: () => mail('partner')},
   {n: 'Free mat', g: 1, top: new T.Vector3(MAT[0], 1.5, MAT[1]), door: new T.Vector3(MAT[0], .08, MAT[1] + 1.7), c: new T.Vector3(MAT[0], 0, MAT[1]), d: 2.3, line: 'One mat is still free. Join the class.', cta: 'Do yoga', go: () => startYoga()},
-  {n: 'Say hello', g: 1, top: mid.clone().setY(3.6), low: mid.clone().setZ(mid.z + 5).setY(0), door: new T.Vector3(-18.7, .08, 12.3), c: mid, d: 3.6, line: 'Two guests are talking about their massage.', cta: 'Join them', go: () => startChat()}];
+  {n: 'Say hello', g: 1, top: mid.clone().setY(3.6), low: mid.clone().setZ(mid.z + 5).setY(0), door: new T.Vector3(-18.7, .08, 12.3), c: mid, d: 3.6, line: 'Two guests are talking about their massage.', cta: 'Join them', go: () => startChat()},
+  {n: 'Wish tree', g: 1, auto: 1, top: new T.Vector3(0, 5.2, 2.6), door: new T.Vector3(-.2, .08, 4.3), c: new T.Vector3(0, 0, 4.1), d: 1.75, get line() { return wish.mine.length ? 'Your wishes hang up there.' : 'Every paper is for a wish. Hang yours.'; }, get cta() { return wish.mine.length ? 'Write another wish' : 'Write a wish'; }, go: () => { wrote = true; wish.start(); }},
+  {n: 'Secret door', g: 1, top: new T.Vector3(W.DOOR[0], 4.6, W.DOOR[1]), door: (([x, z]) => new T.Vector3(x, .08, z))(turn(W.DOOR, 0, 2.7)), d: 2.3, get line() { return knows() ? 'You know the word. Come in.' : 'Locked. I say the word in my newest TikTok and Instagram Reel.'; }, get cta() { return knows() ? 'Go inside' : 'Say the word'; }, dp: '#6B4A63', go: () => knows() ? openDoor() : askWord(openDoor)}];
+let wrote = false, dwell = 0, doorT = -1;
+const leaf = secret.userData.leaf, openDoor = () => { still('door'); me.rotation.y = W.DOOR[2] + PI; doorT = 0; hooks.tell?.({t: 'door'}); [392, 494, 587, 784].forEach((f, i) => tone(f, i * .13, .9, .12)); };
 SPOTS.forEach(s => { const e = s.e = document.createElement('button'); e.textContent = s.n; e.tabIndex = -1; if (s.g) e.className = 'g'; e.onclick = () => { me.position.copy(s.door); setMap(false); }; $('pins').append(e); });
 // first look: the whole town from above, then down to your figure
 let fly = -1; const HOLD = 1.7, DROP = 2.8;
 const endFly = () => { if (mode !== 'fly') return; mode = 'walk'; fly = -1; $('me').hidden = false; $('hint').textContent = coarse ? 'Tap where you want to go.' : 'Walk with the arrow keys, or click where you want to go.'; $('hint').hidden = false; walked = 0; };
-const startFly = () => { if (calm) { mode = 'fly'; return endFly(); } mode = 'fly'; fly = 0; $('me').hidden = true; $('hint').textContent = 'Welcome to Kurt’s World'; $('hint').hidden = false; };
+const startFly = () => { if (calm) { mode = 'fly'; return endFly(); } mode = 'fly'; fly = 0; $('me').hidden = true; $('hint').textContent = `${sky.hello}${visitor.name ? ', ' + visitor.name : ''}. Welcome to Kurt’s World`; $('hint').hidden = false; };
 for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { if (mode === 'fly' && fly > .4) fly = Math.max(fly, HOLD + DROP * .75); });
 const fromTop = (a, b) => { const t = Math.max(1, 1.5 / cam.aspect), tall = cam.aspect < 1; a.set(0, 0, 1); b.set(0, (tall ? 72 : 50) * t, (tall ? 26 : 58) * t); };
 const setMap = on => { endFly(); overview = on; goal = null; $('map').setAttribute('aria-pressed', on); $('map').textContent = on ? 'Close map' : 'Map'; $('pins').className = on ? 'map' : ''; $('me').hidden = on; SPOTS.forEach(s => s.e.tabIndex = on ? 0 : -1); $('hint').hidden = !on; $('hint').textContent = 'Tap a name to go there.'; $('map').blur(); };
 $('map').onclick = () => setMap(!overview);
 function enter(n) { mode = 'page'; if (overview) setMap(false); $('hint').hidden = true; near = null; $('near').hidden = true; tone(660, 0, .5, .12); tone(880, .12, .7, .12); openShop(n); }
-hooks.page = () => { if (mode === 'seat') stand(); if (mode === 'yoga') endYoga(); if (mode === 'chat') endChat(); outRoom(); if (mode === 'walk' || mode === 'desk') mode = 'page'; };
-hooks.leave = () => { outRoom(); if (mode === 'page' || mode === 'desk') { mode = 'walk'; near = null; } for (const k in keys) keys[k] = 0; };
+hooks.page = () => { if (mode === 'seat') stand(); if (mode === 'yoga') endYoga(); if (mode === 'chat') endChat(); if (mode === 'wish') wish.stop(); outRoom(); if (mode === 'walk' || mode === 'desk') mode = 'page'; };
+hooks.leave = () => { outRoom(); if (doorT >= 0) { doorT = -1; free(); me.visible = true; me.position.copy(SPOTS.at(-1).door); me.rotation.y = W.DOOR[2]; return; } if (mode === 'page' || mode === 'desk') { mode = 'walk'; near = null; } for (const k in keys) keys[k] = 0; };
 hooks.count = n => { try { window.goatcounter?.count?.({path: '/world/' + n.toLowerCase().replace(/ /g, '-'), title: n}); } catch { } };
 const v = new T.Vector3(), put = (e, p) => { v.copy(p).project(cam); const on = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; e.style.visibility = on ? '' : 'hidden'; let X = (v.x + 1) / 2 * innerWidth; if (e.classList.contains('bubble')) { const w = e.offsetWidth / 2 + 8; X = clamp(X, w, innerWidth - w); } if (on) e.style.transform = `translate(${X}px,${(1 - v.y) / 2 * innerHeight}px) translate(-50%,-100%)`; };
 
@@ -208,6 +220,7 @@ function tick(dt) {
     else { stride(0); me.position.y = F; }
     let best = null, bd = 1; for (const q of rm ? rm.R.spots : SPOTS) { const c = q.c || q.door, d = Math.hypot(me.position.x - c.x, me.position.z - c.z) / q.d; if (d < bd) { best = q; bd = d; } } if (overview) best = null;
     if (best !== near) { near = best; $('near').hidden = !near; if (near) { $('hint').hidden = true; $('nt').textContent = near.n; $('np').textContent = near.line; $('go').hidden = !near.go; $('go').textContent = near.cta || ''; $('near').classList.toggle('tip', !near.go); $('near').style.setProperty('--dp', near.dp || '#3D4234'); } }
+    if (!near?.auto) { wrote = false; dwell = 0; } else if (!wrote && !L && !overview && $('veil').hidden) { dwell += dt; if (dwell > .45) near.go(); } else dwell = 0;
     const tall = Math.max(1, 1.25 / cam.aspect); tl.set(me.position.x * .9, .6, me.position.z - 1.5); tp.set(me.position.x * .9, 19 * tall, me.position.z + 21 * tall);
     if (rm) roomView();
     if (overview) fromTop(tl, tp);
@@ -219,10 +232,13 @@ function tick(dt) {
     const tall = Math.max(1, .86 / cam.aspect), up = phase === 'won' ? 1 : 0; tl.copy(loc(.25 + up * .35, 2.45 - up * 1.35 * Math.sqrt(tall), 0)); tp.copy(loc(.25 + Math.sin(T0 * .3) * .3, 4.6, (up ? 16 : phase === 'spin' ? 13.2 : 14.6) * tall));
   }
   else if (mode === 'seat' || mode === 'desk') roomView();
+  else if (mode === 'wish') { const w = cam.aspect > 1, t = Math.max(1, .8 / cam.aspect); tl.set(w ? 2.9 : 0, w ? 3.6 : 2.2, 0); tp.set(w ? 2.2 : 0, w ? 5.0 : 14 * t / 1.73, (w ? 16.5 : 19) * t); }
+  else if (mode === 'door') { const [x, z] = W.DOOR, t = Math.max(1, 1 / cam.aspect); tl.set(x, 1.5, z); tp.set(x - .9, 6.2 * t, z + 9.6 * t); doorT += dt; const k = clamp((doorT - .7) / 1.1, 0, 1), a = SPOTS.at(-1).door; me.position.set(a.x + (x - a.x) * k * .93, .08 + k * .1, a.z + (z - a.z) * k * .93); stride(k > 0 && k < 1 ? Math.sin(doorT * 11) : 0); if (doorT > 2) { me.visible = false; mode = 'page'; openVote(); } }
   else if (mode === 'chat') { const t = Math.max(1, .95 / cam.aspect); tl.set(mid.x + .9, 1.5 - (cam.aspect < 1 ? .6 : .3), mid.z - .3); tp.set(tl.x + 1.5, 7.5 * t, mid.z + 12.5 * t); }
   else if (mode === 'yoga') { const t = Math.max(1, 1.15 / cam.aspect); tl.set(MAT[0] - .3, cam.aspect < 1 ? .4 : .9, MAT[1] - 2.6); tp.set(MAT[0] + 3.6, 7.4 * t, MAT[1] + 10.5 * t); breath += dt; const b = Math.sin(breath * PI / 4.5); if (mine) { mine.scale.set(1.2, 1.2 * (1 + b * .012), 1.2); } const e = $('br'), q = breath % 9 < 4.5 ? 'Breathe in' : 'Breathe out'; if (e && e.textContent !== q) e.textContent = q; }
   if (nod >= 0 && rm?.agent) { nod += dt; rm.agent.rotation.y = calm ? 0 : Math.sin(nod * 5) * .12 * Math.max(0, 1 - nod / 2); rm.agent.position.y = .05 + (calm ? 0 : Math.abs(Math.sin(nod * 7)) * .06 * Math.max(0, 1 - nod / 1.4)); if (nod > 2) nod = -1; }
   if (snap) { look.copy(tl); cp.copy(tp); snap = false; } const K = 4.2; for (const a of ['x', 'y', 'z']) { look[a] = ease(look[a], tl[a], K, dt); cp[a] = ease(cp[a], tp[a], K, dt); } cam.position.copy(cp); cam.lookAt(look);
+  leaf.rotation.y = ease(leaf.rotation.y, doorT >= 0 ? -1.95 : 0, 5, dt); { const p = me.position, back = !rm && mode === 'walk' && p.z < -1 && p.z > -9.4 && Math.abs(p.x) < 4.6; tree.userData.crown.visible = mode !== 'yoga'; wish.step(dt, sky.glow, back || mode === 'yoga'); } sky.step(dt, me.position, look); pair.step(dt, stride);
   // wheel
   clock += dt;
   if (pullT >= 0) { pullT += dt; const k = pullT < .35 ? pullT / .35 : Math.max(0, 1 - (pullT - .35) / .7); arm.rotation.x = k * 1.25; me.rotation.z = -k * .12; if (pullT > 1.1) { pullT = -1; me.rotation.z = 0; } }
@@ -242,24 +258,34 @@ function roomView() { const p = cam.aspect < 1, S = Math.sin(YAW), C = Math.cos(
   if (mode === 'desk') { d = p ? 17 : 14; tl.set(.3, p ? .07 : .8, 0); tp.set(.3 + 1.2, tl.y + d * .46, d * .9); return; }
   if (mode === 'seat') { d = p ? 23 : 14; x = .7; z = -.6; if (p) y = -3.3; else { x += C * 2.3; z -= S * 2.3; } }
   tl.set(x, y, z); tp.set(x + S * d * .8, y + d * h, z + C * d * .8); }
-function draw() { r.render(rm ? rm.s : sc, cam); if (!$('bub').hidden && who) put($('bub'), who.p); if (mode === 'desk' && $('lady')) { put($('lady'), v2.set(0, 2.15, -1.55)); return; } if (rm) { put($('me'), v2.copy(me.position).setY(mode === 'seat' ? 2.5 : 2.2)); return; } if (mode === 'walk' || mode === 'fly') { SPOTS.forEach(q => { put(q.e, (overview || mode === 'fly') && cam.aspect < 1 && q.low || q.top); if (near === q) q.e.style.visibility = 'hidden'; }); put($('me'), v2.copy(me.position).setY(2.95)); } }
+const badge = () => { $('duo').hidden = mode !== 'walk' || overview; const t = pair.draw(mode !== 'intro' && mode !== 'wish' && mode !== 'wheel' && mode !== 'page' && mode !== 'desk' && !overview), n = t || visitor.name || 'You'; if ($('me').textContent !== n) $('me').textContent = n; };
+function draw() { badge(); r.render(rm ? rm.s : sc, cam); if (!$('bub').hidden && who) put($('bub'), who.p); if (mode === 'desk' && $('lady')) { put($('lady'), v2.set(0, 2.15, -1.55)); return; } if (rm) { put($('me'), v2.copy(me.position).setY(mode === 'seat' ? 2.5 : 2.2)); return; } if (mode === 'walk' || mode === 'fly') { SPOTS.forEach(q => { put(q.e, (overview || mode === 'fly') && cam.aspect < 1 && q.low || q.top); if (near === q) q.e.style.visibility = 'hidden'; }); put($('me'), v2.copy(me.position).setY(2.95)); } }
 const v2 = new T.Vector3();
 const size = () => { r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; size(); addEventListener('resize', size);
 let id, live = true, pt = performance.now();
 const loop = t => { if (!live) return; const dt = Math.min(.05, (t - pt) / 1000); pt = t; if (!$('tv').hidden) ; else if (mode === 'page') music(dt); else { tick(dt); draw(); } id = requestAnimationFrame(loop); };
 const coarse = matchMedia('(pointer:coarse)').matches;
 
+// ---------- the wish tree and your partner
+const project = p => { v.copy(p).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
+wish = makeTree({sc, tree, calm, still, free, me: () => me, tone, visitor, partner: () => pair?.name, project});
+const ready2 = () => { if (mode === 'intro') return false; closeDialog(); if (mode === 'wheel') { if (phase === 'spin') return false; closeWheel(); } if (overview) setMap(false); endFly(); hooks.page(); return true; };
+const goShop = (n, tab) => { if (!ready2()) return false; mode = 'page'; near = null; $('near').hidden = $('hint').hidden = true; me.position.copy(SPOTS.find(q => q.n === n).door); openShop(n, tab); return true; };
+pair = makePair({sc, me: () => me, visitor, roomNow: () => rm?.n || '', shopDoor: n => SPOTS.find(q => q.n === n)?.door, tree: wish, tone, calm, goShop, goRoom: n => goShop(n) && hooks.room(n), mode: () => mode, put,
+  goto: (x, z) => { if (!ready2()) return; if (!$('page').hidden) { $('page').hidden = true; $('page').innerHTML = ''; } mode = 'walk'; [x, z] = push(solid, ...offBeds(x, z)); me.position.set(x, .08, z); goal = near = null; }});
+
 // ---------- arrival
 const drawRobes = () => { const all = store.get('prizes', []).some(p => p.t === PRIZE[1].t) ? [...ROBES, GOLD] : ROBES; $('robes').replaceChildren(...all.map(c => { const b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--c', c); b.setAttribute('aria-label', c === GOLD ? 'Gold robe' : ['Blush', 'Sage', 'Linen', 'Blue', 'Yellow', 'Clay'][ROBES.indexOf(c)] + ' robe'); b.setAttribute('aria-pressed', c === visitor.robe); b.onclick = () => { visitor.robe = c; dress(); drawRobes(); }; return b; })); };
 const drawMan = () => document.querySelectorAll('[data-man]').forEach(b => b.setAttribute('aria-pressed', !!+b.dataset.man === !!visitor.man));
 document.querySelectorAll('[data-man]').forEach(b => b.onclick = () => { visitor.man = !!+b.dataset.man; dress(); drawMan(); });
 let entered = false, from2 = null;
-const enterTown = direct => { $('intro').hidden = true; $('hud').hidden = $('me').hidden = $('pins').hidden = false; $('me').textContent = visitor.name || 'You'; me.rotation.y = PI; document.activeElement?.blur?.(); if (entered) { mode = 'walk'; snap = true; if (from2) { me.position.copy(from2[0]); me.rotation.y = from2[1]; } return; } entered = true; if (direct) { mode = 'walk'; const s = SPOTS.find(q => q.n === direct); me.position.copy(s.door); enter(direct); } else startFly(); };
+const enterTown = direct => { $('intro').hidden = true; $('hud').hidden = $('me').hidden = $('pins').hidden = false; $('me').textContent = visitor.name || 'You'; me.rotation.y = PI; document.activeElement?.blur?.(); pair.hello(); if (entered) { mode = 'walk'; snap = true; if (from2) { me.position.copy(from2[0]); me.rotation.y = from2[1]; } return; } entered = true; if (invited) me.position.x = 1.9; pair.join(); if (direct) { mode = 'walk'; const s = SPOTS.find(q => q.n === direct); me.position.copy(s.door); enter(direct); } else startFly(); };
 $('mylook').onclick = () => { if (mode !== 'walk' || rm) return; if (overview) setMap(false); from2 = [me.position.clone(), me.rotation.y]; me.position.set(0, .08, 9.6); snap = true; mode = 'intro'; goal = near = null; me.rotation.y = .25; for (const k of ['near', 'hint', 'pins', 'hud', 'me']) $(k).hidden = true; $('intro').hidden = false; $('start').textContent = 'Done'; $('start').nextElementSibling.hidden = true; drawRobes(); };
 export function ready(direct, play) {
+  if (invited) { const p = $('join').querySelectorAll('p')[1]; p.textContent = 'You are invited for a walk. Pick a name, pick a robe and meet your partner inside.'; $('join').classList.add('inv'); }
   drawRobes(); drawMan(); $('nick').value = visitor.name; $('start').disabled = false; $('start').textContent = direct ? `Go to ${direct}` : 'Start walking';
   $('join').onsubmit = e => { e.preventDefault(); visitor.name = $('nick').value.trim(); store.set('visitor', visitor); audio(); startMusic(); enterTown(direct); };
   if (play) { enterTown(); startMusic(); for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { audio(); startMusic(); }, {once: true}); }
   tick(.016); draw(); id = requestAnimationFrame(loop);
-  if (location.hash === '#test') window.KW = {step(s, n = 1) { for (let i = 0; i < n; i++) tick(s); if (mode !== 'page') draw(); }, stop() { live = false; cancelAnimationFrame(id); }, force(n) { force = n; }, fly() { return fly; }, warp(n) { me.position.copy(SPOTS.find(q => q.n === n).door); }, put(x, z) { me.position.x = x; me.position.z = z; }, push(k, v) { keys[k] = v; }, skip(n) { if (fly >= 0) fly = n; }, solid: (x, z) => push(solid, ...offBeds(x, z)), get at() { return {mode, room: rm?.n, info: r.info.render.calls, phase, near: near?.n, x: me.position.x, z: me.position.z, prize, music: deck.map(d => !d.paused)}; }};
+  if (/#test$|-test$/.test(location.hash)) window.KW = {step(s, n = 1) { for (let i = 0; i < n; i++) tick(s); if (mode !== 'page') draw(); }, stop() { live = false; cancelAnimationFrame(id); }, force(n) { force = n; }, fly() { return fly; }, warp(n) { me.position.copy(SPOTS.find(q => q.n === n).door); }, put(x, z) { me.position.x = x; me.position.z = z; }, push(k, v) { keys[k] = v; }, skip(n) { if (fly >= 0) fly = n; }, solid: (x, z) => push(solid, ...offBeds(x, z)), sky, get wish() { return wish; }, get pair() { return pair; }, get at() { return {mode, room: rm?.n, info: r.info.render.calls, phase, near: near?.n, x: me.position.x, z: me.position.z, prize, music: deck.map(d => !d.paused)}; }};
 }

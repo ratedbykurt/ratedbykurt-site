@@ -4,6 +4,14 @@ export const CONFIG = {
   email: 'team@ratedbykurt.com',
   codes: {Sleep: '', Recovery: ''},    // real discount codes from brands go here
 };
+// The secret door. The word is stored as a fingerprint, so nobody can read it here. More than one can be valid at the same time.
+export const WORDS = ['308d54316ed2827d2173e154d140b02bbed2da2db7689ab5861a0cc4a66fdfe6'];
+// The vote behind the door. A new question needs a new id, then everybody can vote again.
+export const VOTE = {id: '1', q: 'What should I test next?', list: [
+  {id: 'mask', img: 'p-mask', name: 'Red light mask', why: 'Ten minutes on the sofa, glowing.'},
+  {id: 'blanket', img: 'p-blanket', name: 'Infrared sauna blanket', why: 'A sauna you can fold away.'},
+  {id: 'boots', img: 'p-boots', name: 'Compression boots', why: 'Legs up after a long day.'},
+  {id: 'acumat', img: 'p-acumat', name: 'Acupressure mat', why: 'Lying on thousands of tiny points.'}]};
 const yt = 'https://www.youtube.com/', pod = 'https://embed.podcasts.apple.com/us/podcast/id', lib = 'https://openlibrary.org/search?q=';
 // score: a number = Kurt's own score, null = "Testing now". More to fill in per product, all optional:
 // {brand: 'Brand', model: 'Model', price: '$49', photo: 'img/file.webp', own: 1} -- what is missing stays empty on the card.

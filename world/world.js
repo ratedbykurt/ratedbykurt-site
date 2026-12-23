@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 export const C={ivory:'#FAF7F2',linen:'#EFE6DA',sage:'#8A9578',blush:'#F4CFDC',ink:'#3D4234'};
-const mats={};let Q=1;export const detail=q=>Q=q;
+export const mats={};let Q=1;export const detail=q=>Q=q;
 const M=(c,o={})=>{const k=c+JSON.stringify(o);return mats[k]??=new T.MeshLambertMaterial({color:c,...(o.e?{emissive:c,emissiveIntensity:o.e}:{}),...(o.a?{transparent:true,opacity:o.a}:{}),side:o.d?T.DoubleSide:T.FrontSide})};
 export const G=(...k)=>{const g=new T.Group();k.flat().forEach(x=>x&&g.add(x));return g};
 export const at=(o,x=0,y=0,z=0,ry=0)=>{o.position.set(x,y,z);if(ry)o.rotation.y=ry;return o};
@@ -83,7 +83,7 @@ export function gong(){const d=cyl(.62,.62,.07,'#D8A94E',{},64);d.rotation.x=Mat
 export const woodLamp=()=>G(cyl(.27,.31,.12,'#B98658'),at(cyl(.11,.14,.52,'#D3A878'),0,.12,0),at(box(.62,.08,.62,'#B98658',.03),0,.62,0),at(box(.36,.36,.36,'#FFE3A8',.04,{e:.5}),0,.7,0),[-1,1].flatMap(a=>[-1,1].map(b=>at(box(.06,.38,.06,'#D3A878',.01),a*.2,.69,b*.2))),at(mesh(new T.ConeGeometry(.5,.32,4).rotateY(Math.PI/4).translate(0,.16,0),'#C08E5F'),0,1.07,0),at(sph(.07,'#D3A878'),0,1.42,0));
 export function garden(){const g=G();
  // lotus pond
- g.add(cyl(2.55,2.65,.3,'#E6DCCD',{},80),at(cyl(2.3,2.3,.32,'#8FC4C0',{},80),0,.01,0),at(lotus(.5),-.35,.36,.2),at(cyl(.5,.5,.03,'#7F9A6A'),-.35,.34,.2),at(lotus(.4),.75,.36,-.6),at(cyl(.42,.42,.03,'#8BA676'),.75,.34,-.6));
+ g.add(cyl(2.55,2.65,.3,'#E6DCCD',{},80),at(cyl(2.3,2.3,.32,'#8FC4C0',{},80),0,.01,0),at(sph(1.12,'#A8B48E',1,.3,1),0,.32,0));
  for(const[a,R,s]of[[.4,1.75,.3],[1.5,1.85,.24],[2.5,1.7,.32],[3.6,1.85,.26],[4.5,1.75,.3],[5.5,1.9,.24]]){g.add(at(cyl(s,s,.03,'#7F9A6A'),Math.cos(a)*R,.34,Math.sin(a)*R));if(s>.28)g.add(at(lotus(.3),Math.cos(a)*R,.36,Math.sin(a)*R))}
  for(let i=0;i<22;i++){const a=i/22*Math.PI*2;g.add(at(stone(.62,['#D9D0C3','#C9BFAF','#E6DCCD'][i%3]),Math.cos(a)*2.72,.08,Math.sin(a)*2.72,a))}
  // seven chakra stones in front, on the plaza
@@ -137,8 +137,23 @@ export function yoga(){const g=G(),people=[];const deck=box(11.4,.12,8.6,'#D9B58
 export function zen(){const g=G(at(box(6.2,.16,4.6,'#CDB48C',.08),0,0,0),at(box(5.8,.06,4.2,'#F3EBDC',.03),0,.13,0));for(const r of[.75,1.05,1.35]){const t=tor(r,.03,'#DDD0B8');t.rotation.x=Math.PI/2;t.scale.y=.8;g.add(at(t,-1.3,.2,.5))}for(let i=0;i<6;i++)g.add(at(box(2.1,.03,.05,'#DDD0B8',.01),1.6,.18,-.5+i*.38));g.add(at(stone(1.6,'#A79B8A'),-1.3,.2,.5),at(stone(1.0,'#BFB3A1'),-.8,.2,.8),at(gong(),1.2,.16,-1.5),at(bowl(1.1),-1.6,.18,-1.4));return g}
 export function lavender(){const g=G();for(let r=0;r<4;r++)for(let i=0;i<9;i++){const x=-2.6+i*.65,z=-1.5+r*1.0;g.add(at(sph(.27,'#9DAA88',1,.7,1),x,.12,z),at(sph(.2,r%2?'#B7A3CF':'#A98BC4',1,1.35,1),x,.38,z))}return g}
 const bamboo=(n=9)=>{const g=G();for(let i=0;i<n;i++){const x=(i%3-1)*.5+Math.sin(i*7)*.18,z=((i/3|0)-1)*.5+Math.cos(i*5)*.18,h=2.4+((i*37)%10)/8;g.add(limb([x,0,z],[x+.08,h,z],.055,'#9BAA5E'),at(sph(.2,'#8A9A5B',.8,1.9,.8),x+.08,h,z),at(sph(.14,'#A3B36B',1.6,.6,.8),x+.2,h*.72,z))}return g};
+// ---------- the wish tree: a big crown on its own material, so it can turn see-through when you walk behind it
+export const CROWN=[[0,5.7,0,1.75],[-1.7,4.95,.35,1.45],[1.75,5.0,.2,1.5],[-.9,4.75,1.55,1.3],[1.0,4.7,1.6,1.3],[-1.0,5.0,-1.4,1.4],[1.15,5.05,-1.3,1.4],[-2.75,4.2,.2,1.05],[2.8,4.25,.1,1.05],[-1.95,4.0,1.55,.95],[2.05,4.0,1.55,.95],[0,4.25,2.25,.95],[-2.0,4.3,-1.5,.95],[2.1,4.3,-1.5,.95]];
+export function wishTree(){const bk='#8F6F5A',g=G(cyl(.3,.52,2.3,bk),at(cyl(.5,.72,.35,bk),0,.0,0)),N=[[-1.7,4.4,.3],[1.75,4.4,.2],[-.9,4.2,1.4],[1,4.2,1.4],[-1,4.4,-1.2],[1.1,4.4,-1.2],[0,4.9,0]];
+ N.forEach(([x,y,z])=>g.add(limb([0,1.9,0],[x*.45,3,z*.45],.19,bk),limb([x*.45,3,z*.45],[x,y,z],.13,bk)));for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.3;g.add(limb([Math.cos(a)*.3,.2,Math.sin(a)*.3],[Math.cos(a)*.85,.02,Math.sin(a)*.85],.13,bk))}
+ const two=['#A9BC8C','#98AE80'].map(c=>new T.MeshLambertMaterial({color:c})),crown=G(CROWN.map(([x,y,z,r],i)=>{const m=mesh(new T.SphereGeometry(r,36,26),'#A9BC8C');m.scale.y=.86;m.material=two[i%2];m.position.set(x,y,z);return m}));crown.userData.dyn=1;g.add(crown);g.userData={crown,two};return g}
+// ---------- the locked door in the bamboo
+export function secret(){const w='#E6DCCD',pl='#6B4A63',gd='#E3B95F',s=new T.Shape();s.moveTo(-1.55,0);s.lineTo(-1.55,1.75);s.absarc(0,1.75,1.55,Math.PI,0,true);s.lineTo(1.55,0);
+ const h=new T.Path();h.moveTo(-.8,0);h.lineTo(-.8,1.62);h.absarc(0,1.62,.8,Math.PI,0,true);h.lineTo(.8,0);h.closePath();s.holes.push(h);const d=new T.Shape();d.moveTo(0,0);d.lineTo(0,1.6);d.absarc(.78,1.6,.78,Math.PI,0,true);d.lineTo(1.56,0);
+ const leaf=G(ext(d,.12,pl,{b:.02}),...[.4,.78,1.16].map(x=>at(box(.03,1.7,.02,'#54394E',.01),x,.1,.13)),at(tor(.26,.05,gd),.78,1.72,.15),at(cyl(.085,.085,.05,gd).rotateX(Math.PI/2),1.32,1.0,.14),at(box(.06,.15,.04,gd,.02),1.32,.86,.15));leaf.position.set(-.78,.12,.12);leaf.userData.dyn=1;
+ const glow=new T.Mesh(new T.PlaneGeometry(1.6,2.5),new T.MeshBasicMaterial({color:'#FFD98A'}));glow.position.set(0,1.35,.04);
+ const g=G(box(4.0,.14,2.2,w,.06),at(ext(s,.7,'#D9CFC0',{b:.05}),0,.1,-.4),at(tor(1.17,.09,'#CFC4B3',{},Math.PI),0,1.75,.38),glow,at(sph(1.9,'#93A07F',1.05,.95,.6),0,1.3,-1.1),at(box(1.7,.1,.6,'#CDBFA8',.03),0,.12,.75),leaf);
+ for(const[x,y,q]of[[-1.45,.5,.5],[-1.6,1.1,.42],[-1.5,1.75,.45],[-1.2,2.4,.42],[-.6,2.95,.4],[.15,3.15,.42],[.85,2.8,.36],[1.4,2.2,.36],[1.6,.35,.46]])g.add(at(sph(q,y>1.5?'#9DAA88':'#8A9A5B',1,.8,.8),x,y,.18));
+ for(const[x,y]of[[-1.4,1.95],[-.85,2.85],[-1.55,.95],[.3,3.2],[1.35,2.4]])g.add(at(sph(.12,'#F4CFDC'),x,y,.55));
+ g.add(at(lamp(),1.75,.08,.85),at(sph(.2,'#CFC4B3',1.2,.6,1),-1.5,.2,.95));g.userData.leaf=leaf;return g}
+export const DOOR=[22.4,2.3,-.62];
 export const WHEEL=[8.8,14.6,-.22],PLOT=[-8.8,14.6,.22],FALL=[0,-20.2];
-export const EXTRA=[[PLOT[0],PLOT[1],4.6],[WHEEL[0],WHEEL[1],3.4],[21.2,-12.6,3.3],[-21,-12.6,3.9],[-20.8,14.3,3.9],[19.0,13.6,3.6],[-23.6,2.2,1.7],[0,-20,6.9],[0,-11.5,7.0],[-3.6,-12,4.2],[3.6,-12,4.2]];
+export const EXTRA=[[PLOT[0],PLOT[1],4.6],[WHEEL[0],WHEEL[1],3.4],[21.2,-12.6,3.3],[-21,-12.6,3.9],[-20.8,14.3,3.9],[19.0,13.6,3.6],[-23.6,2.2,1.7],[23.2,1.8,3.9],[0,-20,6.9],[0,-11.5,7.0],[-3.6,-12,4.2],[3.6,-12,4.2]];
 export const TALK=[[-22.0,13.6],[-19.5,14.9]];
 export const PLACES={Sleep:[-18.4,-4.6,.62],Library:[-12.2,-13.2,.35],Recovery:[12.2,-13.2,-.35],Sauna:[18.4,-4.6,-.62],Massage:[-17.6,7.2,.8],'Travel Agency':[17.6,7.2,-.8]};
 export const BEDS=[];
@@ -152,8 +167,9 @@ export function town(o={}){BEDS.length=0;reseed(11);const g=G();
  const r1=tor(4.35,.05,'#DCCFBC');r1.rotation.x=Math.PI/2;r1.position.y=.09;g.add(r1);
  for(let i=0;i<40;i++){const a=i/40*Math.PI*2;const m=box(.42,.03,.3,i%2?'#E7DAC8':'#EADFCF',.02);m.position.set(Math.cos(a)*4.7,.085,Math.sin(a)*4.7);m.rotation.y=-a;g.add(m)}
  const wh=wheel(),yo=yoga(),wf=waterfall();for(const k of['disc','arm'])wh.userData[k].userData.dyn=1;wh.userData.bulbs.forEach(b=>b.userData.dyn=1);
- g.add(garden(),at(gate(),0,.05,20.4),at(plot(),PLOT[0],.02,PLOT[1],PLOT[2]),at(wh,WHEEL[0],.02,WHEEL[1],WHEEL[2]),at(wf,FALL[0],0,FALL[1]),yo,at(sala(),21.2,.02,-12.6,-.6),at(zen(),-21,.02,-12.6,.5),at(lavender(),19.0,0,13.6,-.35),at(bamboo(),-23.8,0,2.6),at(bamboo(6),23.9,0,1.8),at(bamboo(6),6.6,0,-17.4),at(bamboo(6),-6.6,0,-17.4));
- g.userData={wheel:wh,yoga:yo,fall:wf};
+ const wt=wishTree(),sd=secret();for(const[x,z]of[[16.6,1.5],[17.7,2.1],[18.7,2.8],[19.6,3.6],[20.5,4.3]])g.add(at(cyl(.42,.46,.07,'#E6DCCD'),x,.02,z));
+ g.add(at(wt,0,.42,0),at(sd,DOOR[0],.02,DOOR[1],DOOR[2]),garden(),at(gate(),0,.05,20.4),at(plot(),PLOT[0],.02,PLOT[1],PLOT[2]),at(wh,WHEEL[0],.02,WHEEL[1],WHEEL[2]),at(wf,FALL[0],0,FALL[1]),yo,at(sala(),21.2,.02,-12.6,-.6),at(zen(),-21,.02,-12.6,.5),at(lavender(),19.0,0,13.6,-.35),at(bamboo(),-23.8,0,2.6),at(bamboo(),24.6,0,-.9),at(bamboo(6),24.9,0,4.4),at(bamboo(6),6.6,0,-17.4),at(bamboo(6),-6.6,0,-17.4));
+ g.userData={tree:wt,secret:sd,wheel:wh,yoga:yo,fall:wf};
  const couple=TALK.map(([x,z],i)=>{const f=i?person('#C6CEB4',{hair:'#2f2420',skin:'#B98560'}):person('#A9B2CF',{man:1,hair:'#5b4638'}),o=TALK[1-i];f.scale.multiplyScalar(1.3);f.userData.dyn=1;f.rotation.y=Math.atan2(o[0]-x,o[1]-z);g.add(at(cyl(.85,.9,.08,'#EADFCF'),x,0,z));f.position.set(x,.08,z);g.add(f);return f});g.userData.couple=couple;
  for(const[x,z]of[[-1.6,16.2],[1.6,16.2],[-1.6,11.6],[1.6,11.6],[-1.6,7.6],[1.6,7.6]])g.add(at(woodLamp(),x,.02,z));
  const S={Sleep:sleep,Library:library,Recovery:recovery,Sauna:sauna,Massage:massage,'Travel Agency':travel};for(const k in S){const[x,z,r]=PLACES[k];const s=S[k]();s.scale.setScalar(1.15);g.add(at(s,x,0,z,r))}
