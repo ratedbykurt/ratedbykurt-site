@@ -6,9 +6,10 @@ export const CONFIG = {
 };
 const yt = 'https://www.youtube.com/', pod = 'https://embed.podcasts.apple.com/us/podcast/id', lib = 'https://openlibrary.org/search?q=';
 // score: a number = Kurt's own score, null = "Testing now". More to fill in per product, all optional:
-// {brand: 'Brand', model: 'Model', price: '$49', photo: 'img/file.webp'} -- what is missing stays empty on the card.
+// {brand: 'Brand', model: 'Model', price: '$49', photo: 'img/file.webp', own: 1} -- what is missing stays empty on the card.
+// Without own: 1 the photo is an example (Unsplash, free to use) and the card says so.
 // buy: brand link, shown only once there is a score.
-const p = (id, img, name, why, o = {}) => ({id, img, name, why, score: null, ...o});
+const p = (id, img, name, why, o = {}) => ({id, img, name, why, score: null, photo: `img/p-${id}.webp`, ...o});
 export const POSITIONS = {video: 'vFf70Ukj3hE', story: 'https://ratedbykurt.com/sleeping-positions-for-recovery.html', list: [
   p('back', 'pose-back', 'Back', 'Head, neck and spine stay in one line, so nothing gets twisted.', {score: 8}),
   p('side', 'pose-side', 'Side', 'Good with a pillow between your knees and your neck in line.', {score: 6}),
@@ -24,7 +25,7 @@ export const SHOPS = {
   Sleep: {bg: '#262D52', tx: '#F1EEFA', dp: '#3D4672', pc: '#CDD3E8', room: 'room-sleep', door: 'A dark, cool room and everything I test in it.', line: 'A room set up for real sleep: dark, cool and quiet. Swipe to see what I test in it.', look: 'Look around the room', items: [
     p('mouth', 'mouth', 'Mouth tape', 'Does it stay on, and does it come off gently in the morning?', {sent: true}),
     p('nose', 'nose', 'Nose tape', 'Does it stay on all night, and how does my skin look after?', {sent: true}),
-    {id: 'positions', img: 'pose-back', name: 'Sleeping positions', why: 'Five ways to lie down, from 8/10 to −3/10. Which one are you?', open: 'positions', badge: '5 rated'},
+    {id: 'positions', img: 'pose-back', photo: 'img/p-positions.webp', own: 1, name: 'Sleeping positions', why: 'Five ways to lie down, from 8/10 to −3/10. Which one are you?', open: 'positions', badge: '5 rated'},
     p('smask', 'smask', 'Sleep mask', 'Total dark, no pressure on the eyes, still on at 6 am?'),
     p('curtain', 'curtain', 'Blackout curtains', 'How dark does the room really get?'),
     p('sunrise', 'sunrise', 'Sunrise alarm', 'Light first, sound later. Is it a kinder way to wake up?'), p('band', 'bandphones', 'Sleep headphones', 'Soft enough for side sleepers? Still charged at 3 am?'), p('weighted', 'weighted', 'Weighted blanket', 'Calm or just hot and heavy?'), p('knee', 'kneepillow', 'Knee pillow', 'Does it stay between my knees all night?'), p('noise', 'noise', 'White noise machine', 'Does it hide the street, or become the noise?')]},
@@ -32,8 +33,8 @@ export const SHOPS = {
     // long videos only: v = the id in the YouTube link
     {tab: 'Videos', img: 'v-midnight-tide', cover: 1, id: 'v-box', name: 'Box breathing', why: 'One hour of slow counts and calm music, from Midnight Tide.', v: 'nwsQdjazSBw', cta: 'Watch'},
     {tab: 'Videos', img: 'v-midnight-tide', cover: 1, id: 'v-sigh', name: '10/10 sleep music', why: 'One hour to slow your breathing at the end of the day.', v: 'cL95-9mBraQ', cta: 'Watch'},
-    ...[['Huberman Lab', 'Neuroscience tools for sleep, focus and stress.', '1545953110'], ['The Peter Attia Drive', 'Deep dives on living longer and better.', '1400828889'], ['Speaking of Psychology', 'Researchers on music, sleep and the mind.', '705934263']].map(([name, why, id]) => ({tab: 'Podcasts', spine: 1, id: 'p-' + id, name, why, cast: pod + id, cta: 'Listen'})),
-    ...[['Protocols', 'Andrew Huberman'], ['Why We Sleep', 'Matthew Walker'], ['The Sleep Solution', 'W. Chris Winter', 'The+Sleep+Solution+Chris+Winter'], ['Breath', 'James Nestor'], ['The Oxygen Advantage', 'Patrick McKeown'], ['Music as Medicine', 'Daniel J. Levitin', 'I+Heard+There+Was+a+Secret+Chord+Daniel+Levitin'], ['Outlive', 'Peter Attia'], ['Spark', 'John J. Ratey', 'Spark+John+Ratey']].map(([name, why, q]) => ({tab: 'Books', spine: 1, name, why, url: lib + (q || (name + ' ' + why).replace(/ /g, '+')), cta: 'Find it'}))]},
+    ...[['Huberman Lab', 'Neuroscience tools for sleep, focus and stress.', '1545953110'], ['The Peter Attia Drive', 'Deep dives on living longer and better.', '1400828889'], ['Speaking of Psychology', 'Researchers on music, sleep and the mind.', '705934263']].map(([name, why, id]) => ({tab: 'Podcasts', art: 'c-' + id, id: 'p-' + id, name, why, cast: pod + id, cta: 'Listen'})),
+    ...[['Protocols', 'Andrew Huberman', 'protocols'], ['Why We Sleep', 'Matthew Walker', 'why-we-sleep'], ['The Sleep Solution', 'W. Chris Winter', 'sleep-solution', 'The+Sleep+Solution+Chris+Winter'], ['Breath', 'James Nestor', 'breath'], ['The Oxygen Advantage', 'Patrick McKeown', 'oxygen'], ['Music as Medicine', 'Daniel J. Levitin', 'music', 'I+Heard+There+Was+a+Secret+Chord+Daniel+Levitin'], ['Outlive', 'Peter Attia', 'outlive'], ['Spark', 'John J. Ratey', 'spark', 'Spark+John+Ratey']].map(([name, why, art, q]) => ({tab: 'Books', art: 'b-' + art, name, why, url: lib + (q || (name + ' ' + why).replace(/ /g, '+')), cta: 'Find it'}))]},
   Recovery: {bg: '#FBEDE2', tx: '#7C3420', dp: '#7C3420', pc: '#F3D3BF', room: 'room-recovery', door: 'Heat, cold, light and compression.', line: 'Heat, cold, light and compression. New things land in the room as I test them.', items: [
     p('panel', 'panel', 'Red light panel', 'How it feels, how long a session takes and if I keep using it.'), p('plunge', 'plunge', 'Cold plunge', 'How cold, how long and how I feel an hour later.'), p('boots', 'boots', 'Compression boots', 'Fit, noise and how my legs feel after.'), p('gun', 'gun', 'Massage gun', 'Power, weight and how loud it is on the sofa.'), p('mask', 'mask', 'Red light mask', 'Comfort, fit and whether I still wear it after week two.'),
     p('blanket', 'blanket', 'Infrared sauna blanket', 'Sweaty in a good way? And how do you clean it?'), p('roller', 'roller', 'Foam roller', 'How much pressure, and do I really use it every week?'), p('acumat', 'acumat', 'Acupressure mat', 'The first minute hurts. What about minute ten?'), p('plate', 'plate', 'Vibration plate', 'Noise, space and how my legs feel after.'), p('iceroll', 'iceroll', 'Ice roller', 'How long does it stay cold, and does it wake me up?')]},
@@ -49,6 +50,8 @@ export const TIPS = {curtain: ['As dark as possible', 'Blackout curtains, closed
 // Travel desk: [name, small line, example photo]. Photos: Unsplash, free to use.
 const shot = id => `https://images.unsplash.com/photo-${id}?w=480&h=320&fit=crop&q=70&auto=format`;
 export const TRIPS = [['Spa escape', 'Mountains, sea and hot springs', shot('1797397974988-b324f8279462')], ['German style', 'All naked. Swimwear stays outside', shot('1786799901347-e45b3e2d64ea')], ['Family', 'Pools the kids love too', shot('1498747946579-bde604cb8f44')], ['Massage', 'One good table, one good hour', shot('1600334089648-b0d9d3028eb2')], ['Longevity club', 'High-tech recovery, often with doctors', shot('1712161321522-c24f686e4ace')]];
+// example photos for the places, by their img name
+export const SCENES = {'post-alps': TRIPS[0][2], 'post-sea': TRIPS[2][2], 'post-forest': 'img/p-plunge.webp', panel: TRIPS[4][2], lymph: 'img/p-brazil.webp', stones: 'img/p-thai.webp'};
 export const COUNTRIES = ['Austria', 'Switzerland', 'Italy', 'Germany', 'United Kingdom', 'United States', 'Australia', 'Japan', 'Thailand'];
 // Places. score: null until Kurt has been there and scored it. Facts come from the places' own pages.
 export const HOTELS = [
