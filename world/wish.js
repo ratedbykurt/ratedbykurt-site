@@ -10,8 +10,8 @@ export function makeTree({sc, tree, calm, still, free, me, tone, visitor, partne
   const {crown, two} = tree.userData;
   // blank papers all over the crown
   let q = 9; const R = () => (q = (q * 16807) % 2147483647) / 2147483647, spots = [];
-  for (let n = 0; spots.length < 84 && n < 6000; n++) { const [x, y, z, r] = W.CROWN[R() * W.CROWN.length | 0], a = R() * 2 * PI, e = -.95 + R() * 1.35, p = [x + Math.cos(a) * Math.cos(e) * r * 1.02, y + Math.sin(e) * r * .88, z + Math.sin(a) * Math.cos(e) * r * 1.02];
-    if (p[1] < 3.0 || R() > .45 + p[2] * .2 || W.CROWN.some(([X, Y, Z, k]) => ((p[0] - X) / k) ** 2 + ((p[1] - Y) / k / .86) ** 2 + ((p[2] - Z) / k) ** 2 < .96)) continue; if (spots.some(s => Math.hypot(s[0] - p[0], s[1] - p[1], s[2] - p[2]) < .52)) continue; spots.push([...p, R() * .34 + .1, R() * 6.3, R() * .5 - .25]); }
+  for (let n = 0; spots.length < 36 && n < 6000; n++) { const [x, y, z, r] = W.CROWN[R() * W.CROWN.length | 0], a = R() * 2 * PI, e = -.95 + R() * 1.35, p = [x + Math.cos(a) * Math.cos(e) * r * 1.02, y + Math.sin(e) * r * .88, z + Math.sin(a) * Math.cos(e) * r * 1.02];
+    if (p[1] < 3.0 || R() > .45 + p[2] * .2 || W.CROWN.some(([X, Y, Z, k]) => ((p[0] - X) / k) ** 2 + ((p[1] - Y) / k / .86) ** 2 + ((p[2] - Z) / k) ** 2 < .96)) continue; if (spots.some(s => Math.hypot(s[0] - p[0], s[1] - p[1], s[2] - p[2]) < .98)) continue; spots.push([...p, R() * .34 + .1, R() * 6.3, R() * .5 - .25]); }
   const pm = new T.MeshLambertMaterial({side: T.DoubleSide, emissive: '#FFFFFF', emissiveIntensity: 0}), flat = new T.PlaneGeometry(.36, .52).translate(0, -.26, 0), papers = new T.InstancedMesh(flat, pm, spots.length), cord = new T.CylinderGeometry(.012, .012, 1, 4).translate(0, -.5, 0), cords = new T.InstancedMesh(cord, new T.MeshLambertMaterial({color: '#8C5C3C'}), spots.length), o = new T.Object3D();
   spots.forEach((s, i) => papers.setColorAt(i, new T.Color(PAPER[i % 6]))); papers.castShadow = true; for (const m of [papers, cords]) { m.frustumCulled = false; m.position.y = OFF; sc.add(m); }
   // small lights, on in the evening

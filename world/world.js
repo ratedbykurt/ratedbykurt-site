@@ -151,7 +151,7 @@ export function secret(){const w='#E6DCCD',pl='#6B4A63',gd='#E3B95F',s=new T.Sha
  for(const[x,y,q]of[[-1.45,.5,.5],[-1.6,1.1,.42],[-1.5,1.75,.45],[-1.2,2.4,.42],[-.6,2.95,.4],[.15,3.15,.42],[.85,2.8,.36],[1.4,2.2,.36],[1.6,.35,.46]])g.add(at(sph(q,y>1.5?'#9DAA88':'#8A9A5B',1,.8,.8),x,y,.18));
  for(const[x,y]of[[-1.4,1.95],[-.85,2.85],[-1.55,.95],[.3,3.2],[1.35,2.4]])g.add(at(sph(.12,'#F4CFDC'),x,y,.55));
  g.add(at(lamp(),1.75,.08,.85),at(sph(.2,'#CFC4B3',1.2,.6,1),-1.5,.2,.95));g.userData.leaf=leaf;return g}
-export const DOOR=[22.4,2.3,-.62];
+export const DOOR=[22.8,1.2,-1.5];
 export const WHEEL=[8.8,14.6,-.22],PLOT=[-8.8,14.6,.22],FALL=[0,-20.2];
 export const EXTRA=[[PLOT[0],PLOT[1],4.6],[WHEEL[0],WHEEL[1],3.4],[21.2,-12.6,3.3],[-21,-12.6,3.9],[-20.8,14.3,3.9],[19.0,13.6,3.6],[-23.6,2.2,1.7],[23.2,1.8,3.9],[0,-20,6.9],[0,-11.5,7.0],[-3.6,-12,4.2],[3.6,-12,4.2]];
 export const TALK=[[-22.0,13.6],[-19.5,14.9]];
@@ -167,8 +167,8 @@ export function town(o={}){BEDS.length=0;reseed(11);const g=G();
  const r1=tor(4.35,.05,'#DCCFBC');r1.rotation.x=Math.PI/2;r1.position.y=.09;g.add(r1);
  for(let i=0;i<40;i++){const a=i/40*Math.PI*2;const m=box(.42,.03,.3,i%2?'#E7DAC8':'#EADFCF',.02);m.position.set(Math.cos(a)*4.7,.085,Math.sin(a)*4.7);m.rotation.y=-a;g.add(m)}
  const wh=wheel(),yo=yoga(),wf=waterfall();for(const k of['disc','arm'])wh.userData[k].userData.dyn=1;wh.userData.bulbs.forEach(b=>b.userData.dyn=1);
- const wt=wishTree(),sd=secret();for(const[x,z]of[[16.6,1.5],[17.7,2.1],[18.7,2.8],[19.6,3.6],[20.5,4.3]])g.add(at(cyl(.42,.46,.07,'#E6DCCD'),x,.02,z));
- g.add(at(wt,0,.42,0),at(sd,DOOR[0],.02,DOOR[1],DOOR[2]),garden(),at(gate(),0,.05,20.4),at(plot(),PLOT[0],.02,PLOT[1],PLOT[2]),at(wh,WHEEL[0],.02,WHEEL[1],WHEEL[2]),at(wf,FALL[0],0,FALL[1]),yo,at(sala(),21.2,.02,-12.6,-.6),at(zen(),-21,.02,-12.6,.5),at(lavender(),19.0,0,13.6,-.35),at(bamboo(),-23.8,0,2.6),at(bamboo(),24.6,0,-.9),at(bamboo(6),24.9,0,4.4),at(bamboo(6),6.6,0,-17.4),at(bamboo(6),-6.6,0,-17.4));
+ const wt=wishTree(),sd=secret();for(const[x,z]of[[14.9,.8],[16.0,.9],[17.1,1.0],[18.2,1.05],[19.3,1.1]])g.add(at(cyl(.42,.46,.07,'#E6DCCD'),x,.02,z));
+ g.add(at(wt,0,.42,0),at(sd,DOOR[0],.02,DOOR[1],DOOR[2]),garden(),at(gate(),0,.05,20.4),at(plot(),PLOT[0],.02,PLOT[1],PLOT[2]),at(wh,WHEEL[0],.02,WHEEL[1],WHEEL[2]),at(wf,FALL[0],0,FALL[1]),yo,at(sala(),21.2,.02,-12.6,-.6),at(zen(),-21,.02,-12.6,.5),at(lavender(),19.0,0,13.6,-.35),at(bamboo(),-23.8,0,2.6),at(bamboo(6),23.6,0,-2.2),at(bamboo(6),23.6,0,4.9),at(bamboo(6),6.6,0,-17.4),at(bamboo(6),-6.6,0,-17.4));
  g.userData={tree:wt,secret:sd,wheel:wh,yoga:yo,fall:wf};
  const couple=TALK.map(([x,z],i)=>{const f=i?person('#C6CEB4',{hair:'#2f2420',skin:'#B98560'}):person('#A9B2CF',{man:1,hair:'#5b4638'}),o=TALK[1-i];f.scale.multiplyScalar(1.3);f.userData.dyn=1;f.rotation.y=Math.atan2(o[0]-x,o[1]-z);g.add(at(cyl(.85,.9,.08,'#EADFCF'),x,0,z));f.position.set(x,.08,z);g.add(f);return f});g.userData.couple=couple;
  for(const[x,z]of[[-1.6,16.2],[1.6,16.2],[-1.6,11.6],[1.6,11.6],[-1.6,7.6],[1.6,7.6]])g.add(at(woodLamp(),x,.02,z));
