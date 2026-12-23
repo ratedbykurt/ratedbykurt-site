@@ -86,6 +86,22 @@ def build():
         target = OUTPUT / path
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / path, target)
+    # Netlify can serve /world without redirecting it to /world/. Keep imports,
+    # images and audio relative to the town directory on both URLs.
+    for route in ("/", "/world/"):
+        page = OUTPUT / route.lstrip("/") / "index.html"
+        html = page.read_text(encoding="utf-8")
+        tags = []
+        if route == "/world/" and not re.search(r"<base\b", html, re.I):
+            tags.append('<base href="/world/">')
+        if not re.search(r"""rel=["']canonical["']""", html, re.I):
+            tags.append(f'<link rel="canonical" href="https://ratedbykurt.com{route}">')
+        if tags:
+            html, count = re.subn(r"(<head\b[^>]*>)", lambda m: m[1] + "".join(tags),
+                                  html, count=1, flags=re.I)
+            if count != 1:
+                raise SystemExit(f"Cannot set base and canonical URL on {route}")
+            page.write_text(html, encoding="utf-8")
     if os.environ.get("CONTEXT") in {"branch-deploy", "deploy-preview"}:
         (OUTPUT / "_headers").write_text("/*\n  X-Robots-Tag: noindex\n", encoding="utf-8")
     print(f"Built {len(files)} public files. Verified {len(required)} required assets.")
