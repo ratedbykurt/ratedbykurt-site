@@ -1,0 +1,8 @@
+# Use the release branch for production. The original CNAME belongs to GitHub Pages.
+[build]
+  command = "python3 _deploy/build.py"
+  publish = "dist"
+
+[build.processing.html]
+  pretty_urls = false
+
