@@ -77,3 +77,4 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 .tip p{margin-bottom:0!important}.see{pointer-events:none}.see>*{pointer-events:none}.see .bar .pill,.see button,.see a,.see .pcs,.see .opts{pointer-events:auto}
 #talk [aria-pressed=true]:hover{background:#3D4234}#hud .r{margin-left:auto}
 #cast .close{position:sticky;float:right;top:0;right:0;margin:-6px 0 0}#cast h2{padding-right:0}
+#cast iframe{height:175px;margin-top:16px;display:block}#cast h2{min-height:44px}

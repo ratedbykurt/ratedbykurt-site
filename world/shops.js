@@ -1,5 +1,5 @@
 // Shop pages, product cards, basket. Works without the 3D town too.
-import {CONFIG, SHOPS, POSITIONS, TIPS, TRIPS, COUNTRIES, HOTELS} from './data.js';
+import {CONFIG, SHOPS, POSITIONS, TIPS, TRIPS, COUNTRIES, HOTELS, EPISODES} from './data.js';
 export const $ = id => document.getElementById(id);
 const page = $('page'), dlg = $('dlg'), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 export const store = {get(k, d) { try { return JSON.parse(localStorage.getItem('kw.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('kw.' + k, JSON.stringify(v)); } catch { } }};
@@ -62,7 +62,9 @@ export function play(v) { $('tv').hidden = false; $('tvf').innerHTML = `<iframe 
 export function stopTv() { if ($('tv').hidden) return; $('tv').hidden = true; $('tvf').innerHTML = ''; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if ($('cast').hidden || !$('cast').querySelector('iframe')) hooks.quiet?.(false); }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && wasFull) { wasFull = false; stopTv(); } });
 export function shelf(tab) { const L = SHOPS.Library.items.filter(i => i.tab === tab); $('cast').hidden = false; $('cast').innerHTML = `<button class="close" data-castx aria-label="Close">×</button><h2>${tab === 'Videos' ? 'What do we watch?' : 'What do we listen to?'}</h2><div class="cl">${L.map(i => `<button ${act(i)}><b>${esc(i.name)}</b>${esc(i.why)}</button>`).join('')}</div><div id="cf"></div>`; }
-function cast(id) { if ($('cast').hidden) shelf('Podcasts'); const i = find(id).i; $('cast').querySelectorAll('.cl button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cast === id)); $('cf').innerHTML = `<iframe src="${i.cast}?theme=light" title="${esc(i.name)}" allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"></iframe>`; $('cf').scrollIntoView({block: 'end', behavior: 'smooth'}); hooks.quiet?.(true); }
+const mk = (tag, set, text = '') => { const e = document.createElement(tag); for (const k in set) e.setAttribute(k, set[k]); e.textContent = text; return e; };
+function cast(id) { shelf('Podcasts'); hooks.quiet?.(false); const cl = $('cast').querySelector('.cl'); $('cast').querySelector('h2').textContent = find(id).i.name; cl.before($('cf')); cl.replaceChildren(...EPISODES[id.slice(2)].map(([e, t, g, m]) => { const b = mk('button', {'data-ep': id + '|' + e}); b.append(mk('b', {}, t), (g ? g + ', ' : '') + m + ' min'); return b; })); cl.after(mk('button', {class: 'lt', 'data-shows': ''}, '← Other podcasts')); }
+function episode(x) { const [id, e] = x.split('|'); $('cast').querySelectorAll('[data-ep]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ep === x)); $('cf').replaceChildren(mk('iframe', {src: find(id).i.cast + '?i=' + e, title: 'Podcast player', allow: 'autoplay *; encrypted-media *; fullscreen *; clipboard-write', sandbox: 'allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation'})); $('cast').scrollTo({top: 0, behavior: 'smooth'}); hooks.quiet?.(true); }
 export function closeCast() { if ($('cast').hidden) return; $('cast').hidden = true; $('cast').innerHTML = ''; hooks.quiet?.(false); hooks.stand?.(); }
 const MAIL = {
   partner: ['Be a partner shop', 'This spot is open. Bring your brand to Kurt’s World with your own building, your own colors and your own products inside.', 'Partner shops are always marked as partners. The scores stay Kurt’s.', 'Partner shop in Kurt’s World', 'Hi Kurt, I would like to ask about the open spot in Kurt’s World.\n\nBrand:\nWebsite:\nWhat we make:'],
@@ -85,7 +87,7 @@ document.addEventListener('click', async e => {
   else if (d.del) { basket = basket.filter(x => x !== d.del); store.set('basket', basket); count(); openBasket(); }
   else if (d.save) { scores[d.save] = +$('rg').value; store.set('scores', scores); $('mine').innerHTML = sc(scores[d.save]); b.textContent = 'Saved'; }
   else if (d.kind) answer(b, () => { trip = {k: d.kind}; desk(2); }); else if (d.country) answer(b, () => { trip.c = d.country; desk(3); }); else if ('again' in d) answer(b, () => desk(1, 1));
-  else if (d.play) play(d.play); else if (d.cast) cast(d.cast); else if ('tvx' in d) stopTv(); else if ('castx' in d) closeCast();
+  else if (d.play) play(d.play); else if (d.cast) cast(d.cast); else if (d.ep) episode(d.ep); else if ('shows' in d) { shelf('Podcasts'); hooks.quiet?.(false); } else if ('tvx' in d) stopTv(); else if ('castx' in d) closeCast();
   else if (d.mail) mail(d.mail); else if ('close' in d) closeDialog();
   else if ('copy' in d) { try { await navigator.clipboard.writeText($('mt').value); b.textContent = 'Copied'; } catch { $('mt').select(); b.textContent = 'Press Ctrl+C'; } }
 });
