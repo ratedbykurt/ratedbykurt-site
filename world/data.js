@@ -15,7 +15,7 @@ export const VOTE = {id: '1', q: 'What should I test next?', list: [
 const yt = 'https://www.youtube.com/', pod = 'https://embed.podcasts.apple.com/us/podcast/id', lib = 'https://openlibrary.org/search?q=';
 // score: a number = Kurt's own score, null = "Testing now". More to fill in per product, all optional:
 // {brand: 'Brand', model: 'Model', price: '$49', photo: 'img/file.webp', own: 1} -- what is missing stays empty on the card.
-// Without own: 1 the photo is an example (Unsplash, free to use) and the card says so.
+// own: 1 = Kurt's own photo or the brand's own product photo. Without it the photo is an example (Unsplash, free to use) and the card says so.
 // buy: brand link, shown only once there is a score.
 const p = (id, img, name, why, o = {}) => ({id, img, name, why, score: null, photo: `img/p-${id}.webp`, ...o});
 export const POSITIONS = {video: 'vFf70Ukj3hE', story: 'https://ratedbykurt.com/sleeping-positions-for-recovery.html', list: [
@@ -31,8 +31,8 @@ export const EPISODES = {
   705934263: [['1000788620883', 'Why does music move us?', 'with Robert Zatorre', 50], ['1000669120752', 'The power of music', 'with Renée Fleming and Aniruddh Patel', 39], ['1000775923563', 'Rethinking sleep', 'with Philip Gehrman', 31], ['1000680800451', 'Dreams and sleepwalking', 'with Antonio Zadra', 42]]};
 export const SHOPS = {
   Sleep: {bg: '#262D52', tx: '#F1EEFA', dp: '#3D4672', pc: '#CDD3E8', room: 'room-sleep', door: 'A dark, cool room and everything I test in it.', line: 'A room set up for real sleep: dark, cool and quiet. Swipe to see what I test in it.', look: 'Look around the room', items: [
-    p('mouth', 'mouth', 'Mouth tape', 'Does it stay on, and does it come off gently in the morning?', {sent: true}),
-    p('nose', 'nose', 'Nose tape', 'Does it stay on all night, and how does my skin look after?', {sent: true}),
+    p('mouth', 'mouth', 'Mouth tape', 'Does it stay on, and does it come off gently in the morning?', {sent: true, brand: 'JAWLINER', model: 'Mouth Tapes, 30 pack', own: 1}),
+    p('nose', 'nose', 'Nose tape', 'Does it stay on all night, and how does my skin look after?', {sent: true, brand: 'JAWLINER', model: 'Nasal Strips Pro, 30 pack', own: 1}),
     {id: 'positions', img: 'pose-back', photo: 'img/p-positions.webp', own: 1, name: 'Sleeping positions', why: 'Five ways to lie down, from 8/10 to −3/10. Which one are you?', open: 'positions', badge: '5 rated'},
     p('smask', 'smask', 'Sleep mask', 'Total dark, no pressure on the eyes, still on at 6 am?'),
     p('curtain', 'curtain', 'Blackout curtains', 'How dark does the room really get?'),
