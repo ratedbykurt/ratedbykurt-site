@@ -8,10 +8,12 @@
 <link rel="stylesheet" href="style.css">
 </head><body>
 <div id="pins" hidden></div>
-<header class="top" id="hud" hidden><button class="pill logo" id="map" aria-pressed="false">Map</button><span class="r"><button class="pill" data-music>Music on</button><button class="pill" data-basket>Basket <b data-count>0</b></button></span></header>
+<header class="top" id="hud" hidden><button class="pill logo" id="map" aria-pressed="false">Map</button><button class="pill" id="out" hidden>← Back to shop</button><span class="r"><button class="pill" data-music>Music on</button><button class="pill" data-basket>Basket <b data-count>0</b></button></span></header>
 <div id="me" hidden></div>
 <div id="near" hidden><h2 id="nt"></h2><p id="np"></p><button id="go"></button></div>
 <div id="hint" hidden></div>
+<div id="bub" class="bubble" hidden aria-live="polite"></div>
+<div id="talk" hidden></div>
 
 <section id="intro"><form id="join">
 <p class="logo">Rated by <i>Kurt</i></p><h1>Kurt’s World</h1>
@@ -22,11 +24,13 @@
 <div class="start"><button id="start" disabled>Building the town…</button><span>Starts music. No account needed.</span></div></form></section>
 
 <section id="win" hidden aria-label="Lucky Lotus"><button id="x" class="lt" aria-label="Close">×</button>
-<div id="ttl"><h1>Lucky Lotus</h1><p>One free spin a day. Everyone wins something.</p></div>
+<div id="ttl"><h1>Lucky Lotus</h1><p>One free spin. Everyone wins something.</p></div>
 <button id="pull">Pull the lever</button>
-<div id="card" hidden aria-live="polite"><h2 id="pt"></h2><p id="pp"></p><div><button id="take"></button><button class="lt" id="again">Spin again</button></div><small id="fine"></small></div></section>
+<div id="card" hidden aria-live="polite"><h2 id="pt"></h2><p id="pp"></p><div><button id="take"></button></div><small id="fine"></small></div></section>
 
 <main id="page" hidden tabindex="-1"></main>
+<aside id="cast" hidden></aside>
+<div id="tv" hidden><div id="tvf"></div><button class="close" data-tvx aria-label="Close the video">×</button></div>
 <div id="veil" hidden><div id="dlg" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <script type="importmap">{"imports":{"three":"./three.module.min.js","three/addons/utils/BufferGeometryUtils.js":"./BufferGeometryUtils.js","three/addons/geometries/RoundedBoxGeometry.js":"./RoundedBoxGeometry.js"}}</script>
 <script type="module" src="main.js"></script>
