@@ -173,7 +173,7 @@ hooks.spin = (c, done) => { tone(330, 0, .5, .08); A.spin(rm.live, c, cam.aspect
 let nod = -1; hooks.speak = () => { nod = 0; tone(740, 0, .25, .07); };
 
 // the cold plunge: get in, watch the clock, get out
-const splash = () => { if (!ac || muted) return; const n = ac.sampleRate * .9 | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { l += (Math.random() * 2 - 1 - l) * (.5 - .4 * i / n); d[i] = l * Math.min(1, i / 900) * Math.exp(-i / n * 5); } const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = .7; s.connect(g).connect(out); s.start(); };
+const splash = () => { if (!ac || muted) return; const n = ac.sampleRate * .9 | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { l += (Math.random() * 2 - 1 - l) * (.5 - .4 * i / n); d[i] = l * Math.min(1, i / n * 7) ** 2 * Math.exp(-i / n * 5); } const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = .25; s.connect(g).connect(out); s.start(); };
 let dipLine = '';
 hooks.dip = () => { still('plunge'); $('out').hidden = true; dipLine = V.dip(rm.live, me); splash(); talk('<p><span class="cold"><b id="cs">0:00</b><i id="cl"></i></span></p><button>Get out</button>', endDip); $('cl').textContent = dipLine; };
 function endDip() { if (mode !== 'plunge') return; const t = V.dry(rm.live, me); mode = 'walk'; near = null; walked = 0; talk(''); splash(); $('me').hidden = $('out').hidden = false; $('hint').textContent = t; $('hint').hidden = false; dried = 5; }
@@ -192,8 +192,16 @@ const letGo = () => { const s = rm?.live.st; if (mode !== 'stones' || !s) return
 r.domElement.addEventListener('pointerdown', e => { if (e.button === 0 && mode === 'stones' && !rm.live.st.over) letGo(); });
 function endStones() { if (mode !== 'stones') return; M.drop(rm.live, me); mode = 'walk'; near = null; walked = 0; talk(''); $('me').hidden = $('out').hidden = false; }
 function stoneStep(dt) { const s = rm.live.st, ev = M.play(rm.live, dt, calm); if (!ev) return; const f = [262, 294, 330, 392, 440][s.n % 5] * (1 + Math.floor(s.n / 5) * .5); if (ev === 'land' || ev === 'good') { clack(520); tone(f, .03, .7, .12); if (ev === 'good') tone(f * 1.5, .1, .8, .1); $('sn').textContent = s.n; $('sl').textContent = s.note; } else { if (ev === 'over') [300, 240, 270, 190].forEach((q, i) => setTimeout(() => clack(q), i * 130)); else [523, 659, 784, 1047].forEach((q, i) => tone(q, i * .12, .9, .16)); stoneBar(); } }
-// the fire in the Library: small dry pops
-const crackle = () => { if (!ac || muted || quiet) return; const n = ac.sampleRate * (.012 + Math.random() * .05) | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / n * 6); const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = 700 + Math.random() * 2600; f.Q.value = .7; g.gain.value = .05 + Math.random() ** 3 * .4; s.connect(f).connect(g).connect(out); s.start(); };
+// the fire in the Library: a real recording, 40 seconds, loops without a seam
+let fire = null, fireBuf = null;
+const hearth = on => {
+  if (!ac || on === !!fire) return;
+  if (!on) { const {s, g} = fire, n = ac.currentTime; fire = null; g.gain.cancelScheduledValues(n); g.gain.setTargetAtTime(0, n, .25); s.stop(n + 1.5); return; }
+  if (!fireBuf) { fireBuf = 'wait'; fetch('fire.mp3').then(q => { if (!q.ok) throw 0; return q.arrayBuffer(); }).then(q => ac.decodeAudioData(q)).then(q => fireBuf = q).catch(() => { fireBuf = 'none'; }); }
+  if (!fireBuf.duration) return;
+  const s = ac.createBufferSource(), g = ac.createGain(), n = ac.currentTime; s.buffer = fireBuf; s.loop = true; s.loopStart = .2; s.loopEnd = 40.2; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(FIRE, n + 1.2); s.connect(g).connect(out); s.start(0, .2); fire = {s, g};
+};
+const FIRE = 1.8;
 // sit in the armchair, with or without the headphones
 let lap = null;
 function sit(tab) { mode = 'seat'; near = null; $('near').hidden = true; $('hint').hidden = true; $('out').hidden = true; const [x, z, q] = W.CHAIR; me.position.set(x + Math.sin(q) * .05, .3, z + Math.cos(q) * .05); me.rotation.y = q; stride(0); for (let i = 0; i < 4; i++) me.children[i].visible = false; const sk = '#D9A886'; lap = G(at(W.sph(.33, visitor.robe, 1, .55, 1.25), 0, .5, .26)); for (const e of [-.13, .13]) lap.add(W.limb([e, .44, .5], [e, -.12, .68], .075, sk), at(W.box(.17, .1, .3, '#FFFDF9', .05), e, -.24, .75)); me.add(lap); if (tab === 'Podcasts') { const p = rm.phones; me.add(p); p.position.set(0, 1.45, -.02); p.scale.setScalar(1.28); } shelf(tab); }
@@ -214,7 +222,7 @@ const POSES = [['Tree', 'tree'], ['Warrior', 'warrior'], ['Lotus', 'lotus']]; le
 const look2 = () => ({hair: visitor.man ? '#33261f' : '#5A4031', man: visitor.man});
 function setPose(k) { pose = k; sets ??= Object.fromEntries(['warrior', 'lotus'].map(q => [q, [...yoga.userData.people.map((p, i) => { const [c, o] = W.LOOK.filter(others)[i]; return [p, W.figure(q, c, o)]; }), [yoga.userData.teacher, W.figure(q, '#FFFDF9', {hair: '#5A4031', pt: '#8A9578'})]].map(([p, f]) => { f.position.copy(p.position); f.rotation.copy(p.rotation); f.scale.copy(p.scale); f.visible = false; sc.add(f); return f; })]));
   const all = [...yoga.userData.people, yoga.userData.teacher]; all.forEach(p => p.visible = !k || k === 'tree'); for (const q in sets) sets[q].forEach(f => f.visible = q === k); if (mine) sc.remove(mine); mine = null; if (k) { mine = W.figure(k, visitor.robe, look2()); mine.position.set(MAT[0], .18, MAT[1] + .1); mine.rotation.y = PI; mine.scale.setScalar(1.2); sc.add(mine); } }
-function startYoga() { still('yoga'); me.visible = false; breath = 0; const pick = k => { setPose(k); talk(`<p><span id="br">Breathe in</span></p>${POSES.map(([t, q]) => `<button aria-pressed="${q === k}">${t}</button>`).join('')}<button>Stand up</button>`, (b, i) => i < 3 ? pick(POSES[i][1]) : endYoga()); }; pick('tree'); tone(330, 0, 2.5, .16); tone(495, 0, 2.5, .08); }
+function startYoga() { still('yoga'); me.visible = false; breath = 0; const pick = k => { setPose(k); talk(`${POSES.map(([t, q]) => `<button aria-pressed="${q === k}">${t}</button>`).join('')}<button>Stand up</button>`, (b, i) => i < 3 ? pick(POSES[i][1]) : endYoga()); }; pick('tree'); tone(330, 0, 2.5, .16); tone(495, 0, 2.5, .08); }
 function endYoga() { setPose(null); me.visible = true; me.position.set(MAT[0], .08, MAT[1] + 1.6); me.rotation.y = PI; free(); }
 
 // ---------- wheel window
@@ -277,8 +285,8 @@ function tick(dt) {
   else if (mode === 'wish') { const w = cam.aspect > 1, t = Math.max(1, .8 / cam.aspect); tl.set(w ? 2.9 : 0, w ? 3.6 : 2.2, 0); tp.set(w ? 2.2 : 0, w ? 5.0 : 14 * t / 1.73, (w ? 16.5 : 19) * t); }
   else if (mode === 'door') { const [x, z] = W.DOOR, t = Math.max(1, 1 / cam.aspect); tl.set(x, 1.5, z); tp.set(x - 9.5 * t, 5.4 * t, z + 1.6 * t); doorT += dt; const k = clamp((doorT - .7) / 1.1, 0, 1), a = SPOTS.at(-1).door; me.position.set(a.x + (x - a.x) * k * .93, .08 + k * .1, a.z + (z - a.z) * k * .93); stride(k > 0 && k < 1 ? Math.sin(doorT * 11) : 0); if (doorT > 2) { me.visible = false; mode = 'page'; openVote(); } }
   else if (mode === 'chat') { const t = Math.max(1, .95 / cam.aspect); tl.set(mid.x + .9, 1.5 - (cam.aspect < 1 ? .6 : .3), mid.z - .3); tp.set(tl.x + 1.5, 7.5 * t, mid.z + 12.5 * t); }
-  else if (mode === 'yoga') { const t = Math.max(1, 1.15 / cam.aspect); tl.set(MAT[0] - .3, cam.aspect < 1 ? .4 : .9, MAT[1] - 2.6); tp.set(MAT[0] + 3.6, 7.4 * t, MAT[1] + 10.5 * t); breath += dt; const b = Math.sin(breath * PI / 4.5); if (mine) { mine.scale.set(1.2, 1.2 * (1 + b * .012), 1.2); } const e = $('br'), q = breath % 9 < 4.5 ? 'Breathe in' : 'Breathe out'; if (e && e.textContent !== q) e.textContent = q; }
-  if (rm?.n === 'Library' && rm.live.k > .5 && Math.random() < dt * 7) crackle();
+  else if (mode === 'yoga') { const t = Math.max(1, 1.15 / cam.aspect); tl.set(MAT[0] - .3, cam.aspect < 1 ? .4 : .9, MAT[1] - 2.6); tp.set(MAT[0] + 3.6, 7.4 * t, MAT[1] + 10.5 * t); breath += dt; const b = Math.sin(breath * PI / 4.5); if (mine) { mine.scale.set(1.2, 1.2 * (1 + b * .012), 1.2); } }
+  hearth(rm?.n === 'Library' && rm.live.k > .5 && !muted && !quiet && !document.hidden);
   if (rm?.live) (rm.live.step || A.step.bind(null, rm.live))(dt, calm);
   if (nod >= 0 && rm?.agent) { nod += dt; rm.agent.rotation.y = calm ? 0 : Math.sin(nod * 5) * .12 * Math.max(0, 1 - nod / 2); rm.agent.position.y = .1 + (calm ? 0 : Math.abs(Math.sin(nod * 7)) * .06 * Math.max(0, 1 - nod / 1.4)); if (nod > 2) nod = -1; }
   if (snap) { look.copy(tl); cp.copy(tp); snap = false; } const K = 4.2; for (const a of ['x', 'y', 'z']) { look[a] = ease(look[a], tl[a], K, dt); cp[a] = ease(cp[a], tp[a], K, dt); } cam.position.copy(cp); cam.lookAt(look);
@@ -316,7 +324,7 @@ const coarse = matchMedia('(pointer:coarse)').matches;
 
 // ---------- the wish tree and your partner
 const project = p => { v.copy(p).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
-wish = makeTree({sc, tree, calm, still, free, me: () => me, tone, visitor, partner: () => pair?.name, project});
+wish = makeTree({sc, tree, calm, still, free, me: () => me, tone, project});
 const ready2 = () => { if (mode === 'intro') return false; closeDialog(); if (mode === 'wheel') { if (phase === 'spin') return false; closeWheel(); } if (overview) setMap(false); endFly(); hooks.page(); return true; };
 const goShop = (n, tab) => { if (!ready2()) return false; mode = 'page'; near = null; $('near').hidden = $('hint').hidden = true; me.position.copy(SPOTS.find(q => q.n === n).door); openShop(n, tab); return true; };
 pair = makePair({sc, me: () => me, visitor, roomNow: () => rm?.n || '', shopDoor: n => SPOTS.find(q => q.n === n)?.door, tree: wish, tone, calm, goShop, goRoom: n => goShop(n) && hooks.room(n), mode: () => mode, put,

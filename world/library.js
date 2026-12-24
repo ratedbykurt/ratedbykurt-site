@@ -54,9 +54,6 @@ export function library() {
   g.add(at(bookcase(CW, [[.68, .48], [1.22, .74, 'covers'], [2.0, .74, 'covers'], [2.8, .42]], live), CX, .05, -2.56), at(bookcase(1.6, spines, live), 3.17, .05, -2.56));
   // the real covers, facing you
   live.books = BOOKS.map((b, i) => { const m = glow({color: '#fff', map: picture(`img/${b.art}.webp`)}), o = G(bx(.42, .64, .05, '#EFE3CC'), at(plane(.43, .65, m), 0, .32, .027)); o.children[0].userData.dyn = 1; o.userData.dyn = 1; o.children[0].position.y = 0; o.position.copy(slot(i)); o.position.y += .05; o.rotation.x = -.07; o.userData.m = m; g.add(o); return o; });
-  // the ladder on its brass rail
-  { const x = 3.3, L = [], a = [2.02, -1.98], b = [2.86, -2.46]; for (const s of [-.24, .24]) L.push(limb([x + s, .1, a[1]], [x + s, b[0] + .1, b[1]], .035, LEATHER)); for (let i = 1; i < 8; i++) { const k = i / 8; L.push(limb([x - .24, .1 + k * (b[0]), a[1] + (b[1] - a[1]) * k], [x + .24, .1 + k * (b[0]), a[1] + (b[1] - a[1]) * k], .024, BRASS)); }
-    for (const s of [-.24, .24]) L.push(at(sph(.055, BRASS), x + s, .1, a[1])); L.push(limb([2.42, 2.86, -2.45], [3.92, 2.86, -2.45], .022, BRASS)); g.add(...L); }
 
   // the chimney: marble fireplace with a fire in it, the TV above
   const marble = canvas(768, 512, (x, w, h) => { x.fillStyle = '#1F4035'; x.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { x.globalAlpha = .12; x.fillStyle = rnd() > .5 ? '#3E7460' : '#12291F'; x.beginPath(); x.ellipse(rnd() * w, rnd() * h, 40 + rnd() * 120, 16 + rnd() * 50, rnd() * 3, 0, 7); x.fill(); } for (let i = 0; i < 26; i++) { x.globalAlpha = .25 + rnd() * .5; x.strokeStyle = i % 4 ? '#CFE3D2' : '#E3C27A'; x.lineWidth = .8 + rnd() * 2.6; let X = rnd() * w, Y = rnd() * h; x.beginPath(); x.moveTo(X, Y); for (let j = 0; j < 7; j++) { X += 20 + rnd() * 50; Y += rnd() * 70 - 30; x.lineTo(X, Y); } x.stroke(); } });
@@ -136,7 +133,7 @@ function card(l, i) {
 }
 
 // ---------- walking up to things. solid = [x, z, radius] or [x, z, half width, half depth]
-export const SOLID = [[0, -3, 4.2, .78], [X0, -2.6, 1.3, .72], [3.3, -2.1, .42, .4], [-3.75, .2, .8, 3.2], [LAMP[0], LAMP[1], .38], [CHAIR[0], CHAIR[1], .98], [HEAD[0], HEAD[1], .55], [1.68, 1.25, .42], [3.4, 2.3, .5]];
+export const SOLID = [[0, -3, 4.2, .78], [X0, -2.6, 1.3, .72], [-3.75, .2, .8, 3.2], [LAMP[0], LAMP[1], .38], [CHAIR[0], CHAIR[1], .98], [HEAD[0], HEAD[1], .55], [1.68, 1.25, .42], [3.4, 2.3, .5]];
 export const SPOTS = [[HEAD[0], HEAD[1], 1.25, 'phones'], [CX + .1, -1.75, 1.2, 'books'], [X0, -1.6, 1.1, 'fire'], [CHAIR[0], CHAIR[1], 1.5, 'chair']];
 export const about = (k, l) => k === 'phones' ? ['The headphones', 'Take them, sit down and pick a podcast.', 'Listen to a podcast'] : k === 'chair' ? ['The armchair', 'It faces the TV. Sit down and pick one of my videos.', 'Watch a video']
   : k === 'books' ? ['The bookshelf', 'Can’t decide? Let a book pick you.', 'Pick one for me'] : l?.evening ? ['The fireplace', 'Stay as long as you like.', 'Back to daytime'] : ['The fireplace', 'Turn the lights down and listen to the fire.', 'Make it evening'];
