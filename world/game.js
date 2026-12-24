@@ -9,6 +9,7 @@ import {CONFIG, SHOPS} from './data.js';
 import * as A from './agency.js';
 import * as Z from './suite.js';
 import {spot} from './sleep.js';
+import * as V from './recovery.js';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const {G, at} = W, PI = Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 
@@ -97,7 +98,7 @@ addEventListener('keydown', e => {
   if (!$('page').hidden || !$('veil').hidden || mode === 'intro') return;
   if (KEY[e.code] && mode === 'walk' && e.target.tagName !== 'INPUT') { keys[KEY[e.code]] = 1; goal = null; if (overview) setMap(false); e.preventDefault(); }
   if ((e.code === 'Space' || e.code === 'Enter') && near && mode === 'walk' && !(document.activeElement instanceof HTMLButtonElement)) { e.preventDefault(); $('go').click(); }
-  if (e.code === 'Escape') { if (mode === 'wheel') closeWheel(); else if (mode === 'yoga') endYoga(); else if (mode === 'chat') endChat(); else if (mode === 'wish') wish.stop(); else if (rm) backToShop(); else if (overview) setMap(false); }
+  if (e.code === 'Escape') { if (mode === 'wheel') closeWheel(); else if (mode === 'yoga') endYoga(); else if (mode === 'plunge') endDip(); else if (mode === 'chat') endChat(); else if (mode === 'wish') wish.stop(); else if (rm) backToShop(); else if (overview) setMap(false); }
 });
 addEventListener('keyup', e => { if (KEY[e.code]) keys[KEY[e.code]] = 0; }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
 const ray = new T.Raycaster(), ground = new T.Plane(new T.Vector3(0, 1, 0), 0); let down = false;
@@ -139,6 +140,8 @@ const ROOM = {
   Sleep: {make: 'Sleep suite', bg: '#262D52', at: [1.5, 2.1], sun: ['#A9B8F2', .8], sky: ['#98A4E2', '#322D50', 1.35], hint: 'Walk around the room and get close to things.',
     solid: [[.15, -1.3, 1.72, 1.95], [.15, 1.0, 1.15, .5], [-2.0, -2.4, .75], [2.2, -2.4, .62], [-2.7, 1.55, .85], [...Z.SPEAKER, .42], [3.25, 1.55, .5], [3.05, -2.6, .95, .5]],
     spots: [[...Z.SPEAKER, 1.35, 'speaker'], [.35, 1.7, .95, 'cat'], [-3.3, -.4, 1.3, 'curtain'], [-1.75, -1.6, .95, 'clock'], [2.2, -.6, .8, 'pillow'], [2.2, -1.75, .75, 'temp'], [3.25, 1.5, 1.15, 'phone']].map(([x, z, d, k]) => ({c: new T.Vector3(x, 0, z), d, get n() { return spot(k, rm?.live)[0]; }, get line() { return spot(k, rm?.live)[1]; }, get cta() { return spot(k, rm?.live)[2]; }, get go() { const f = spot(k, rm?.live)[3]; return f && (() => { f(); near = null; }); }}))},
+  Recovery: {make: 'Recovery', bg: '#FBEDE2', at: [.2, .35], sun: ['#FFE9CF', 2.0], sky: ['#FFF4E6', '#C99A78', 1.7], hint: 'Walk to the red light or to the cold plunge.', solid: V.SOLID,
+    spots: V.SPOTS.map(([x, z, d, k]) => { const a = i => V.about(k, rm?.live)[i]; return {c: new T.Vector3(x, 0, z), d, get n() { return a(0); }, get line() { return a(1); }, get cta() { return a(2); }, get go() { const f = a(3); return () => { if (k === 'red') tone(rm.live.on ? 220 : 330, 0, .7, .1); f(); near = null; }; }}; })},
   Library: {make: 'Library', bg: '#F8EFD3', at: [-.9, 2.3], sun: ['#FFEBD2', 2.2], sky: ['#FFF6E4', '#D8C09A', 1.9], hint: 'Walk to the headphones or to the TV.',
     solid: [[W.CHAIR[0], W.CHAIR[1], .98], [W.HEAD[0], W.HEAD[1], .55], [1.9, -1.9, .85, .62], [-3.3, -1.55, .4], [-3.2, 1.9, .6], [3.2, -2.72, .9, .55]],
     spots: [{c: new T.Vector3(W.HEAD[0], 0, W.HEAD[1]), d: 1.45, n: 'The headphones', line: 'Take them, sit down and pick a podcast.', cta: 'Listen to a podcast', go: () => sit('Podcasts')}, {c: new T.Vector3(.75, 0, -2.2), d: 1.75, n: 'The TV', line: 'Sit down and pick one of my videos.', cta: 'Watch a video', go: () => sit('Videos')}, {c: new T.Vector3(W.CHAIR[0], 0, W.CHAIR[1]), d: 1.4, n: 'The armchair', line: 'It faces the TV. Sit down and pick a video.', cta: 'Watch a video', go: () => sit('Videos')}]},
@@ -149,12 +152,12 @@ for (const q of Object.values(ROOM)) q.spots.forEach(p => p.dp = '#3D4234');
 const YAW = Math.atan2(9.5, 17), rooms = {};
 function room3d(n) { if (rooms[n]) return rooms[n]; const R = ROOM[n], s = new T.Scene(); s.background = new T.Color(R.bg); const L = new T.DirectionalLight(...R.sun); L.position.set(5, 11, 8); L.castShadow = true; L.shadow.mapSize.set(2048, 2048); L.shadow.normalBias = .03; L.shadow.radius = 5; Object.assign(L.shadow.camera, {left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 30});
   s.add(L, new T.HemisphereLight(...R.sky)); if (R.lamp) { const [x, y, z, c, k, d] = R.lamp, p = new T.PointLight(c, k, d, 1.7); p.position.set(x, y, z); s.add(p); }
-  const g = n === 'Travel' ? A.agency() : n === 'Sleep' ? Z.suite() : W.rooms[R.make]({empty: 1}), live = g.userData.live; s.add(g); g.updateMatrixWorld(true); const phones = g.getObjectByName('phones'); bake(g, s); let agent; if (n === 'Library') { const m = new T.Mesh(new T.PlaneGeometry(2.5, 1.406), new T.MeshBasicMaterial({toneMapped: false, map: new T.TextureLoader().load('img/yt-nwsQdjazSBw.webp', t => { t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true; })})); m.position.set(.85, 1.75, -2.78); s.add(m); } // Kurt's video on the TV
+  const g = n === 'Travel' ? A.agency() : n === 'Sleep' ? Z.suite() : n === 'Recovery' ? V.recovery() : W.rooms[R.make]({empty: 1}), live = g.userData.live; s.add(g); if (n === 'Recovery') V.setLights(live, s, L, s.children[1]); g.updateMatrixWorld(true); const phones = g.getObjectByName('phones'); bake(g, s); let agent; if (n === 'Library') { const m = new T.Mesh(new T.PlaneGeometry(2.5, 1.406), new T.MeshBasicMaterial({toneMapped: false, map: new T.TextureLoader().load('img/yt-nwsQdjazSBw.webp', t => { t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true; })})); m.position.set(.85, 1.75, -2.78); s.add(m); } // Kurt's video on the TV
   if (n === 'Travel') { agent = at(W.person('#8C2F45', {hair: '#4a3022'}), 0, .1, -1.62); agent.add(at(W.tor(.17, .045, '#D9AE62'), 0, 1.2, .03), at(W.box(.3, .1, .2, '#1D5157', .04), .02, 1.76, .06, .15)); agent.children.at(-2).rotation.x = PI / 2; s.add(agent); }
   return rooms[n] = {n, s, R, phones, agent, live}; }
 let was = null, shot = 'desk', desking = false;       // where you stood in town, and what the camera looks at in the agency
 function intoRoom(n) { if (rm?.n === n) return; outRoom(); was = [me.position.clone(), me.rotation.y]; rm = room3d(n); goal = near = null; for (const k in keys) keys[k] = 0; rm.s.add(me); me.scale.copy(me.userData.full).divideScalar(1.3); me.position.set(rm.R.at[0], .05, rm.R.at[1]); me.rotation.y = PI * 1.1; snap = true; $('near').hidden = true; $('pins').hidden = true; $('map').hidden = $('mylook').hidden = true; $('hud').hidden = $('out').hidden = desking; $('out').textContent = n === 'Travel' ? '← Back to the desk' : '← Back to shop'; stride(0); }
-function outRoom() { if (!rm) return; if (mode === 'seat') stand(); if (rm.n === 'Sleep') hooks.hush(rm.live); sc.add(me); me.scale.copy(me.userData.full); me.position.copy(was[0]); me.rotation.y = was[1]; rm = null; near = goal = null; snap = true; $('near').hidden = $('out').hidden = $('hint').hidden = true; $('pins').hidden = $('map').hidden = $('mylook').hidden = false; $('me').hidden = $('hud').hidden = false; if (mode === 'desk') mode = 'page'; }
+function outRoom() { if (!rm) return; if (mode === 'seat') stand(); if (mode === 'plunge') endDip(); if (rm.n === 'Sleep') hooks.hush(rm.live); sc.add(me); me.scale.copy(me.userData.full); me.position.copy(was[0]); me.rotation.y = was[1]; rm = null; near = goal = null; snap = true; $('near').hidden = $('out').hidden = $('hint').hidden = true; $('pins').hidden = $('map').hidden = $('mylook').hidden = false; $('me').hidden = $('hud').hidden = false; if (mode === 'desk') mode = 'page'; }
 const backToShop = () => { if (rm.n === 'Travel') return hooks.agency('home'); const n = rm.n; outRoom(); mode = 'page'; openShop(n); };
 $('out').onclick = backToShop;
 hooks.room = n => { if (!ROOM[n]) return false; $('page').hidden = true; $('page').innerHTML = ''; mode = 'walk'; if (rm?.n === n) outRoom(); intoRoom(n); if (rm.live) rm.live.hold = 0; walked = 0; $('hint').textContent = rm.R.hint; $('hint').hidden = false; document.activeElement?.blur?.(); return true; };
@@ -162,6 +165,12 @@ hooks.desk = (to = 'desk') => { desking = true; intoRoom('Travel'); desking = fa
 hooks.spin = (c, done) => { tone(330, 0, .5, .08); A.spin(rm.live, c, cam.aspect < 1 ? .1 : .3, calm, x => { [523, 784, 1047].forEach((f, i) => tone(f, i * .1, .7, .13)); done(x); }); };
 let nod = -1; hooks.speak = () => { nod = 0; tone(740, 0, .25, .07); };
 
+// the cold plunge: get in, watch the clock, get out
+const splash = () => { if (!ac || muted) return; const n = ac.sampleRate * .9 | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { l += (Math.random() * 2 - 1 - l) * (.5 - .4 * i / n); d[i] = l * Math.min(1, i / 900) * Math.exp(-i / n * 5); } const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = .7; s.connect(g).connect(out); s.start(); };
+let dipLine = '';
+hooks.dip = () => { still('plunge'); $('out').hidden = true; dipLine = V.dip(rm.live, me); splash(); talk('<p><span class="cold"><b id="cs">0:00</b><i id="cl"></i></span></p><button>Get out</button>', endDip); $('cl').textContent = dipLine; };
+function endDip() { if (mode !== 'plunge') return; const t = V.dry(rm.live, me); mode = 'walk'; near = null; walked = 0; talk(''); splash(); $('me').hidden = $('out').hidden = false; $('hint').textContent = t; $('hint').hidden = false; dried = 5; }
+let dried = 0;
 // sit in the armchair, with or without the headphones
 let lap = null;
 function sit(tab) { mode = 'seat'; near = null; $('near').hidden = true; $('hint').hidden = true; $('out').hidden = true; const [x, z, q] = W.CHAIR; me.position.set(x + Math.sin(q) * .05, .3, z + Math.cos(q) * .05); me.rotation.y = q; stride(0); for (let i = 0; i < 4; i++) me.children[i].visible = false; const sk = '#D9A886'; lap = G(at(W.sph(.33, visitor.robe, 1, .55, 1.25), 0, .5, .26)); for (const e of [-.13, .13]) lap.add(W.limb([e, .44, .5], [e, -.12, .68], .075, sk), at(W.box(.17, .1, .3, '#FFFDF9', .05), e, -.24, .75)); me.add(lap); if (tab === 'Podcasts') { const p = rm.phones; me.add(p); p.position.set(0, 1.45, -.02); p.scale.setScalar(1.28); } shelf(tab); }
@@ -225,7 +234,7 @@ function tick(dt) {
       me.position.x = nx; me.position.z = nz; const A = Math.atan2(x, z); let d = (A - me.rotation.y + PI * 3) % (2 * PI) - PI; if (d < -PI) d += 2 * PI; me.rotation.y += d * Math.min(1, dt * 12); step += dt * 11; stride(Math.sin(step)); me.position.y = F + Math.abs(Math.cos(step)) * .06; walked += dt; if (walked > 1.2) $('hint').hidden = true; }
     else { stride(0); me.position.y = F; }
     let best = null, bd = 1; for (const q of rm ? rm.R.spots : SPOTS) { const c = q.c || q.door, d = Math.hypot(me.position.x - c.x, me.position.z - c.z) / q.d; if (d < bd) { best = q; bd = d; } } if (overview) best = null;
-    if (best !== near) { near = best; $('near').hidden = !near; if (near) { $('hint').hidden = true; $('nt').textContent = near.n; $('np').textContent = near.line; $('go').hidden = !near.go; $('go').textContent = near.cta || ''; $('near').classList.toggle('tip', !near.go); $('near').style.setProperty('--dp', near.dp || '#3D4234'); } }
+    if (dried > 0) { dried -= dt; if (L && dried > .6) dried = .6; best = null; if (dried <= 0) $('hint').hidden = true; } if (best !== near) { near = best; $('near').hidden = !near; if (near) { $('hint').hidden = true; $('nt').textContent = near.n; $('np').textContent = near.line; $('go').hidden = !near.go; $('go').textContent = near.cta || ''; $('near').classList.toggle('tip', !near.go); $('near').style.setProperty('--dp', near.dp || '#3D4234'); } }
     if (!near?.auto) { wrote = false; dwell = 0; } else if (!wrote && !L && !overview && $('veil').hidden) { dwell += dt; if (dwell > .45) near.go(); } else dwell = 0;
     const tall = Math.max(1, 1.25 / cam.aspect); tl.set(me.position.x * .9, .6, me.position.z - 1.5); tp.set(me.position.x * .9, 19 * tall, me.position.z + 21 * tall);
     if (near?.cam) near.cam(tl, tp, tall);
@@ -239,6 +248,7 @@ function tick(dt) {
     const tall = Math.max(1, .86 / cam.aspect), up = phase === 'won' ? 1 : 0; tl.copy(loc(.25 + up * .35, 2.45 - up * 1.35 * Math.sqrt(tall), 0)); tp.copy(loc(.25 + Math.sin(T0 * .3) * .3, 4.6, (up ? 16 : phase === 'spin' ? 13.2 : 14.6) * tall));
   }
   else if (mode === 'seat' || mode === 'desk') roomView();
+  else if (mode === 'plunge') { roomView(); const l = V.dipStep(rm.live, dt, me, calm), c = V.clock(rm.live.t); if ($('cs').textContent !== c) $('cs').textContent = c; if (l !== dipLine) { $('cl').textContent = dipLine = l; if (rm.live.t > 59 && rm.live.t < 62) [784, 988].forEach((f, i) => tone(f, i * .12, .4, .1)); } }
   else if (mode === 'wish') { const w = cam.aspect > 1, t = Math.max(1, .8 / cam.aspect); tl.set(w ? 2.9 : 0, w ? 3.6 : 2.2, 0); tp.set(w ? 2.2 : 0, w ? 5.0 : 14 * t / 1.73, (w ? 16.5 : 19) * t); }
   else if (mode === 'door') { const [x, z] = W.DOOR, t = Math.max(1, 1 / cam.aspect); tl.set(x, 1.5, z); tp.set(x - 9.5 * t, 5.4 * t, z + 1.6 * t); doorT += dt; const k = clamp((doorT - .7) / 1.1, 0, 1), a = SPOTS.at(-1).door; me.position.set(a.x + (x - a.x) * k * .93, .08 + k * .1, a.z + (z - a.z) * k * .93); stride(k > 0 && k < 1 ? Math.sin(doorT * 11) : 0); if (doorT > 2) { me.visible = false; mode = 'page'; openVote(); } }
   else if (mode === 'chat') { const t = Math.max(1, .95 / cam.aspect); tl.set(mid.x + .9, 1.5 - (cam.aspect < 1 ? .6 : .3), mid.z - .3); tp.set(tl.x + 1.5, 7.5 * t, mid.z + 12.5 * t); }
@@ -266,6 +276,7 @@ function roomView() { const p = cam.aspect < 1, S = Math.sin(YAW), C = Math.cos(
   if (mode === 'desk' && shot === 'globe') { const [x, y, z] = A.GLOBE; d = p ? 11.5 : 7.4; tl.set(x - (p ? 0 : .5), y - (p ? .95 : .3), z); tp.set(tl.x + d * .1, tl.y + d * .3, z + d * .95); return; }
   if (mode === 'desk') { d = p ? 17 : 14; tl.set(.3, p ? .07 : .8, 0); tp.set(.3 + 1.2, tl.y + d * .46, d * .9); return; }
   if (mode === 'seat') { d = p ? 23 : 14; x = .7; z = -.6; if (p) y = -3.3; else { x += C * 2.3; z -= S * 2.3; } }
+  if (mode === 'plunge') { d = p ? 16 : 11.5; x = 1.75; z = -1.1; y = p ? .1 : .75; h = .5; }
   tl.set(x, y, z); tp.set(x + S * d * .8, y + d * h, z + C * d * .8); }
 const badge = () => { $('duo').hidden = mode !== 'walk' || overview; const t = pair.draw(mode !== 'intro' && mode !== 'wish' && mode !== 'wheel' && mode !== 'page' && mode !== 'desk' && !overview), n = t || visitor.name || 'You'; if ($('me').textContent !== n) $('me').textContent = n; };
 function draw() { badge(); r.render(rm ? rm.s : sc, cam); if (!$('bub').hidden && who) put($('bub'), who.p); if (mode === 'desk' && $('lady')) { put($('lady'), shot === 'globe' ? v2.set(A.GLOBE[0], 2.5, A.GLOBE[2]) : v2.set(0, 2.2, -1.62)); return; } if (rm) { put($('me'), v2.copy(me.position).setY(mode === 'seat' ? 2.5 : 2.2)); return; } if (mode === 'walk' || mode === 'fly') { SPOTS.forEach(q => { put(q.e, (overview || mode === 'fly') && cam.aspect < 1 && q.low || q.top); if (near === q) q.e.style.visibility = 'hidden'; }); put($('me'), v2.copy(me.position).setY(2.95)); } }

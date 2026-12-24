@@ -25,7 +25,7 @@ export function makePair({sc, me, visitor, roomNow, shopDoor, tree, tone, calm, 
     else if (!pal) return;
     else if (m.t === 'p' && [m.x, m.z, m.r].every(Number.isFinite)) at = {x: Math.max(-30, Math.min(30, m.x)), z: Math.max(-30, Math.min(30, m.z)), r: m.r, m: String(m.m || 'town').slice(0, 40)};
     else if (m.t === 'shop' && SHOPS[s] && where() !== s && roomNow() !== s) toast(`${who()} went into ${s}`, 'Come in', () => goShop(s));
-    else if (m.t === 'room' && SHOPS[s] && roomNow() !== s) toast(`${who()} is in the ${s === 'Sleep' ? 'bedroom' : 'reading room'}`, 'Come in', () => goRoom(s));
+    else if (m.t === 'room' && SHOPS[s] && roomNow() !== s) toast(`${who()} is in the ${s === 'Sleep' ? 'bedroom' : s === 'Recovery' ? 'recovery room' : 'reading room'}`, 'Come in', () => goRoom(s));
     else if (m.t === 'door') toast(`${who()} knows the secret word.`);
     else if (m.t === 'look' && known(m.id)) { const f = find(m.id); toast(`${who()} is looking at ${f.i.name}`, 'Look too', () => { if (where() !== f.s) goShop(f.s, f.i.tab); hooks.detail(m.id); }); }
     else if (m.t === 'add' && known(m.id)) { shared.add(m.id); toast(`${who()} put ${find(m.id).i.name} in your basket`); }
