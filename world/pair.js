@@ -9,7 +9,7 @@ const lib = () => window.Peer ? Promise.resolve() : new Promise((ok, no) => { co
 export function makePair({sc, me, visitor, roomNow, shopDoor, tree, tone, calm, goShop, goRoom, goto, put, mode}) {
   let peer = null, con = null, host = null, pal = null, fig = null, at = null, seen = 0, tries = 0, timer = 0, state = 'off', their = {}, stepT = 0, bub = '', bubT = 0, bye = false;
   const who = () => pal?.name || 'Your partner', send = m => { if (con?.open) try { con.send(m); } catch { } };
-  hooks.tell = send; hooks.pal = () => con?.open && pal ? {name: who(), scores: their} : null;
+  hooks.say = t => toast(t); hooks.tell = send; hooks.pal = () => con?.open && pal ? {name: who(), scores: their} : null;
   const status = t => { const e = $('pst'); if (e) e.textContent = t; };
   // ---------- a small message, with one thing to do
   let tt = 0; const toast = (text, cta, go) => { clearTimeout(tt); const b = $('toast'); b.replaceChildren(Object.assign(document.createElement('span'), {textContent: text})); if (cta) { const c = document.createElement('button'); c.textContent = cta; c.onclick = e => { e.stopPropagation(); b.hidden = true; go(); }; b.append(c); } b.hidden = false; tt = setTimeout(() => b.hidden = true, cta ? 9000 : 4500); };

@@ -1,0 +1,38 @@
+// What visitors share: scores for products and wishes on the tree. Google Firestore, free plan, no cookies, no names.
+import {DB} from './data.js';
+import {store} from './shops.js';
+const L = DB.local, ROOT = `projects/${DB.project}/databases/(default)/documents`;   // local: only for tests on this computer
+const API = (L ? 'http://127.0.0.1:8080' : 'https://firestore.googleapis.com') + '/v1/' + ROOT, AUTH = L ? 'http://127.0.0.1:9099/' : 'https://', ID = AUTH + 'identitytoolkit.googleapis.com/v1/accounts:', TK = AUTH + 'securetoken.googleapis.com/v1/token';
+export const on = !!(DB.key && DB.project);
+const post = async (url, body, token) => { const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json', ...(token && {Authorization: 'Bearer ' + token})}, body: JSON.stringify(body)}), j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error((j.error || j[0]?.error)?.message || r.status), {status: r.status}); return j; };
+// every visitor gets a random number, only made at the first score or wish. slot keeps Kurt's own sign-in apart from it.
+const session = slot => { let tok = '', till = 0, busy = null; const s = {
+  get uid() { return store.get(slot, null)?.uid || ''; },
+  keep(j) { tok = j.idToken || j.id_token; till = Date.now() + 3e6; store.set(slot, {uid: j.localId || j.user_id, r: j.refreshToken || j.refresh_token}); return tok; },
+  out() { tok = ''; till = 0; store.set(slot, null); },
+  token: anon => tok && Date.now() < till ? Promise.resolve(tok) : busy ||= (async () => { const old = store.get(slot, null); if (old?.r) try { return s.keep(await post(TK + '?key=' + DB.key, {grant_type: 'refresh_token', refresh_token: old.r})); } catch (e) { if (e.status !== 400) throw e; } if (!anon) throw new Error('signed out'); return s.keep(await post(ID + 'signUp?key=' + DB.key, {returnSecureToken: true})); })().finally(() => busy = null)}; return s; };
+const guest = session('who'), kurt = session('kurt');
+const F = v => typeof v === 'string' ? {stringValue: v} : typeof v === 'boolean' ? {booleanValue: v} : Number.isInteger(v) ? {integerValue: String(v)} : Array.isArray(v) ? {arrayValue: {values: v.map(F)}} : {mapValue: {fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, F(x)]))}};
+const V = f => 'stringValue' in f ? f.stringValue : 'integerValue' in f ? +f.integerValue : 'doubleValue' in f ? +f.doubleValue : 'booleanValue' in f ? f.booleanValue : 'timestampValue' in f ? f.timestampValue : f.arrayValue ? (f.arrayValue.values || []).map(V) : f.mapValue ? O(f.mapValue.fields) : null, O = f => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, V(v)]));
+const put = (path, data, extra) => ({update: {name: `${ROOT}/${path}`, fields: F(data).mapValue.fields}, ...extra}), now = {updateTransforms: [{fieldPath: 'at', setToServerValue: 'REQUEST_TIME'}]}, fresh = {currentDocument: {exists: false}};
+const commit = (writes, t) => post(API + ':commit', {writes}, t);
+
+// ---------- scores: one per visitor and product, a new one replaces the old one
+export async function rate(id, v) { const t = await guest.token(true); await commit([put(`scores/${id}_${guest.uid}`, {i: id, v}, now)], t); }
+export async function average(id) { const [r] = await post(API + ':runAggregationQuery', {structuredAggregationQuery: {structuredQuery: {from: [{collectionId: 'scores'}], where: {fieldFilter: {field: {fieldPath: 'i'}, op: 'EQUAL', value: {stringValue: id}}}}, aggregations: [{alias: 'n', count: {}}, {alias: 'a', avg: {field: {fieldPath: 'v'}}}]}}), o = O(r.result.aggregateFields); return {n: o.n || 0, a: o.a}; }
+
+// ---------- wishes: they wait in the inbox until Kurt lets them on the tree
+const board = async t => { const r = await fetch(`${API}/public/wishes?key=${DB.key}`, {cache: 'no-store', headers: t ? {Authorization: 'Bearer ' + t} : {}}); if (r.status === 404) return {l: []}; if (!r.ok) throw new Error(r.status); const j = await r.json(); return {l: O(j.fields).l || [], v: j.updateTime}; };
+export const wishes = async () => (await board()).l;
+// gives back the id of the wish, or '' when it stays private
+export async function wish(t, c) { const n = store.get('wn', 0); if (n > 9 || /https?:|www\.|\.[a-z]{2,}\/|\.com|@/i.test(t)) return ''; const k = await guest.token(true), id = guest.uid + '_' + n; store.set('wn', n + 1); await commit([put('inbox/' + id, {t, c}, {...now, ...fresh})], k); return id; }
+// still waiting: gone at once. already on the tree: Kurt gets a note to take it down.
+export async function unwish(id, t, c) { const k = await guest.token(true); await commit([{delete: `${ROOT}/inbox/${id}`}], k); if ((await wishes()).some(w => w.k === id)) await commit([put('inbox/' + id, {t, c, x: true}, {...now, ...fresh})], k); }
+
+// ---------- Kurt's own page (wishes.html)
+export const desk = {
+  signIn: async (email, password) => { kurt.keep(await post(ID + 'signInWithPassword?key=' + DB.key, {email, password, returnSecureToken: true})); }, signOut: () => kurt.out(), ready: () => !!kurt.uid,
+  async load() { const t = await kurt.token(), r = await post(API + ':runQuery', {structuredQuery: {from: [{collectionId: 'inbox'}], orderBy: [{field: {fieldPath: 'at'}}], limit: 100}}, t); return {inbox: r.filter(x => x.document).map(x => ({k: x.document.name.split('/').pop(), ...O(x.document.fields)})), l: await wishes()}; },
+  // change the list on the tree and clear the note from the inbox in one go
+  async set(k, w) { const t = await kurt.token(), b = await board(t), l = b.l.filter(x => x.k !== k); if (w) l.push({k, t: w.t, c: w.c}); await commit([put('public/wishes', {l: l.slice(-60)}, {currentDocument: b.v ? {updateTime: b.v} : {exists: false}}), {delete: `${ROOT}/inbox/${k}`}], t); },
+  async drop(k) { await commit([{delete: `${ROOT}/inbox/${k}`}], await kurt.token()); }};

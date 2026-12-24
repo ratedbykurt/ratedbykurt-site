@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Wishes · Kurt’s World</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../favicon.jpg"><link rel="stylesheet" href="../fonts.css">
+<style>body{margin:0;background:#FAF7F2;color:#3D4234;font:16px/1.45 Montserrat,sans-serif}main{max-width:640px;margin:auto;padding:28px 18px 60px}h1,h2,.t{font-family:"Playfair Display",serif;font-weight:600}h1{font-size:38px;margin:0 0 6px}h2{font-size:25px;margin:34px 0 10px}form{display:grid;gap:12px;max-width:360px;margin-top:20px}label{font-weight:600}input{font:inherit;width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #8b8f82;border-radius:12px;background:#fff;color:inherit;margin-top:4px}button{font:600 16px Montserrat,sans-serif;min-height:48px;padding:10px 20px;border:0;border-radius:99px;background:#3D4234;color:#FFFDF9;cursor:pointer}button.l{background:#EFE6DA;color:#3D4234}button:disabled{opacity:.6}.w{background:var(--p);border-radius:16px;padding:16px;margin-bottom:12px}.t{font-size:22px;line-height:1.25;overflow-wrap:anywhere;margin:0 0 12px}.w p:not(.t){margin:0 0 10px;font-weight:600}.w div{display:flex;gap:10px;flex-wrap:wrap}#m{min-height:24px;font-weight:600}[hidden]{display:none!important}</style></head><body><main>
+<h1>Wishes</h1><p id="m" role="status"></p>
+<form id="f" hidden><label>Email<input id="e" type="email" autocomplete="username" required></label><label>Password<input id="p" type="password" autocomplete="current-password" required></label><button>Sign in</button></form>
+<section id="s" hidden><h2>Waiting for you</h2><div id="a"></div><h2>On the tree</h2><div id="b"></div><button class="l" id="o">Sign out</button></section></main>
+<script type="module">
+import {on, desk} from './db.js';
+const $ = i => document.getElementById(i), PAPER = ['#F6AFC6', '#FAD76B', '#9CCBEA', '#F69E78', '#BCA9E6', '#A9D68E'], say = t => $('m').textContent = t;
+const paper = (w, note, ...btns) => { const d = document.createElement('div'), t = document.createElement('p'), r = document.createElement('div'); d.className = 'w'; d.style.setProperty('--p', PAPER[w.c] || PAPER[0]); t.className = 't'; t.textContent = w.t; d.append(t); if (note) { const n = document.createElement('p'); n.textContent = note; d.append(n); }
+  for (const [txt, go, l] of btns) { const b = document.createElement('button'); b.textContent = txt; if (l) b.className = 'l'; b.onclick = async () => { r.querySelectorAll('button').forEach(x => x.disabled = true); say(''); try { await go(); await draw(); } catch { say('That did not work. Try again.'); r.querySelectorAll('button').forEach(x => x.disabled = false); } }; r.append(b); } d.append(r); return d; };
+const none = t => { const p = document.createElement('p'); p.textContent = t; return p; };
+async function draw() { const {inbox, l} = await desk.load(); $('f').hidden = true; $('s').hidden = false;
+  $('a').replaceChildren(...inbox.length ? inbox.map(w => w.x ? paper(w, 'The writer wants this one taken down.', ['Take it down', () => desk.set(w.k)]) : paper(w, '', ['Show it to everyone', () => desk.set(w.k, w)], ['Delete', () => desk.drop(w.k), 1])) : [none('Nothing new right now.')]);
+  $('b').replaceChildren(...l.length ? [...l].reverse().map(w => paper(w, '', ['Take it down', () => desk.set(w.k), 1])) : [none('No wishes yet.')]); }
+const signin = t => { $('s').hidden = true; $('f').hidden = false; say(t); };
+$('f').onsubmit = async e => { e.preventDefault(); say('One moment…'); try { await desk.signIn($('e').value.trim(), $('p').value); $('p').value = ''; } catch { return say('Wrong email or password.'); } try { await draw(); say(''); } catch { desk.signOut(); signin('This account can’t open the wishes.'); } };
+$('o').onclick = () => { desk.signOut(); signin(''); };
+if (!on) say('Not connected yet.'); else if (desk.ready()) draw().catch(e => /signed out|403|permission/i.test(e.message) ? signin('Please sign in again.') : say('Can’t load the wishes. Check your connection and reload.')); else signin('');
+</script></body></html>

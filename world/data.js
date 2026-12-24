@@ -4,6 +4,8 @@ export const CONFIG = {
   email: 'team@ratedbykurt.com',
   codes: {Sleep: '', Recovery: ''},    // real discount codes from brands go here
 };
+// Shared scores and wishes (Firebase, free plan). These two are public by design, the rules in Firebase do the protecting. Empty = switched off.
+export const DB = {project: 'kurts-world', key: 'AIzaSyBu1BxlcUp-nFBhwTYDF7w9sxXN9K7SRLQ'};
 // The secret door. The word is stored as a fingerprint, so nobody can read it here. More than one can be valid at the same time.
 export const WORDS = ['308d54316ed2827d2173e154d140b02bbed2da2db7689ab5861a0cc4a66fdfe6'];
 // The vote behind the door. A new question needs a new id, then everybody can vote again.
