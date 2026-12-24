@@ -4,7 +4,7 @@ import {SHOPS} from './data.js';
 import {PLACES, LANDS, KINDS, NEAR, PACKING, CHECKED} from './travel-data.js';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, day = 864e5;
 const LUX = {bg: '#F6F0E4', tx: '#1D3B3E', dp: '#1D5157', pc: '#E9DDC6'}, by = id => PLACES.find(p => p.id === id);
-let trip = store.get('trip', []).filter(by), stamps = store.get('stamps', {}), mine = store.get('tscores', {}), ask = {}, view = 'home', seen = [];
+let trip = store.get('trip', []).filter(by), stamps = Object.fromEntries(Object.entries(store.get('stamps', {})).filter(([c]) => LANDS[c])), mine = store.get('tscores', {}), ask = {}, view = 'home', seen = [];
 const flag = (c, big) => `<img class="fl${big ? ' big' : ''}" src="img/flags/${c}.svg" alt="">`, land = c => LANDS[c][0], thumb = p => `img/t-${p.id}.webp`, large = p => `img/tl-${p.id}.webp`;
 const left = p => p.perk?.[2] ? Math.ceil((Date.parse(p.perk[2] + 'T23:59:59') - Date.now()) / day) : Infinity, perk = p => p.perk && left(p) > 0 ? p.perk : null;
 const until = p => { const n = left(p); return n === Infinity ? 'No end date' : `Book by ${new Date(p.perk[2]).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'})}, ${n} ${n === 1 ? 'day' : 'days'} left`; };
@@ -57,8 +57,13 @@ const small = () => `<p class="sm">Guest scores come from Google, Tripadvisor, T
 const any = () => { const l = Object.keys(LANDS).filter(c => !seen.includes(c)), c = l[Math.floor(Math.random() * l.length)]; seen = l.length < 3 ? [] : [...seen, c]; return c; };
 const land1 = c => { const fresh = !stamps[c], n = PLACES.filter(p => p.c === c).length, b = `<div class="gl"><div class="res">${flag(c, 1)}<h2>${esc(land(c))}</h2><p>${esc(LANDS[c][1])}</p>${fresh ? '<p class="nst">Stamped in your passport</p>' : ''}<div class="end"><button data-tc="${c}" data-all>Show me ${n === 1 ? 'the place' : plural(n, 'place')}</button><button class="lt" data-spin>Spin again</button></div></div></div>`; const o = page.querySelector('.gl'); if (o) { o.outerHTML = b; $('lady').textContent = `${land(c)}! I’d pack tonight.`; } else chat(`${esc(land(c))}! I’d pack tonight.`, b); stamp(c, true); };
 // ---------- the window seat
-let wi = -1, shut = 0; const WINS = () => PLACES.filter(p => p.win);
-function next(first) { const l = WINS(), w = page.querySelector('.win'); if (!w || shut) return; shut = 1; w.classList.add('dn'); setTimeout(() => { if (!w.isConnected) { shut = 0; return; } wi = (first && wi < 0 ? Math.floor(Math.random() * l.length) : wi + 1) % l.length; const p = l[wi], i = new Image(), go = () => { shut = 0; if (!w.isConnected) return; w.querySelector('.sky').style.backgroundImage = `url(${large(p)})`; const s = w.querySelector('.sky'); s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; page.querySelector('.cap').innerHTML = `${flag(p.c)}<b>${esc(p.name)}</b><span>${esc(p.town)}, ${esc(land(p.c))}</span>`; w.classList.remove('dn'); }; i.onload = i.onerror = go; i.src = large(p); }, first || calm ? 60 : 620); }
+let wi = -1, turn = 0; const WINS = () => PLACES.filter(p => p.win), load = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(true); i.onerror = () => ok(false); i.src = src; }), wait = ms => new Promise(ok => setTimeout(ok, ms));
+// the shade always opens by itself: first with the small picture, the big one slides in when it has arrived
+async function next(first) { const l = WINS(), w = page.querySelector('.win'); if (!w || w.classList.contains('dn')) return; const me = ++turn, here = () => me === turn && w.isConnected;
+  wi = (first && wi < 0 ? Math.floor(Math.random() * l.length) : wi + 1) % l.length; const p = l[wi], s = w.querySelector('.sky'), big = load(large(p)); w.classList.add('dn');
+  await Promise.all([wait(first || calm ? 60 : 620), Promise.race([load(thumb(p)), big, wait(1200)])]); if (!here()) return;
+  s.style.backgroundImage = `url(${thumb(p)})`; s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; page.querySelector('.cap').innerHTML = `${flag(p.c)}<b>${esc(p.name)}</b><span>${esc(p.town)}, ${esc(land(p.c))}</span>`; w.classList.remove('dn');
+  if (await big && here()) s.style.backgroundImage = `url(${large(p)}),url(${thumb(p)})`; if (here()) { const n = l[(wi + 1) % l.length]; load(thumb(n)); load(large(n)); } }
 
 // ---------- one place
 function open(id) { const p = by(id); if (!p) return; const m = mine[id], k = perk(p); stamp(p.c); paint(LUX);
