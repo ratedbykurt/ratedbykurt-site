@@ -55,25 +55,4 @@ export const SHOPS = {
   'Travel Agency': {bg: '#DFEEEC', tx: '#1F4F55', dp: '#1F4F55', pc: '#C7DFDD', room: 'room-travel', door: 'Tell us what kind of break you need.', desk: true}};
 // what you read when you walk up to something in the Sleep room
 export const TIPS = {curtain: ['As dark as possible', 'Blackout curtains, closed all the way.'], temp: ['18 °C, 65 °F', 'A cool, dark room. My score: 9/10.'], clock: ['Same alarm, every day', 'Weekends too. My score: 9/10.'], lamp: ['Warm, low light', 'No white ceiling light in the evening.'], pillow: ['One more pillow', 'Side sleepers: put it between your knees.'], phone: ['Phone stays away', 'Out of reach, so the bed is only for sleep.']};
-// Travel desk: [name, small line, example photo]. Photos: Unsplash, free to use.
-const shot = id => `https://images.unsplash.com/photo-${id}?w=480&h=320&fit=crop&q=70&auto=format`;
-export const TRIPS = [['Spa escape', 'Mountains, sea and hot springs', shot('1797397974988-b324f8279462')], ['German style', 'All naked. Swimwear stays outside', shot('1786799901347-e45b3e2d64ea')], ['Family', 'Pools the kids love too', shot('1498747946579-bde604cb8f44')], ['Massage', 'One good table, one good hour', shot('1600334089648-b0d9d3028eb2')], ['Longevity club', 'High-tech recovery, often with doctors', shot('1712161321522-c24f686e4ace')]];
-// example photos for the places, by their img name
-export const SCENES = {'post-alps': TRIPS[0][2], 'post-sea': TRIPS[2][2], 'post-forest': 'img/p-plunge.webp', panel: TRIPS[4][2], lymph: 'img/p-brazil.webp', stones: 'img/p-thai.webp'};
-export const COUNTRIES = ['Austria', 'Switzerland', 'Italy', 'Germany', 'United Kingdom', 'United States', 'Australia', 'Japan', 'Thailand'];
-// Places. score: null until Kurt has been there and scored it. Facts come from the places' own pages.
-export const HOTELS = [
-  {name: 'Aqua Dome', town: 'Längenfeld', country: 'Austria', type: ['Spa escape'], why: 'Thermal pools with the Ötztal mountains all around.', url: 'https://www.aqua-dome.at/en/', img: 'post-alps'},
-  {name: '7132 Therme', town: 'Vals', country: 'Switzerland', type: ['Spa escape'], why: 'A quiet thermal bath in a small mountain village.', url: 'https://7132.com/en/therme/visitors', img: 'post-alps'},
-  {name: 'QC Terme Bagni Vecchi', town: 'Bormio', country: 'Italy', type: ['Spa escape'], why: 'Old thermal baths in the Italian Alps.', url: 'https://www.qcterme.com/destinations/bormio/qc-spa-bagni-vecchi', img: 'post-alps'},
-  {name: 'Therme Erding', town: 'Erding', country: 'Germany', type: ['German style'], why: 'A huge sauna world. That part is textile-free and from 16 years.', url: 'https://www.therme-erding.de/en/therme-sauna/vital-sauna/sauna-world', img: 'post-forest'},
-  {name: 'THE WELL', town: 'Frankfurt', country: 'Germany', type: ['Longevity club'], why: 'Check-ups with doctors, plus gym, sauna, cold plunge, red light and oxygen in one club.', url: 'https://www.thewell.club/en', img: 'panel'},
-  {name: 'Posthotel Achenkirch', town: 'Achenkirch', country: 'Austria', type: ['Longevity club', 'Spa escape'], why: 'A mountain hotel with cryo and red light.', url: 'https://www.posthotel.at/en/longevity/cryo-red-light', img: 'panel'},
-  {name: 'Tombolo Talasso', town: 'Tuscan coast', country: 'Italy', type: ['Spa escape'], why: 'A resort steps from the beach, with sea water pools.', url: 'https://chgroup.eu/en/tombolo/thalassotherapy', img: 'post-sea'},
-  {name: 'Peninsula Hot Springs', town: 'Mornington Peninsula', country: 'Australia', type: ['Family', 'Spa escape'], why: 'Outdoor hot springs with a part made for families.', url: 'https://www.peninsulahotsprings.com/visitor-experiences/families-and-groups', img: 'post-sea'},
-  {name: 'Thermae Bath Spa', town: 'Bath', country: 'United Kingdom', type: ['Spa escape'], why: 'Warm water on a rooftop, with the old city below.', url: 'https://www.thermaebathspa.com/', img: 'post-forest'},
-  {name: 'Lymphatic by Adriane', town: 'London', country: 'United Kingdom', type: ['Massage'], why: 'Brazilian lymphatic drainage in a small studio. Women only.', url: 'https://www.fresha.com/a/lymphatic-by-adriane-london-50-rochester-row-b5q6f14e', img: 'lymph'},
-  {name: 'Hakone Yuryo', town: 'Hakone', country: 'Japan', type: ['Spa escape'], why: 'A day onsen in the countryside, with private baths.', url: 'https://hakoneyuryo.jp/english', img: 'post-forest'},
-  {name: 'Canyon Ranch Lenox', town: 'Massachusetts', country: 'United States', type: ['Spa escape'], why: 'A wellness resort for a few slow days.', url: 'https://www.canyonranch.com/lenox/overview', img: 'post-forest'},
-  {name: 'Glenwood Hot Springs', town: 'Colorado', country: 'United States', type: ['Family', 'Spa escape'], why: 'A big hot springs pool with water slides and a splash zone for kids.', url: 'https://hotspringspool.com/pool/pool-amenities', img: 'post-alps'},
-  {name: 'Wat Pho massage school', town: 'Bangkok', country: 'Thailand', type: ['Massage'], why: 'Thai massage at the temple where it is taught.', url: 'https://watpho.com/en/massage-school', img: 'stones'}];
+// The Travel Agency has its own file: travel-data.js

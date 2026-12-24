@@ -1,5 +1,6 @@
 import {$, hooks, openShop, simple} from './shops.js';
 import {SHOPS} from './data.js';
+import './travel.js';
 // nothing to copy, no right-click menu (text boxes still work)
 const typing = e => e.target.closest?.('input:not([type=range]),textarea');
 for (const n of ['contextmenu', 'copy', 'cut', 'selectstart', 'dragstart']) document.addEventListener(n, e => { if (!typing(e)) e.preventDefault(); });
