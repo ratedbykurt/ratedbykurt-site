@@ -33,7 +33,7 @@ export function person(robe='#F4CFDC',o={}){const sk=o.skin||'#D9A886',hr=o.hair
  if(o.man)g.scale.set(1.08,1.06,1.05);g.children[5].rotation.x=Math.PI/2;return g}
 
 // ---------- shop parts
-const door=(c,w=1,h=1.75)=>{const s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(-w/2,h-w/2);s.absarc(0,h-w/2,w/2,Math.PI,0,true);s.lineTo(w/2,0);const f=new T.Shape();const W=w+.24,H=h+.12;f.moveTo(-W/2,0);f.lineTo(-W/2,H-W/2);f.absarc(0,H-W/2,W/2,Math.PI,0,true);f.lineTo(W/2,0);return G(ext(f,.1,'#FFFDF9'),at(ext(s,.05,c),0,0,.09),at(sph(.05,'#E8C98F'),w*.32,h*.45,.17))};
+const door=(c,w=1,h=1.75)=>{const s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(-w/2,h-w/2);s.absarc(0,h-w/2,w/2,Math.PI,0,true);s.lineTo(w/2,0);const f=new T.Shape();const W=w+.24,H=h+.12;f.moveTo(-W/2,0);f.lineTo(-W/2,H-W/2);f.absarc(0,H-W/2,W/2,Math.PI,0,true);f.lineTo(W/2,0);const leaf=G(at(ext(s,.05,c),w/2,0,0),at(sph(.05,'#E8C98F'),w*.82,h*.45,.08));leaf.position.set(-w/2,0,.09);leaf.userData.dyn=1;leaf.name='leaf';return G(ext(f,.1,'#FFFDF9'),at(ext(s,.02,'#FFE2AE',{b:.001,e:.55}),0,0,.085),leaf)};
 const win=(w,h,glow='#FFE6B8')=>G(box(w+.18,h+.18,.1,'#FFFDF9',.05),at(box(w,h,.06,glow,.03,{e:.35}),0,.09,.05),at(box(.05,h,.05,'#FFFDF9',.01),0,.09,.08),at(box(w+.34,.08,.24,'#FFFDF9',.03),0,-.06,.08));
 const awning=(w,a,b,n=7)=>{const g=G();for(let i=0;i<n;i++){const m=box(w/n+.005,.07,.95,i%2?a:b,.02);m.position.set(-w/2+w/n*(i+.5),0,.42);g.add(m);const t=cyl(w/n/2,w/n/2,.07,i%2?a:b,{},24);t.rotation.x=Math.PI/2;t.position.set(-w/2+w/n*(i+.5),0,.86);g.add(t)}g.rotation.x=.42;return g};
 const sign=(t,w,bg,fg=C.ivory)=>G(at(box(w,.62,.12,bg,.1),0,0,0),at(text(t,w-.1,.52,fg,null,1024*.33/ (w)*.5*1.05),0,.32,.066));

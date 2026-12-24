@@ -105,6 +105,16 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape') { if (mode === 'wheel') closeWheel(); else if (mode === 'stones') endStones(); else if (mode === 'yoga') endYoga(); else if (mode === 'plunge') endDip(); else if (mode === 'bench') endWarm(); else if (mode === 'chat') endChat(); else if (mode === 'wish') wish.stop(); else if (rm) backToShop(); else if (overview) setMap(false); }
 });
 addEventListener('keyup', e => { if (KEY[e.code]) keys[KEY[e.code]] = 0; }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
+// a joystick for the thumb, on touch screens only; tapping the ground still works
+const joy = {x: 0, z: 0, k: 0, id: null}, pad = $('joy') || Object.assign(document.createElement('div'), {id: 'joy', hidden: true, innerHTML: '<i></i>'}), knob = pad.firstElementChild; let touch = matchMedia('(pointer:coarse)').matches;
+addEventListener('pointerdown', e => { if (e.pointerType === 'touch') touch = true; }, true);
+const joyOff = () => { joy.x = joy.z = joy.k = 0; joy.id = null; knob.style.transform = ''; pad.classList.remove('on'); };
+const joyAt = e => { const b = pad.getBoundingClientRect(), R = b.width * .34; let x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2; const l = Math.hypot(x, y); if (l > R) { x *= R / l; y *= R / l; } knob.style.transform = `translate(${x}px,${y}px)`; const k = Math.min(1, l / R); joy.k = k < .18 ? 0 : Math.max(.35, k); joy.x = l ? x / Math.hypot(x, y) : 0; joy.z = l ? y / Math.hypot(x, y) : 0; };
+pad.addEventListener('touchstart', e => e.preventDefault(), {passive: false}); // no scroll or tap gestures from the stick
+pad.addEventListener('pointerdown', e => { if (joy.id !== null || mode !== 'walk') return; e.preventDefault(); joy.id = e.pointerId; try { pad.setPointerCapture(e.pointerId); } catch { } pad.classList.add('on'); goal = null; joyAt(e); });
+pad.addEventListener('pointermove', e => { e.stopPropagation(); if (e.pointerId === joy.id) joyAt(e); });
+for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(n, e => { e.stopPropagation(); if (e.pointerId === joy.id) joyOff(); });
+addEventListener('blur', joyOff);
 const ray = new T.Raycaster(), ground = new T.Plane(new T.Vector3(0, 1, 0), 0); let down = false;
 const aim = e => { ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); const p = new T.Vector3(); if (ray.ray.intersectPlane(ground, p)) goal = p; };
 r.domElement.style.touchAction = 'none';
@@ -115,27 +125,42 @@ const push = (list, x, z) => { for (const [a, b, q, h] of list) { const dx = x -
 // the planted beds between the paths: slide along their edge
 const offBeds = (x, z) => { const r = Math.hypot(x, z); let a = Math.atan2(z, x); for (const [a1, a2, r1, r2] of W.BEDS) { let t = a; while (t < a1 - .2) t += 2 * PI; while (t > a2 + .2) t -= 2 * PI; if (r <= r1 - .3 || r >= r2 + .3 || t <= a1 || t >= a2) continue; const e = Math.asin(1.1 / r), l = (t - a1 - e) * r, m = (a2 - e - t) * r; if (l <= 0 || m <= 0) continue; const i = r - r1 + .3, o = r2 + .3 - r, k = Math.min(l, m, i, o); let R = r; if (k === i) R = r1 - .3; else if (k === o) R = r2 + .3; else t = k === l ? a1 + e : a2 - e; return [Math.cos(t) * R, Math.sin(t) * R]; } return [x, z]; };
 const spun = () => store.get('spin1', false), MAT = W.CLASS[W.FREE], mid = new T.Vector3((W.TALK[0][0] + W.TALK[1][0]) / 2, 0, (W.TALK[0][1] + W.TALK[1][1]) / 2);
-const SPOTS = [...Object.entries(W.PLACES).map(([n, [x, z, q]]) => ({n, top: new T.Vector3(x, 6.6, z), low: n === 'Travel Agency' && new T.Vector3(x, 3.6, z), door: new T.Vector3(x + Math.sin(q) * 4.1, .08, z + Math.cos(q) * 4.1), d: 2.3, line: SHOPS[n].door, cta: 'Go inside', dp: SHOPS[n].dp, go: () => enter(n)})),
-  {n: 'Lucky Lotus', g: 1, top: loc(0, 5.6, 0), door: loc(.6, .08, 3.4), d: 2.6, get line() { return spun() ? 'You already had your spin. Your prize is safe.' : 'One free spin. Everyone wins something.'; }, get cta() { return spun() ? 'See my prize' : 'Try my luck'; }, go: () => { if (spun()) { mode = 'page'; near = null; $('near').hidden = true; openBasket(); } else openWheel(); }},
-  {n: 'Be a partner shop', g: 1, top: new T.Vector3(W.PLOT[0], 5.6, W.PLOT[1]), door: new T.Vector3(W.PLOT[0] + 1.1, .08, W.PLOT[1] + 4.7), c: new T.Vector3(W.PLOT[0], 0, W.PLOT[1]), d: 6.1, line: 'This spot is open for one brand.', cta: 'See this spot', go: () => mail('partner')},
+// at a door the camera comes down in front of the building
+const TURN = {Massage: .12}; // from the side there, a crane stands in the way
+const front = (x, z, q, wide = 6.6, y = 2.5, turn = .8) => (a, b) => { const tall = cam.aspect < 1, w = q * turn, d = Math.max(17, wide / (.536 * cam.aspect)); a.set(x + Math.sin(q) * 1.2, y - (tall ? d * .055 : 1.15), z + Math.cos(q) * 1.2); b.set(a.x + Math.sin(w) * d * .86, a.y + d * .5, a.z + Math.cos(w) * d * .86); };
+const SPOTS = [...Object.entries(W.PLACES).map(([n, [x, z, q]]) => ({n, top: new T.Vector3(x, 6.6, z), low: n === 'Travel Agency' && new T.Vector3(x, 3.6, z), door: new T.Vector3(x + Math.sin(q) * 4.1, .08, z + Math.cos(q) * 4.1), d: 2.3, cam: front(x, z, q, 6.6, 2.5, TURN[n]), line: SHOPS[n].door, cta: 'Go inside', dp: SHOPS[n].dp, go: () => stepIn(n)})),
+  {n: 'Lucky Lotus', g: 1, cam: front(W.WHEEL[0], W.WHEEL[1], W.WHEEL[2], 7.4, 2.8), top: loc(0, 5.6, 0), door: loc(.6, .08, 3.4), d: 2.6, get line() { return spun() ? 'You already had your spin. Your prize is safe.' : 'One free spin. Everyone wins something.'; }, get cta() { return spun() ? 'See my prize' : 'Try my luck'; }, go: () => { if (spun()) { mode = 'page'; near = null; $('near').hidden = true; openBasket(); } else openWheel(); }},
+  {n: 'Be a partner shop', g: 1, cam: front(W.PLOT[0], W.PLOT[1], W.PLOT[2], 8.6), top: new T.Vector3(W.PLOT[0], 5.6, W.PLOT[1]), door: new T.Vector3(W.PLOT[0] + 1.1, .08, W.PLOT[1] + 4.7), c: new T.Vector3(W.PLOT[0], 0, W.PLOT[1]), d: 6.1, line: 'This spot is open for one brand.', cta: 'See this spot', go: () => mail('partner')},
   {n: 'Free mat', g: 1, top: new T.Vector3(MAT[0], 1.5, MAT[1]), door: new T.Vector3(MAT[0], .08, MAT[1] + 1.7), c: new T.Vector3(MAT[0], 0, MAT[1]), d: 2.3, line: 'One mat is still free. Join the class.', cta: 'Do yoga', go: () => startYoga()},
   {n: 'Say hello', g: 1, top: mid.clone().setY(3.6), low: mid.clone().setZ(mid.z + 5).setY(0), door: new T.Vector3(-18.7, .08, 12.3), c: mid, d: 3.6, line: 'Two guests are talking about their massage.', cta: 'Join them', go: () => startChat()},
   {n: 'Wish tree', g: 1, auto: 1, top: new T.Vector3(0, 5.2, 2.6), door: new T.Vector3(-.2, .08, 4.3), c: new T.Vector3(0, 0, 4.1), d: 1.75, get line() { return wish.mine.length ? 'Your wishes hang up there.' : 'Every paper is for a wish. Hang yours.'; }, get cta() { return wish.mine.length ? 'Write another wish' : 'Write a wish'; }, go: () => { wrote = true; wish.start(); }},
   {n: 'Secret door', g: 1, cam: (a, b, t) => { a.set(W.DOOR[0] - 1, 1.2, W.DOOR[1] + .2); const k = Math.sqrt(t) * 1.02; b.set(W.DOOR[0] - 9 * k, 12.5 * k, W.DOOR[1] + 8.5 * k); }, top: new T.Vector3(W.DOOR[0], 4.6, W.DOOR[1]), door: (([x, z]) => new T.Vector3(x, .08, z))(turn(W.DOOR, 0, 2.7)), d: 2.3, get line() { return knows() ? 'You know the word. Come in.' : 'Locked. I say the word in my newest TikTok and Instagram Reel.'; }, get cta() { return knows() ? 'Go inside' : 'Say the word'; }, dp: '#6B4A63', go: () => knows() ? openDoor() : askWord(openDoor)}];
 let wrote = false, dwell = 0, doorT = -1;
 const leaf = secret.userData.leaf, openDoor = () => { still('door'); me.rotation.y = W.DOOR[2] + PI; doorT = 0; hooks.tell?.({t: 'door'}); [392, 494, 587, 784].forEach((f, i) => tone(f, i * .13, .9, .12)); };
+// "Go inside": the door swings open, you walk in, then the shop page opens
+const leaves = {}; town.traverse(o => { if (o.name === 'leaf') { const p = o.getWorldPosition(new T.Vector3()); leaves[Object.entries(W.PLACES).reduce((a, b) => Math.hypot(p.x - a[1][0], p.z - a[1][1]) < Math.hypot(p.x - b[1][0], p.z - b[1][1]) ? a : b)[0]] = o; } });
+let inT = -1, inTo = null, inFrom = null;
+const stepIn = n => { if (calm || !leaves[n]) return enter(n); still('step'); inT = 0; inTo = n; inFrom = me.position.clone(); tone(392, 0, .5, .1); tone(523, .14, .6, .1); };
+const stepOut = () => { const s = SPOTS.find(q => q.n === inTo); inT = -1; inTo = null; me.position.copy(s.door); me.rotation.y = W.PLACES[s.n][2]; me.scale.copy(me.userData.full); me.visible = true; stride(0); free(); return s.n; };
+const inD = new T.Vector3();
+function stepping(dt) { const n = inTo, [x, z, q] = W.PLACES[n], tall = cam.aspect < 1; inT += dt; leaves[n].parent.getWorldPosition(inD); const X = inD.x, Z = inD.z, ox = X + Math.sin(q) * 1.5, oz = Z + Math.cos(q) * 1.5;
+  const k = clamp((inT - .1) / .65, 0, 1), m = clamp((inT - .75) / .7, 0, 1), px = me.position.x, pz = me.position.z;
+  me.position.set(inFrom.x + (ox - inFrom.x) * k + (X - Math.sin(q) * 1.1 - ox) * m, .08 + m * (inD.y - .08), inFrom.z + (oz - inFrom.z) * k + (Z - Math.cos(q) * 1.1 - oz) * m); me.scale.copy(me.userData.full).multiplyScalar(1 - .3 * Math.max(k * .4, m));
+  const dx = me.position.x - px, dz = me.position.z - pz; if (Math.hypot(dx, dz) > .004) { const e = (Math.atan2(dx, dz) - me.rotation.y + PI * 5) % (2 * PI) - PI; me.rotation.y += e * Math.min(1, dt * 12); stride(Math.sin(inT * 12)); }
+  const d = tall ? 10.5 : 8.8, w = q * (TURN[n] ?? .9); tl.set(X, inD.y + (tall ? .6 : 1.05), Z); tp.set(X + Math.sin(w) * d * .87, tl.y + d * .5, Z + Math.cos(w) * d * .87);
+  me.visible = m < .95; if (inT > 1.55) enter(stepOut()); }
 SPOTS.forEach(s => { const e = s.e = document.createElement('button'); e.textContent = s.n; e.tabIndex = -1; if (s.g) e.className = 'g'; e.onclick = () => { me.position.copy(s.door); setMap(false); }; $('pins').append(e); });
 // first look: the whole town from above, then down to your figure
 let fly = -1; const HOLD = 1.7, DROP = 2.8;
-const endFly = () => { if (mode !== 'fly') return; mode = 'walk'; fly = -1; $('me').hidden = false; $('hint').textContent = coarse ? 'Tap where you want to go.' : 'Walk with the arrow keys, or click where you want to go.'; $('hint').hidden = false; walked = 0; };
+const endFly = () => { if (mode !== 'fly') return; mode = 'walk'; fly = -1; $('me').hidden = false; $('hint').textContent = coarse ? 'Use the joystick, or tap where you want to go.' : 'Walk with the arrow keys, or click where you want to go.'; $('hint').hidden = false; walked = 0; };
 const startFly = () => { if (calm) { mode = 'fly'; return endFly(); } mode = 'fly'; fly = 0; $('me').hidden = true; $('hint').textContent = `${sky.hello}${visitor.name ? ', ' + visitor.name : ''}. Welcome to Kurt’s World`; $('hint').hidden = false; };
 for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { if (mode === 'fly' && fly > .4) fly = Math.max(fly, HOLD + DROP * .75); });
 const fromTop = (a, b) => { const t = Math.max(1, 1.5 / cam.aspect), tall = cam.aspect < 1; a.set(0, 0, 1); b.set(0, (tall ? 72 : 50) * t, (tall ? 26 : 58) * t); };
 const setMap = on => { endFly(); overview = on; goal = null; $('map').setAttribute('aria-pressed', on); $('map').textContent = on ? 'Close map' : 'Map'; $('pins').className = on ? 'map' : ''; $('me').hidden = on; SPOTS.forEach(s => s.e.tabIndex = on ? 0 : -1); $('hint').hidden = !on; $('hint').textContent = 'Tap a name to go there.'; $('map').blur(); };
-$('map').onclick = () => setMap(!overview);
+$('map').onclick = () => { if (mode !== 'step') setMap(!overview); };
 function enter(n) { mode = 'page'; if (overview) setMap(false); $('hint').hidden = true; near = null; $('near').hidden = true; tone(660, 0, .5, .12); tone(880, .12, .7, .12); openShop(n); }
-hooks.page = () => { if (mode === 'seat') stand(); if (mode === 'yoga') endYoga(); if (mode === 'chat') endChat(); if (mode === 'wish') wish.stop(); outRoom(); if (mode === 'walk' || mode === 'desk') mode = 'page'; };
-hooks.leave = () => { outRoom(); if (doorT >= 0) { doorT = -1; free(); me.visible = true; me.position.copy(SPOTS.at(-1).door); me.rotation.y = W.DOOR[2]; return; } if (mode === 'page' || mode === 'desk') { mode = 'walk'; near = null; } for (const k in keys) keys[k] = 0; };
+hooks.page = () => { if (mode === 'step') stepOut(); if (mode === 'seat') stand(); if (mode === 'yoga') endYoga(); if (mode === 'chat') endChat(); if (mode === 'wish') wish.stop(); outRoom(); if (mode === 'walk' || mode === 'desk') mode = 'page'; };
+hooks.leave = () => { outRoom(); if (doorT >= 0) { doorT = -1; free(); me.visible = true; me.position.copy(SPOTS.at(-1).door); me.rotation.y = W.DOOR[2]; return; } if (mode === 'page' || mode === 'desk') { mode = 'walk'; near = null; } for (const k in keys) keys[k] = 0; joyOff(); };
 hooks.count = n => { try { window.goatcounter?.count?.({path: '/world/' + n.toLowerCase().replace(/ /g, '-'), title: n}); } catch { } };
 const v = new T.Vector3(), put = (e, p) => { v.copy(p).project(cam); const on = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; e.style.visibility = on ? '' : 'hidden'; let X = (v.x + 1) / 2 * innerWidth; if (e.classList.contains('bubble')) { const w = e.offsetWidth / 2 + 8; X = clamp(X, w, innerWidth - w); } if (on) e.style.transform = `translate(${X}px,${(1 - v.y) / 2 * innerHeight}px) translate(-50%,-100%)`; };
 
@@ -212,7 +237,7 @@ hooks.stand = stand;
 const talk = (html, on) => { $('talk').innerHTML = html; $('talk').hidden = !html; if (on) [...$('talk').querySelectorAll('button')].forEach((b, i) => b.onclick = () => on(b, i)); };
 let who = null, line = 0; const say = (t, p) => { who = p; $('bub').textContent = t || ''; $('bub').hidden = !t; if (t) tone(p ? p.f : 740, 0, .22, .07); };
 const HIM = {p: new T.Vector3(W.TALK[0][0], 2.75, W.TALK[0][1]), f: 440}, HER = {p: new T.Vector3(W.TALK[1][0], 2.75, W.TALK[1][1]), f: 740};
-const still = m => { mode = m; near = goal = null; for (const k in keys) keys[k] = 0; stride(0); me.position.y = .08; for (const k of ['near', 'hint', 'pins', 'me']) $(k).hidden = true; document.activeElement?.blur?.(); };
+const still = m => { mode = m; near = goal = null; for (const k in keys) keys[k] = 0; joyOff(); stride(0); me.position.y = .08; for (const k of ['near', 'hint', 'pins', 'me']) $(k).hidden = true; document.activeElement?.blur?.(); };
 const free = () => { mode = 'walk'; talk(''); say(''); near = null; $('pins').hidden = $('me').hidden = false; };
 function startChat() { still('chat'); me.position.set(-20.6, .08, 16.0); const n = ++line; me.rotation.y = Math.atan2(HER.p.x - me.position.x, HER.p.z - me.position.z); say(`Hey${visitor.name ? ' ' + visitor.name : ''}! Did you book a massage session already?`, HER);
   talk('<button>Yes, and I can’t wait.</button><button>Not yet, I’m about to.</button>', (b, i) => { talk(`<button aria-pressed="true">${b.textContent}</button>`); const [a, c] = i ? ['Do it! I always wait too long and then everything is full.', 'The massage house is right behind us. Go and have a look.'] : ['Lovely! Then we will see you in there.', 'Enjoy it. I’m a little jealous already.'];
@@ -256,13 +281,13 @@ function tick(dt) {
   T0 += dt; fall.userData.tx.offset.y += dt * .55;
   yoga.userData.people.forEach((p, i) => p.rotation.z = Math.sin(T0 * 1.1 + i * .3) * .02); yoga.userData.teacher.rotation.z = Math.sin(T0 * 1.1) * .02;
   if (mode === 'walk') {
-    const F = rm ? .05 : .08; let x = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), z = (keys.d ? 1 : 0) - (keys.u ? 1 : 0), L = Math.hypot(x, z); if (L && rm) [x, z] = [x * Math.cos(YAW) + z * Math.sin(YAW), z * Math.cos(YAW) - x * Math.sin(YAW)];
+    const F = rm ? .05 : .08; let x = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), z = (keys.d ? 1 : 0) - (keys.u ? 1 : 0), pace = 1; if (!x && !z && joy.k) { x = joy.x; z = joy.z; pace = joy.k; goal = null; } let L = Math.hypot(x, z); if (L && rm) [x, z] = [x * Math.cos(YAW) + z * Math.sin(YAW), z * Math.cos(YAW) - x * Math.sin(YAW)];
     if (!L && goal) { x = goal.x - me.position.x; z = goal.z - me.position.z; L = Math.hypot(x, z); if (L < .15) { goal = null; L = 0; } }
-    if (L) { const s = Math.min((rm ? 3.1 : 6.2) * dt, goal ? L : 9), ox = me.position.x, oz = me.position.z; let nx = ox + x / L * s, nz = oz + z / L * s;
+    if (L) { const s = Math.min((rm ? 3.1 : 6.2) * pace * dt, goal ? L : 9), ox = me.position.x, oz = me.position.z; let nx = ox + x / L * s, nz = oz + z / L * s;
       if (rm) { nx = clamp(nx, -3.5, 3.65); nz = clamp(nz, -2.4, 2.75); [nx, nz] = push(rm.R.solid, nx, nz); nx = clamp(nx, -3.5, 3.65); nz = clamp(nz, -2.4, 2.75); }
       else { [nx, nz] = offBeds(nx, nz); [nx, nz] = push(solid, nx, nz); const e = Math.hypot(nx / 27.2, nz / 23.4); if (e > 1) { nx /= e; nz /= e; } }
       if (goal && Math.hypot(nx - ox, nz - oz) < s * .2) goal = null;
-      me.position.x = nx; me.position.z = nz; const A = Math.atan2(x, z); let d = (A - me.rotation.y + PI * 3) % (2 * PI) - PI; if (d < -PI) d += 2 * PI; me.rotation.y += d * Math.min(1, dt * 12); step += dt * 11; stride(Math.sin(step)); me.position.y = F + Math.abs(Math.cos(step)) * .06; walked += dt; if (walked > 1.2) $('hint').hidden = true; }
+      me.position.x = nx; me.position.z = nz; const A = Math.atan2(x, z); let d = (A - me.rotation.y + PI * 3) % (2 * PI) - PI; if (d < -PI) d += 2 * PI; me.rotation.y += d * Math.min(1, dt * 12); step += dt * 11 * (.4 + .6 * pace); stride(Math.sin(step)); me.position.y = F + Math.abs(Math.cos(step)) * .06; walked += dt; if (walked > 1.2) $('hint').hidden = true; }
     else { stride(0); me.position.y = F; }
     let best = null, bd = 1; for (const q of rm ? rm.R.spots : SPOTS) { const c = q.c || q.door, d = Math.hypot(me.position.x - c.x, me.position.z - c.z) / q.d; if (d < bd) { best = q; bd = d; } } if (overview) best = null;
     if (dried > 0) { dried -= dt; if (L && dried > .6) dried = .6; best = null; if (dried <= 0) $('hint').hidden = true; } if (best !== near) { near = best; $('near').hidden = !near; if (near) { $('hint').hidden = true; $('nt').textContent = near.n; $('np').textContent = near.line; $('go').hidden = !near.go; $('go').textContent = near.cta || ''; $('near').classList.toggle('tip', !near.go); $('near').style.setProperty('--dp', near.dp || '#3D4234'); } }
@@ -284,12 +309,14 @@ function tick(dt) {
   else if (mode === 'stones') { stoneStep(dt); roomView(); }
   else if (mode === 'wish') { const w = cam.aspect > 1, t = Math.max(1, .8 / cam.aspect); tl.set(w ? 2.9 : 0, w ? 3.6 : 2.2, 0); tp.set(w ? 2.2 : 0, w ? 5.0 : 14 * t / 1.73, (w ? 16.5 : 19) * t); }
   else if (mode === 'door') { const [x, z] = W.DOOR, t = Math.max(1, 1 / cam.aspect); tl.set(x, 1.5, z); tp.set(x - 9.5 * t, 5.4 * t, z + 1.6 * t); doorT += dt; const k = clamp((doorT - .7) / 1.1, 0, 1), a = SPOTS.at(-1).door; me.position.set(a.x + (x - a.x) * k * .93, .08 + k * .1, a.z + (z - a.z) * k * .93); stride(k > 0 && k < 1 ? Math.sin(doorT * 11) : 0); if (doorT > 2) { me.visible = false; mode = 'page'; openVote(); } }
+  else if (mode === 'step') stepping(dt);
   else if (mode === 'chat') { const t = Math.max(1, .95 / cam.aspect); tl.set(mid.x + .9, 1.5 - (cam.aspect < 1 ? .6 : .3), mid.z - .3); tp.set(tl.x + 1.5, 7.5 * t, mid.z + 12.5 * t); }
   else if (mode === 'yoga') { const t = Math.max(1, 1.15 / cam.aspect); tl.set(MAT[0] - .3, cam.aspect < 1 ? .4 : .9, MAT[1] - 2.6); tp.set(MAT[0] + 3.6, 7.4 * t, MAT[1] + 10.5 * t); breath += dt; const b = Math.sin(breath * PI / 4.5); if (mine) { mine.scale.set(1.2, 1.2 * (1 + b * .012), 1.2); } }
   hearth(rm?.n === 'Library' && rm.live.k > .5 && !muted && !quiet && !document.hidden);
   if (rm?.live) (rm.live.step || A.step.bind(null, rm.live))(dt, calm);
   if (nod >= 0 && rm?.agent) { nod += dt; rm.agent.rotation.y = calm ? 0 : Math.sin(nod * 5) * .12 * Math.max(0, 1 - nod / 2); rm.agent.position.y = .1 + (calm ? 0 : Math.abs(Math.sin(nod * 7)) * .06 * Math.max(0, 1 - nod / 1.4)); if (nod > 2) nod = -1; }
   if (snap) { look.copy(tl); cp.copy(tp); snap = false; } const K = 4.2; for (const a of ['x', 'y', 'z']) { look[a] = ease(look[a], tl[a], K, dt); cp[a] = ease(cp[a], tp[a], K, dt); } cam.position.copy(cp); cam.lookAt(look);
+  for (const n in leaves) leaves[n].rotation.y = ease(leaves[n].rotation.y, inTo === n ? -1.9 : 0, 6, dt);
   leaf.rotation.y = ease(leaf.rotation.y, doorT >= 0 ? -1.95 : 0, 5, dt); { const p = me.position, back = !rm && mode === 'walk' && p.z < -1 && p.z > -9.4 && Math.abs(p.x) < 4.6; tree.userData.crown.visible = mode !== 'yoga'; wish.step(dt, sky.glow, back || mode === 'yoga'); } sky.step(dt, me.position, look); pair.step(dt, stride);
   // wheel
   clock += dt;
@@ -314,8 +341,8 @@ function roomView() { const p = cam.aspect < 1, S = Math.sin(YAW), C = Math.cos(
   if (mode === 'plunge') { d = p ? 16 : 11.5; x = 1.75; z = -1.1; y = p ? .1 : .75; h = .5; }
   if (mode === 'stones') { d = p ? 11.5 : 8.2; x = M.LOOK.x; z = M.LOOK.z; y = M.LOOK.y(rm.live) - (p ? .35 : .1); h = .3; }
   tl.set(x, y, z); tp.set(x + S * d * .8, y + d * h, z + C * d * .8); }
-const badge = () => { $('duo').hidden = mode !== 'walk' || overview; const t = pair.draw(mode !== 'intro' && mode !== 'wish' && mode !== 'wheel' && mode !== 'page' && mode !== 'desk' && !overview), n = t || visitor.name || 'You'; if ($('me').textContent !== n) $('me').textContent = n; };
-function draw() { badge(); r.render(rm ? rm.s : sc, cam); if (!$('bub').hidden && who) put($('bub'), who.p); if (mode === 'desk' && $('lady')) { put($('lady'), shot === 'globe' ? v2.set(A.GLOBE[0], 2.5, A.GLOBE[2]) : v2.set(0, 2.2, -1.62)); return; } if (rm) { put($('me'), v2.copy(me.position).setY(mode === 'seat' ? 2.5 : 2.2)); return; } if (mode === 'walk' || mode === 'fly') { SPOTS.forEach(q => { put(q.e, (overview || mode === 'fly') && cam.aspect < 1 && q.low || q.top); if (near === q) q.e.style.visibility = 'hidden'; }); put($('me'), v2.copy(me.position).setY(2.95)); } }
+const badge = () => { $('duo').hidden = mode !== 'walk' || overview; const j = !touch || mode !== 'walk' || overview; if (pad.hidden !== j) { pad.hidden = j; document.body.classList.toggle('joy', !j); if (j) joyOff(); } const t = pair.draw(mode !== 'intro' && mode !== 'wish' && mode !== 'wheel' && mode !== 'page' && mode !== 'desk' && !overview), n = t || visitor.name || 'You'; if ($('me').textContent !== n) $('me').textContent = n; };
+function draw() { badge(); r.render(rm ? rm.s : sc, cam); if (!$('bub').hidden && who) put($('bub'), who.p); if (mode === 'desk' && $('lady')) { put($('lady'), shot === 'globe' ? v2.set(A.GLOBE[0], 2.5, A.GLOBE[2]) : v2.set(0, 2.2, -1.62)); return; } if (rm) { put($('me'), v2.copy(me.position).setY(mode === 'seat' ? 2.5 : 2.2)); return; } if (mode === 'walk' || mode === 'fly') { SPOTS.forEach(q => { put(q.e, (overview || mode === 'fly') && cam.aspect < 1 && q.low || q.top); if (near === q || near?.cam) q.e.style.visibility = 'hidden'; }); put($('me'), v2.copy(me.position).setY(2.95)); if (near?.cam) $('me').style.visibility = 'hidden'; } }
 const v2 = new T.Vector3();
 const size = () => { r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; size(); addEventListener('resize', size);
 let id, live = true, pt = performance.now();
