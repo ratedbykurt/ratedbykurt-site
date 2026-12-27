@@ -6,12 +6,48 @@ const API = (L ? 'http://127.0.0.1:8080' : 'https://firestore.googleapis.com') +
 export const on = !!(DB.key && DB.project);
 const post = async (url, body, token) => { const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json', ...(token && {Authorization: 'Bearer ' + token})}, body: JSON.stringify(body)}), j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error((j.error || j[0]?.error)?.message || r.status), {status: r.status}); return j; };
 // every visitor gets a random number, only made at the first score or wish. slot keeps Kurt's own sign-in apart from it.
-const session = slot => { let tok = '', till = 0, busy = null; const s = {
-  get uid() { return store.get(slot, null)?.uid || ''; },
-  keep(j) { tok = j.idToken || j.id_token; till = Date.now() + 3e6; store.set(slot, {uid: j.localId || j.user_id, r: j.refreshToken || j.refresh_token}); return tok; },
-  out() { tok = ''; till = 0; store.set(slot, null); },
-  token: anon => tok && Date.now() < till ? Promise.resolve(tok) : busy ||= (async () => { const old = store.get(slot, null); if (old?.r) try { return s.keep(await post(TK + '?key=' + DB.key, {grant_type: 'refresh_token', refresh_token: old.r})); } catch (e) { if (e.status !== 400) throw e; } if (!anon) throw new Error('signed out'); return s.keep(await post(ID + 'signUp?key=' + DB.key, {returnSecureToken: true})); })().finally(() => busy = null)}; return s; };
-const guest = session('who'), kurt = session('kurt');
+// Guest continuity stays on-device. The moderation session lasts only in this page.
+const session = slot => {
+  let tok = '', till = 0, busy = null, generation = 0, memory = null;
+  const read = () => slot ? store.get(slot, null) : memory;
+  const write = value => { if (slot) store.set(slot, value); else memory = value; };
+  const s = {
+    get uid() { return read()?.uid || ''; },
+    keep(j, epoch) {
+      if (epoch !== generation) throw new Error('signed out');
+      tok = j.idToken || j.id_token;
+      till = Date.now() + 3e6;
+      write({uid: j.localId || j.user_id, r: j.refreshToken || j.refresh_token});
+      return tok;
+    },
+    out() { generation++; tok = ''; till = 0; busy = null; write(null); },
+    async login(email, password) {
+      s.out();
+      const epoch = generation;
+      const j = await post(ID + 'signInWithPassword?key=' + DB.key,
+                           {email, password, returnSecureToken: true});
+      s.keep(j, epoch);
+    },
+    token(anon) {
+      if (tok && Date.now() < till) return Promise.resolve(tok);
+      if (busy) return busy;
+      const epoch = generation;
+      busy = (async () => {
+        const old = read();
+        if (old?.r) try {
+          const j = await post(TK + '?key=' + DB.key, {grant_type:'refresh_token', refresh_token:old.r});
+          return s.keep(j, epoch);
+        } catch (e) { if (e.status !== 400) throw e; }
+        if (!anon) throw new Error('signed out');
+        return s.keep(await post(ID + 'signUp?key=' + DB.key, {returnSecureToken:true}), epoch);
+      })().finally(() => { if (epoch === generation) busy = null; });
+      return busy;
+    }
+  };
+  return s;
+};
+try { localStorage.removeItem('kw.kurt'); } catch { /* storage disabled */ }
+const guest = session('who'), kurt = session(null);
 const F = v => typeof v === 'string' ? {stringValue: v} : typeof v === 'boolean' ? {booleanValue: v} : Number.isInteger(v) ? {integerValue: String(v)} : Array.isArray(v) ? {arrayValue: {values: v.map(F)}} : {mapValue: {fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, F(x)]))}};
 const V = f => 'stringValue' in f ? f.stringValue : 'integerValue' in f ? +f.integerValue : 'doubleValue' in f ? +f.doubleValue : 'booleanValue' in f ? f.booleanValue : 'timestampValue' in f ? f.timestampValue : f.arrayValue ? (f.arrayValue.values || []).map(V) : f.mapValue ? O(f.mapValue.fields) : null, O = f => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, V(v)]));
 const put = (path, data, extra) => ({update: {name: `${ROOT}/${path}`, fields: F(data).mapValue.fields}, ...extra}), now = {updateTransforms: [{fieldPath: 'at', setToServerValue: 'REQUEST_TIME'}]}, fresh = {currentDocument: {exists: false}};
@@ -31,7 +67,7 @@ export async function unwish(id, t, c) { const k = await guest.token(true); awai
 
 // ---------- Kurt's own page (wishes.html)
 export const desk = {
-  signIn: async (email, password) => { kurt.keep(await post(ID + 'signInWithPassword?key=' + DB.key, {email, password, returnSecureToken: true})); }, signOut: () => kurt.out(), ready: () => !!kurt.uid,
+  signIn: (email, password) => kurt.login(email, password), signOut: () => kurt.out(), ready: () => !!kurt.uid,
   async load() { const t = await kurt.token(), r = await post(API + ':runQuery', {structuredQuery: {from: [{collectionId: 'inbox'}], orderBy: [{field: {fieldPath: 'at'}}], limit: 100}}, t); return {inbox: r.filter(x => x.document).map(x => ({k: x.document.name.split('/').pop(), ...O(x.document.fields)})), l: await wishes()}; },
   // change the list on the tree and clear the note from the inbox in one go
   async set(k, w) { const t = await kurt.token(), b = await board(t), l = b.l.filter(x => x.k !== k); if (w) l.push({k, t: w.t, c: w.c}); await commit([put('public/wishes', {l: l.slice(-60)}, {currentDocument: b.v ? {updateTime: b.v} : {exists: false}}), {delete: `${ROOT}/inbox/${k}`}], t); },
