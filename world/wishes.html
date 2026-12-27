@@ -11,11 +11,12 @@ const $ = i => document.getElementById(i), PAPER = ['#F6AFC6', '#FAD76B', '#9CCB
 const paper = (w, note, ...btns) => { const d = document.createElement('div'), t = document.createElement('p'), r = document.createElement('div'); d.className = 'w'; d.style.setProperty('--p', PAPER[w.c] || PAPER[0]); t.className = 't'; t.textContent = w.t; d.append(t); if (note) { const n = document.createElement('p'); n.textContent = note; d.append(n); }
   for (const [txt, go, l] of btns) { const b = document.createElement('button'); b.textContent = txt; if (l) b.className = 'l'; b.onclick = async () => { r.querySelectorAll('button').forEach(x => x.disabled = true); say(''); try { await go(); await draw(); } catch { say('That did not work. Try again.'); r.querySelectorAll('button').forEach(x => x.disabled = false); } }; r.append(b); } d.append(r); return d; };
 const none = t => { const p = document.createElement('p'); p.textContent = t; return p; };
-async function draw() { const {inbox, l} = await desk.load(); $('f').hidden = true; $('s').hidden = false;
+async function draw() { const {inbox, l} = await desk.load(); if (!desk.ready()) return; $('f').hidden = true; $('s').hidden = false;
   $('a').replaceChildren(...inbox.length ? inbox.map(w => w.x ? paper(w, 'The writer wants this one taken down.', ['Take it down', () => desk.set(w.k)]) : paper(w, '', ['Show it to everyone', () => desk.set(w.k, w)], ['Delete', () => desk.drop(w.k), 1])) : [none('Nothing new right now.')]);
   $('b').replaceChildren(...l.length ? [...l].reverse().map(w => paper(w, '', ['Take it down', () => desk.set(w.k), 1])) : [none('No wishes yet.')]); }
-const signin = t => { $('s').hidden = true; $('f').hidden = false; say(t); };
-$('f').onsubmit = async e => { e.preventDefault(); say('One moment…'); try { await desk.signIn($('e').value.trim(), $('p').value); $('p').value = ''; } catch { return say('Wrong email or password.'); } try { await draw(); say(''); } catch { desk.signOut(); signin('This account can’t open the wishes.'); } };
+const signin = t => { $('a').replaceChildren(); $('b').replaceChildren(); $('p').value = '';  $('s').hidden = true; $('f').hidden = false; say(t); };
+$('f').onsubmit = async e => { e.preventDefault(); say('One moment…'); try { const password = $('p').value; $('p').value = ''; await desk.signIn($('e').value.trim(), password); } catch { return say('Wrong email or password.'); } try { await draw(); say(''); } catch { desk.signOut(); signin('This account can’t open the wishes.'); } };
 $('o').onclick = () => { desk.signOut(); signin(''); };
+window.addEventListener('pagehide', () => { desk.signOut(); signin(''); });
 if (!on) say('Not connected yet.'); else if (desk.ready()) draw().catch(e => /signed out|403|permission/i.test(e.message) ? signin('Please sign in again.') : say('Can’t load the wishes. Check your connection and reload.')); else signin('');
 </script></body></html>
