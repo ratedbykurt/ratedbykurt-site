@@ -3,6 +3,8 @@ export const CONFIG = {
   preview: true,   // true: small "preview" note under the wheel prizes
   email: 'team@ratedbykurt.com',
   codes: {Sleep: '', Recovery: ''},    // real discount codes from brands go here
+  // Decorations in the town. They switch themselves off after this date. To take them down earlier: season: null
+  season: {file: 'christmas.js', until: '2027-01-15'},
 };
 // Shared scores and wishes (Firebase, free plan). These two are public by design, the rules in Firebase do the protecting. Empty = switched off.
 export const DB = {project: 'kurts-world', key: 'AIzaSyBu1BxlcUp-nFBhwTYDF7w9sxXN9K7SRLQ'};
