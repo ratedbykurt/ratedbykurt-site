@@ -30,5 +30,17 @@ try {
  await assertSucceeds(deleteDoc(doc(admin,inbox)));
  await assertSucceeds(setDoc(doc(a,inbox),{...wish,x:true}));
  await assertSucceeds(deleteDoc(doc(a,inbox)));
- console.log('19 local permission checks passed');
+ const ordinary=env.authenticatedContext('ordinary',{email_verified:true,firebase:{sign_in_provider:'password'}}).firestore();
+ const unverified=env.authenticatedContext('unverified',{moderator:true,email_verified:false,firebase:{sign_in_provider:'password'}}).firestore();
+ for (const user of [ordinary,unverified,a]) {
+   await assertFails(getDocs(collection(user,'inbox')));
+   await assertFails(setDoc(doc(user,board),{l:[]}));
+ }
+ await assertFails(setDoc(doc(reader,key),score));
+ await assertFails(setDoc(doc(a,key),{...score,v:2.5}));
+ await assertFails(setDoc(doc(a,'inbox/alice_2'),{...wish,c:6}));
+ await assertFails(setDoc(doc(a,'inbox/alice_3'),{...wish,email:'private'}));
+ await assertFails(setDoc(doc(a,'inbox/alice_10'),wish));
+ await assertFails(setDoc(doc(admin,board),{l:[],email:'private'}));
+ console.log('31 local permission checks passed');
 } finally { await env.cleanup(); }

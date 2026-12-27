@@ -15,8 +15,51 @@ async function draw() { const {inbox, l} = await desk.load(); if (!desk.ready())
   $('a').replaceChildren(...inbox.length ? inbox.map(w => w.x ? paper(w, 'The writer wants this one taken down.', ['Take it down', () => desk.set(w.k)]) : paper(w, '', ['Show it to everyone', () => desk.set(w.k, w)], ['Delete', () => desk.drop(w.k), 1])) : [none('Nothing new right now.')]);
   $('b').replaceChildren(...l.length ? [...l].reverse().map(w => paper(w, '', ['Take it down', () => desk.set(w.k), 1])) : [none('No wishes yet.')]); }
 const signin = t => { $('a').replaceChildren(); $('b').replaceChildren(); $('p').value = '';  $('s').hidden = true; $('f').hidden = false; say(t); };
-$('f').onsubmit = async e => { e.preventDefault(); say('One moment…'); try { const password = $('p').value; $('p').value = ''; await desk.signIn($('e').value.trim(), password); } catch { return say('Wrong email or password.'); } try { await draw(); say(''); } catch { desk.signOut(); signin('This account can’t open the wishes.'); } };
-$('o').onclick = () => { desk.signOut(); signin(''); };
-window.addEventListener('pagehide', () => { desk.signOut(); signin(''); });
-if (!on) say('Not connected yet.'); else if (desk.ready()) draw().catch(e => /signed out|403|permission/i.test(e.message) ? signin('Please sign in again.') : say('Can’t load the wishes. Check your connection and reload.')); else signin('');
+const limit = 15 * 60 * 1000;
+let expires = 0, timer, attempt = 0;
+const closeDesk = (message = '') => {
+  attempt++;
+  clearTimeout(timer);
+  expires = 0;
+  desk.signOut();
+  $('e').value = '';
+  $('f').querySelector('button').disabled = false;
+  signin(message);
+};
+function checkTime() {
+  if (!expires) return;
+  if (Date.now() >= expires) closeDesk('Session expired. Please sign in again.');
+  else {
+    clearTimeout(timer);
+    timer = setTimeout(checkTime, expires - Date.now());
+  }
+}
+function activity() {
+  if (!desk.ready() || !expires) return;
+  if (Date.now() < expires) expires = Date.now() + limit;
+  checkTime();
+}
+for (const name of ['pointerdown', 'keydown', 'click']) window.addEventListener(name, activity, true);
+document.addEventListener('visibilitychange', checkTime);
+window.addEventListener('focus', checkTime);
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  const button = $('f').querySelector('button');
+  if (button.disabled || !on) return;
+  button.disabled = true;
+  const id = ++attempt;
+  say('One moment…');
+  const password = $('p').value;
+  $('p').value = '';
+  try { await desk.signIn($('e').value.trim(), password); }
+  catch { if (id === attempt) closeDesk('Sign-in failed. Please try again.'); return; }
+  if (id !== attempt) return;
+  expires = Date.now() + limit;
+  checkTime();
+  try { await draw(); if (id === attempt) say(''); }
+  catch { if (id === attempt) closeDesk('This account can’t open the wishes.'); }
+};
+$('o').onclick = () => closeDesk();
+window.addEventListener('pagehide', () => closeDesk());
+if (on) signin(''); else say('Not connected yet.');
 </script></body></html>
