@@ -23,11 +23,10 @@ before integration. Do not copy dist or overwrite a newer production checkout.
 
 ## Integration boundaries
 
-The rule file is an emulator candidate, not an export of live permissions.
-Do not publish it over the live rules. Compare the current backend configuration
-and any additional collections first. Verified moderator email and a custom
-moderator claim issued by a trusted administrator are prerequisites for this
-candidate. Test real owner access separately. Moderation closes after 15 minutes of inactivity and requires a fresh
+The emulator models the 2026-12-28 rules with a synthetic owner ID.
+Never deploy this file directly. The real owner ID stays in the Firebase console.
+Keep the existing owner check when updating rules and test owner access separately.
+Moderation closes after 15 minutes of inactivity and requires a fresh
 login after reload. Clearing local state does not revoke previous server sessions.
 
 The client uses a browser-side aggregate query. The compatibility model allows

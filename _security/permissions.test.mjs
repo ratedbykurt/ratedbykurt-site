@@ -42,5 +42,10 @@ try {
  await assertFails(setDoc(doc(a,'inbox/alice_3'),{...wish,email:'private'}));
  await assertFails(setDoc(doc(a,'inbox/alice_10'),wish));
  await assertFails(setDoc(doc(admin,board),{l:[],email:'private'}));
- console.log('31 local permission checks passed');
+ await assertFails(deleteDoc(doc(admin,board)));
+ await assertFails(setDoc(doc(admin,board),{l:Array(61).fill('x')}));
+ await assertFails(setDoc(doc(ordinary,'scores/hat_ordinary'),score));
+ await assertFails(setDoc(doc(ordinary,'inbox/ordinary_0'),wish));
+ await assertSucceeds(setDoc(doc(admin,board),{l:[]}));
+ console.log('36 checks passed');
 } finally { await env.cleanup(); }
