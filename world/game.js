@@ -3,6 +3,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as W from './world.js';
 import {$, store, hooks, openShop, openBasket, addPrize, mail, shelf, closeCast, closeDialog, askWord, knows, openVote} from './shops.js';
 import {makeSky} from './sky.js';
+import {makeLook} from './fx.js';
 import {makeTree} from './wish.js';
 import {makePair, invited} from './pair.js';
 import {CONFIG, SHOPS} from './data.js';
@@ -19,10 +20,10 @@ const {G, at} = W, PI = Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)
 // ---------- start
 await Promise.all(['600 40px "Playfair Display"', '600 40px Montserrat'].map(f => document.fonts.load(f).catch(() => {})));
 W.detail(.5);
-const r = new T.WebGLRenderer({antialias: true}); r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+const r = new T.WebGLRenderer({antialias: true}); r.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(pointer:coarse)").matches ? 1.5 : 1.75)); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
 document.body.prepend(r.domElement);
 const sc = new T.Scene(); sc.background = new T.Color('#DDE6DF');
-const cam = new T.PerspectiveCamera(30, 1, 1, 260);
+const cam = new T.PerspectiveCamera(30, 1, 1, 900);
 const sun = new T.DirectionalLight('#FFEBD2', 2.35), sunDir = new T.Vector3(-.5, 1, .8).normalize(); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .05; sun.shadow.radius = 5;
 Object.assign(sun.shadow.camera, {left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 120});
 const hemi = new T.HemisphereLight('#EEF1FB', '#CDBFA8', 1.75); sc.add(sun, sun.target, hemi);
@@ -40,13 +41,17 @@ function bake(root, into) {
   for (const b of bins.values()) { const m = new T.Mesh(mergeGeometries(b.g), b.m); m.castShadow = b.s; m.receiveShadow = true; into.add(m); }
 }
 const town = W.town(), {wheel, yoga, fall, couple, tree, secret} = town.userData;
+const chimney = town.getObjectByName('puffs'); chimney.updateWorldMatrix(true, false); const puff = new T.Vector3().setFromMatrixPosition(chimney.matrixWorld); chimney.removeFromParent();
 sc.add(town); bake(town, sc);
+const look3 = makeLook({r, sc, sun, hemi, sunDir, calm, low: matchMedia('(pointer:coarse)').matches}); look3.ground(sc.children.filter(o => o.isMesh));
 const {disc, arm, bulbs, ptr} = wheel.userData, lit = new T.MeshBasicMaterial({color: '#FFF6D8'}), dim = new T.MeshBasicMaterial({color: '#D9A94E'});
 bulbs.forEach((b, i) => b.material = i % 2 ? lit : dim);
 
 // ---------- the visitor's own time of day, see sky.js
 const turn = ([x, z, q], a, b) => [x + a * Math.cos(q) + b * Math.sin(q), z - a * Math.sin(q) + b * Math.cos(q)];
-const sky = makeSky({sc, sun, hemi, sunDir, mats: W.mats, calm, spots: [...[.35, 1.2, 1.95, 2.8, -.45, -1.05, -2.05, -2.7].map(a => [Math.cos(a) * 5.25, Math.sin(a) * 5.25, 2.5]), ...[[-1.6, 16.2], [1.6, 16.2], [-1.6, 11.6], [1.6, 11.6], [-1.6, 7.6], [1.6, 7.6]].map(p => [...p, 2.3]), ...Object.values(W.PLACES).map(p => [...turn(p, .3, 3.1), 2.9]), [...turn(W.DOOR, 1.4, 1.4), 2.4], [W.WHEEL[0], W.WHEEL[1] + 1.4, 3.4]]});
+const LAMPS = [.35, 1.2, 1.95, 2.8, -.45, -1.05, -2.05, -2.7].map(a => [Math.cos(a) * 5.25, 1.75, Math.sin(a) * 5.25, 1.15]), WOOD = [[-1.6, 16.2], [1.6, 16.2], [-1.6, 11.6], [1.6, 11.6], [-1.6, 7.6], [1.6, 7.6]].map(([x, z]) => [x, .95, z, .95]);
+look3.beams([...LAMPS, ...WOOD]); look3.steam([[puff.x, puff.y - .15, puff.z, .1, 2.6, .85, calm ? 7 : 14, .75], [W.FALL[0], .25, W.FALL[1] + 1.6, 1.5, 1.1, 1.3, calm ? 6 : 12, .4]]);
+const sky = makeSky({sc, sun, hemi, sunDir, look: look3, mats: W.mats, calm, spots: [...[.35, 1.2, 1.95, 2.8, -.45, -1.05, -2.05, -2.7].map(a => [Math.cos(a) * 5.25, Math.sin(a) * 5.25, 2.5]), ...[[-1.6, 16.2], [1.6, 16.2], [-1.6, 11.6], [1.6, 11.6], [-1.6, 7.6], [1.6, 7.6]].map(p => [...p, 2.3]), ...Object.values(W.PLACES).map(p => [...turn(p, .3, 3.1), 2.9]), [...turn(W.DOOR, 1.4, 1.4), 2.4], [W.WHEEL[0], W.WHEEL[1] + 1.4, 3.4]]});
 let pair = null, wish = null;
 
 // ---------- people
@@ -140,6 +145,8 @@ const leaf = secret.userData.leaf, openDoor = () => { still('door'); me.rotation
 // "Go inside": the door swings open, you walk in, then the shop page opens
 const leaves = {}; town.traverse(o => { if (o.name === 'leaf') { const p = o.getWorldPosition(new T.Vector3()); leaves[Object.entries(W.PLACES).reduce((a, b) => Math.hypot(p.x - a[1][0], p.z - a[1][1]) < Math.hypot(p.x - b[1][0], p.z - b[1][1]) ? a : b)[0]] = o; } });
 let inT = -1, inTo = null, inFrom = null;
+// the season's decorations, see christmas.js; switched on and off in data.js
+let season = null; { const S = CONFIG.season, q = new URLSearchParams(location.search).get('season'); if (S && q !== '0' && (q === '1' || new Date() < new Date(S.until + 'T23:59:59'))) await import('./' + S.file).then(m => season = m.deck({sc, solid, leaves, couple, calm})).catch(e => console.warn('no decorations:', e.message)); }
 const stepIn = n => { if (calm || !leaves[n]) return enter(n); still('step'); inT = 0; inTo = n; inFrom = me.position.clone(); tone(392, 0, .5, .1); tone(523, .14, .6, .1); };
 const stepOut = () => { const s = SPOTS.find(q => q.n === inTo); inT = -1; inTo = null; me.position.copy(s.door); me.rotation.y = W.PLACES[s.n][2]; me.scale.copy(me.userData.full); me.visible = true; stride(0); free(); return s.n; };
 const inD = new T.Vector3();
@@ -153,7 +160,7 @@ SPOTS.forEach(s => { const e = s.e = document.createElement('button'); e.textCon
 // first look: the whole town from above, then down to your figure
 let fly = -1; const HOLD = 1.7, DROP = 2.8;
 const endFly = () => { if (mode !== 'fly') return; mode = 'walk'; fly = -1; $('me').hidden = false; $('hint').textContent = coarse ? 'Use the joystick, or tap where you want to go.' : 'Walk with the arrow keys, or click where you want to go.'; $('hint').hidden = false; walked = 0; };
-const startFly = () => { if (calm) { mode = 'fly'; return endFly(); } mode = 'fly'; fly = 0; $('me').hidden = true; $('hint').textContent = `${sky.hello}${visitor.name ? ', ' + visitor.name : ''}. Welcome to Kurt’s World`; $('hint').hidden = false; };
+const startFly = () => { if (calm) { mode = 'fly'; return endFly(); } mode = 'fly'; fly = 0; $('me').hidden = true; $('hint').textContent = `${season?.hello || sky.hello}${visitor.name ? ', ' + visitor.name : ''}. Welcome to Kurt’s World`; $('hint').hidden = false; };
 for (const n of ['pointerdown', 'keydown']) addEventListener(n, () => { if (mode === 'fly' && fly > .4) fly = Math.max(fly, HOLD + DROP * .75); });
 const fromTop = (a, b) => { const t = Math.max(1, 1.5 / cam.aspect), tall = cam.aspect < 1; a.set(0, 0, 1); b.set(0, (tall ? 72 : 50) * t, (tall ? 26 : 58) * t); };
 const setMap = on => { endFly(); overview = on; goal = null; $('map').setAttribute('aria-pressed', on); $('map').textContent = on ? 'Close map' : 'Map'; $('pins').className = on ? 'map' : ''; $('me').hidden = on; SPOTS.forEach(s => s.e.tabIndex = on ? 0 : -1); $('hint').hidden = !on; $('hint').textContent = 'Tap a name to go there.'; $('map').blur(); };
@@ -285,7 +292,7 @@ function crewStep(t) {
 
 const look = new T.Vector3(0, 0, 11), cp = new T.Vector3(0, 40, 40), tl = new T.Vector3(), tp = new T.Vector3(); let snap = true, T0 = 0, shadowTick = 0;
 function tick(dt) {
-  music(dt);
+  music(dt); look3.step(dt);
   T0 += dt; fall.userData.tx.offset.y += dt * .55;
   yoga.userData.people.forEach((p, i) => p.rotation.z = Math.sin(T0 * 1.1 + i * .3) * .02); yoga.userData.teacher.rotation.z = Math.sin(T0 * 1.1) * .02;
   if (mode === 'walk') {
@@ -325,7 +332,7 @@ function tick(dt) {
   if (nod >= 0 && rm?.agent) { nod += dt; rm.agent.rotation.y = calm ? 0 : Math.sin(nod * 5) * .12 * Math.max(0, 1 - nod / 2); rm.agent.position.y = .1 + (calm ? 0 : Math.abs(Math.sin(nod * 7)) * .06 * Math.max(0, 1 - nod / 1.4)); if (nod > 2) nod = -1; }
   if (snap) { look.copy(tl); cp.copy(tp); snap = false; } const K = 4.2; for (const a of ['x', 'y', 'z']) { look[a] = ease(look[a], tl[a], K, dt); cp[a] = ease(cp[a], tp[a], K, dt); } cam.position.copy(cp); cam.lookAt(look);
   for (const n in leaves) leaves[n].rotation.y = ease(leaves[n].rotation.y, inTo === n ? -1.9 : 0, 6, dt);
-  leaf.rotation.y = ease(leaf.rotation.y, doorT >= 0 ? -1.95 : 0, 5, dt); { const p = me.position, back = !rm && mode === 'walk' && p.z < -1 && p.z > -9.4 && Math.abs(p.x) < 4.6; tree.userData.crown.visible = mode !== 'yoga'; wish.step(dt, sky.glow, back || mode === 'yoga'); } sky.step(dt, me.position, look); pair.step(dt, stride);
+  leaf.rotation.y = ease(leaf.rotation.y, doorT >= 0 ? -1.95 : 0, 5, dt); { const p = me.position, back = !rm && mode === 'walk' && p.z < -1 && p.z > -9.4 && Math.abs(p.x) < 4.6; tree.userData.crown.visible = mode !== 'yoga'; wish.step(dt, sky.glow, back || mode === 'yoga'); } sky.step(dt, me.position, look); season?.step(dt, sky.glow); pair.step(dt, stride);
   // wheel
   clock += dt;
   if (pullT >= 0) { pullT += dt; const k = pullT < .35 ? pullT / .35 : Math.max(0, 1 - (pullT - .35) / .7); arm.rotation.x = k * 1.25; me.rotation.z = -k * .12; if (pullT > 1.1) { pullT = -1; me.rotation.z = 0; } }
@@ -350,11 +357,11 @@ function roomView() { const p = cam.aspect < 1, S = Math.sin(YAW), C = Math.cos(
   if (mode === 'stones') { d = p ? 11.5 : 8.2; x = M.LOOK.x; z = M.LOOK.z; y = M.LOOK.y(rm.live) - (p ? .35 : .1); h = .3; }
   tl.set(x, y, z); tp.set(x + S * d * .8, y + d * h, z + C * d * .8); }
 const badge = () => { $('duo').hidden = mode !== 'walk' || overview; const j = !touch || mode !== 'walk' || overview; if (pad.hidden !== j) { pad.hidden = j; document.body.classList.toggle('joy', !j); if (j) joyOff(); } const t = pair.draw(mode !== 'intro' && mode !== 'wish' && mode !== 'wheel' && mode !== 'page' && mode !== 'desk' && !overview), n = t || visitor.name || 'You'; if ($('me').textContent !== n) $('me').textContent = n; };
-function draw() { badge(); r.render(rm ? rm.s : sc, cam); if (!$('bub').hidden && who) put($('bub'), who.p); if (mode === 'desk' && $('lady')) { put($('lady'), shot === 'globe' ? v2.set(A.GLOBE[0], 2.5, A.GLOBE[2]) : v2.set(0, 2.2, -1.62)); return; } if (rm) { put($('me'), v2.copy(me.position).setY(mode === 'seat' ? 2.5 : 2.2)); return; } if (mode === 'walk' || mode === 'fly') { SPOTS.forEach(q => { put(q.e, (overview || mode === 'fly') && cam.aspect < 1 && q.low || q.top); if (near === q || near?.cam) q.e.style.visibility = 'hidden'; }); put($('me'), v2.copy(me.position).setY(2.95)); if (near?.cam) $('me').style.visibility = 'hidden'; } }
+function draw() { badge(); look3.view(!rm, rm ? rm.s : sc); r.render(rm ? rm.s : sc, cam); if (!$('bub').hidden && who) put($('bub'), who.p); if (mode === 'desk' && $('lady')) { put($('lady'), shot === 'globe' ? v2.set(A.GLOBE[0], 2.5, A.GLOBE[2]) : v2.set(0, 2.2, -1.62)); return; } if (rm) { put($('me'), v2.copy(me.position).setY(mode === 'seat' ? 2.5 : 2.2)); return; } if (mode === 'walk' || mode === 'fly') { SPOTS.forEach(q => { put(q.e, (overview || mode === 'fly') && cam.aspect < 1 && q.low || q.top); if (near === q || near?.cam) q.e.style.visibility = 'hidden'; }); put($('me'), v2.copy(me.position).setY(2.95)); if (near?.cam) $('me').style.visibility = 'hidden'; } }
 const v2 = new T.Vector3();
-const size = () => { r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; size(); addEventListener('resize', size);
-let id, live = true, pt = performance.now();
-const loop = t => { if (!live) return; const dt = Math.min(.05, (t - pt) / 1000); pt = t; if (!$('tv').hidden) ; else if (mode === 'page') music(dt); else { tick(dt); draw(); } id = requestAnimationFrame(loop); };
+const size = () => { r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; look3.resized = size; size(); addEventListener('resize', size);
+let id, live = true, pt = performance.now(), was0 = pt;
+const loop = t => { if (!live) return; const dt = Math.min(.05, (t - pt) / 1000); pt = t; if (!$('tv').hidden) ; else if (mode === 'page') music(dt); else { look3.pace(t - was0); tick(dt); draw(); } was0 = t; id = requestAnimationFrame(loop); };
 const coarse = matchMedia('(pointer:coarse)').matches;
 
 // ---------- the wish tree and your partner

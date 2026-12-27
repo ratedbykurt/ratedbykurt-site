@@ -1,8 +1,9 @@
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {tex} from './fx.js';
 export const C={ivory:'#FAF7F2',linen:'#EFE6DA',sage:'#8A9578',blush:'#F4CFDC',ink:'#3D4234'};
 export const mats={};let Q=1;export const detail=q=>Q=q;
-const M=(c,o={})=>{const k=c+JSON.stringify(o);return mats[k]??=new T.MeshLambertMaterial({color:c,...(o.e?{emissive:c,emissiveIntensity:o.e}:{}),...(o.a?{transparent:true,opacity:o.a}:{}),side:o.d?T.DoubleSide:T.FrontSide})};
+const M=(c,o={})=>{const k=c+JSON.stringify(o);return mats[k]??=tex(new T.MeshLambertMaterial({color:c,...(o.e?{emissive:c,emissiveIntensity:o.e}:{}),...(o.a?{transparent:true,opacity:o.a}:{}),side:o.d?T.DoubleSide:T.FrontSide}),c,o)};
 export const G=(...k)=>{const g=new T.Group();k.flat().forEach(x=>x&&g.add(x));return g};
 export const at=(o,x=0,y=0,z=0,ry=0)=>{o.position.set(x,y,z);if(ry)o.rotation.y=ry;return o};
 const mesh=(g,c,o)=>{const m=new T.Mesh(g,typeof c==='string'?M(c,o):c);m.castShadow=!(o&&(o.ns||o.a));m.receiveShadow=true;return m};
@@ -18,7 +19,7 @@ let seed=7;export const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;export
 
 // ---------- nature
 export const tree=(s=1,c='#93A07F')=>{const g=G(cyl(.09,.13,.9,'#A98B6D'),at(sph(.72,c,1,1.05,1),0,1.45,0),at(sph(.5,c),.42,1.15,.2),at(sph(.46,c),-.4,1.2,-.1));g.scale.setScalar(s);return g};
-export const blossom=(s=1)=>{const g=G(limb([0,0,0],[.1,.9,0],.09,'#8F6F5A'),limb([.1,.8,0],[-.35,1.3,.1],.05,'#8F6F5A'),at(sph(.62,'#F4CFDC',1.1,.85,1),.15,1.6,0),at(sph(.46,'#F7DCE5'),-.45,1.45,.15),at(sph(.42,'#EFC3D2'),.62,1.35,.2),at(sph(.34,'#F9E6EC'),.1,1.95,.25));g.scale.setScalar(s);return g};
+export const blossom=(s=1)=>{const g=G(limb([0,0,0],[.1,.9,0],.09,'#8F6F5A'),limb([.1,.8,0],[-.35,1.3,.1],.05,'#8F6F5A'),at(sph(.62,'#F4CFDC',1.1,.85,1,{k:'bloom'}),.15,1.6,0),at(sph(.46,'#F7DCE5'),-.45,1.45,.15),at(sph(.42,'#EFC3D2'),.62,1.35,.2),at(sph(.34,'#F9E6EC'),.1,1.95,.25));g.scale.setScalar(s);return g};
 export const cypress=(s=1)=>{const g=G(cyl(.07,.09,.3,'#A98B6D'),at(sph(.36,'#74825F',1,2.9,1),0,1.25,0));g.scale.setScalar(s);return g};
 export const bush=(s=1,c='#9DAA88')=>{const g=G(at(sph(.38,c),0,.22,0),at(sph(.28,c),.32,.16,.08),at(sph(.26,c),-.3,.15,.05));g.scale.setScalar(s);return g};
 export const stone=(s=1,c='#D9D0C3')=>{const m=sph(.3*s,c,1.2,.55,1);m.position.y=.08*s;return m};
@@ -53,7 +54,7 @@ export function sauna(){const g=G(at(base(4.6,4.4),0,0,.1)),n=26,R=1.72;const in
  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,m=box(2*Math.PI*R/n*.96,.13,3.8,['#C98F62','#BE8357','#D29B70'][i%3],.04);m.position.set(Math.sin(a)*R,1.95+Math.cos(a)*R,0);m.rotation.z=-a;g.add(m)}
  for(const z of[-1.3,1.35])g.add(at(tor(R+.12,.055,'#5B4A3E'),0,1.95,z));
  const f=cyl(R-.05,R-.05,.1,'#DDB088',{},48);f.rotation.x=Math.PI/2;f.position.set(0,1.95,1.55);g.add(f);
- g.add(at(door('#8C5C3C',.95,1.7),0,.42,1.66),at(win(.42,.42),-1,1.6,1.64),at(win(.42,.42),1,1.6,1.64),at(sign('Sauna',1.7,'#70482E'),0,2.5,1.74),at(box(3,.3,.35,'#8C5C3C',.06),0,.15,-1),at(box(3,.3,.35,'#8C5C3C',.06),0,.15,1),at(box(1.2,.24,.55,'#C98F62',.05),0,.15,1.95),at(cyl(.17,.17,1,'#4B4540'),.7,3.4,-.6),at(cyl(.27,.27,.1,'#4B4540'),.7,4.4,-.6),at(steam(6,1.05),.75,4.7,-.6));
+ g.add(at(door('#8C5C3C',.95,1.7),0,.42,1.66),at(win(.42,.42),-1,1.6,1.64),at(win(.42,.42),1,1.6,1.64),at(sign('Sauna',1.7,'#70482E'),0,2.5,1.74),at(box(3,.3,.35,'#8C5C3C',.06),0,.15,-1),at(box(3,.3,.35,'#8C5C3C',.06),0,.15,1),at(box(1.2,.24,.55,'#C98F62',.05),0,.15,1.95),at(cyl(.17,.17,1,'#4B4540'),.7,3.4,-.6),at(cyl(.27,.27,.1,'#4B4540'),.7,4.4,-.6),at(Object.assign(steam(6,1.05),{name:'puffs'}),.75,4.7,-.6));
  const buck=G(cyl(.24,.2,.36,'#D29B70'),at(cyl(.21,.21,.02,'#BFD9DC'),0,.35,0));g.add(at(buck,1.55,.15,1.95));for(let i=0;i<6;i++){const l=cyl(.13,.13,.7,'#A97B57');l.rotation.x=Math.PI/2;g.add(at(l,-1.95+(i%3)*.27+(i>2?.13:0),.3+(i>2?.23:0),1.5))}return g}
 export function massage(){const w='#C6CEB4',r='#6E7C5B';const p=new T.Shape();p.moveTo(-2.45,0);p.quadraticCurveTo(-1.2,.35,0,1.7);p.quadraticCurveTo(1.2,.35,2.45,0);p.lineTo(2.3,-.14);p.quadraticCurveTo(1.1,.15,0,1.42);p.quadraticCurveTo(-1.1,.15,-2.3,-.14);const gb=new T.Shape();gb.moveTo(-2,0);gb.quadraticCurveTo(-1.1,.25,0,1.5);gb.quadraticCurveTo(1.1,.25,2,0);
  const st=G(at(sph(.36,'#6F6A64',1.25,.55,1),0,.2,0),at(sph(.27,'#8B857E',1.25,.55,1),.03,.5,0),at(sph(.19,'#A9A29A',1.2,.6,1),-.02,.74,0));st.scale.setScalar(1.15);
@@ -141,7 +142,7 @@ const bamboo=(n=9)=>{const g=G();for(let i=0;i<n;i++){const x=(i%3-1)*.5+Math.si
 export const CROWN=[[0,5.7,0,1.75],[-1.7,4.95,.35,1.45],[1.75,5.0,.2,1.5],[-.9,4.75,1.55,1.3],[1.0,4.7,1.6,1.3],[-1.0,5.0,-1.4,1.4],[1.15,5.05,-1.3,1.4],[-2.75,4.2,.2,1.05],[2.8,4.25,.1,1.05],[-1.95,4.0,1.55,.95],[2.05,4.0,1.55,.95],[0,4.25,2.25,.95],[-2.0,4.3,-1.5,.95],[2.1,4.3,-1.5,.95]];
 export function wishTree(){const bk='#8F6F5A',g=G(cyl(.3,.52,2.3,bk),at(cyl(.5,.72,.35,bk),0,.0,0)),N=[[-1.7,4.4,.3],[1.75,4.4,.2],[-.9,4.2,1.4],[1,4.2,1.4],[-1,4.4,-1.2],[1.1,4.4,-1.2],[0,4.9,0]];
  N.forEach(([x,y,z])=>g.add(limb([0,1.9,0],[x*.45,3,z*.45],.19,bk),limb([x*.45,3,z*.45],[x,y,z],.13,bk)));for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.3;g.add(limb([Math.cos(a)*.3,.2,Math.sin(a)*.3],[Math.cos(a)*.85,.02,Math.sin(a)*.85],.13,bk))}
- const two=['#A9BC8C','#98AE80'].map(c=>new T.MeshLambertMaterial({color:c})),crown=G(CROWN.map(([x,y,z,r],i)=>{const m=mesh(new T.SphereGeometry(r,36,26),'#A9BC8C');m.scale.y=.86;m.material=two[i%2];m.position.set(x,y,z);return m}));crown.userData.dyn=1;g.add(crown);g.userData={crown,two};return g}
+ const two=['#A9BC8C','#98AE80'].map(c=>tex(new T.MeshLambertMaterial({color:c}),c)),crown=G(CROWN.map(([x,y,z,r],i)=>{const m=mesh(new T.SphereGeometry(r,36,26),'#A9BC8C');m.scale.y=.86;m.material=two[i%2];m.position.set(x,y,z);return m}));crown.userData.dyn=1;g.add(crown);g.userData={crown,two};return g}
 // ---------- the locked door in the bamboo
 export function secret(){const w='#E6DCCD',pl='#6B4A63',gd='#E3B95F',s=new T.Shape();s.moveTo(-1.55,0);s.lineTo(-1.55,1.75);s.absarc(0,1.75,1.55,Math.PI,0,true);s.lineTo(1.55,0);
  const h=new T.Path();h.moveTo(-.8,0);h.lineTo(-.8,1.62);h.absarc(0,1.62,.8,Math.PI,0,true);h.lineTo(.8,0);h.closePath();s.holes.push(h);const d=new T.Shape();d.moveTo(0,0);d.lineTo(0,1.6);d.absarc(.78,1.6,.78,Math.PI,0,true);d.lineTo(1.56,0);
@@ -160,7 +161,7 @@ export const BEDS=[];
 export function town(o={}){BEDS.length=0;reseed(11);const g=G();
  const blob=(r,w,ph)=>{const s=new T.Shape();for(let i=0;i<=160;i++){const a=i/160*Math.PI*2,R=r*(1+w*Math.sin(3*a+ph)+w*.6*Math.sin(5*a+1));const x=Math.cos(a)*R*1.16,y=Math.sin(a)*R;i?s.lineTo(x,y):s.moveTo(x,y)}return s};
  const flat=(s,d,c,y,o)=>{const m=ext(s,d,c,o);m.rotation.x=-Math.PI/2;m.position.y=y;return m};
- g.add(at(mesh(new T.PlaneGeometry(500,500).rotateX(-Math.PI/2),o.sea||'#DCEBE8'),0,-1.25,0),flat(blob(26.2,.02,1),.3,'#EFE2CB',-1.28,{b:.25}),flat(blob(24.4,.018,1),.9,'#BFC8A6',-1.05,{b:.15}));
+ g.add(at(mesh(new T.PlaneGeometry(1600,1600).rotateX(-Math.PI/2),o.sea||'#DCEBE8'),0,-1.25,0),flat(blob(26.2,.02,1),.3,'#EFE2CB',-1.28,{b:.25}),flat(blob(24.4,.018,1),.9,'#BFC8A6',-1.05,{b:.15}));
  const path=(x1,z1,x2,z2,w=1.5)=>{const L=Math.hypot(x2-x1,z2-z1);const m=box(w,.06,L+w,'#EFE6DA',.03);m.position.set((x1+x2)/2,-.0,(z1+z2)/2);m.rotation.y=Math.atan2(x2-x1,z2-z1);g.add(m)};
  for(const k in PLACES){const[x,z,r]=PLACES[k];path(0,0,x+Math.sin(r)*2.6,z+Math.cos(r)*2.6)}path(0,0,0,21.6,1.9);path(0,0,0,-8,1.9);path(0,18.9,WHEEL[0]-.4,18.9,1.4);path(0,18.9,PLOT[0]+.4,18.9,1.4);
  const pl=cyl(5,5,.1,'#F3EBDF',{},96);pl.position.y=-.005;g.add(pl);

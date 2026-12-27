@@ -16,7 +16,7 @@ PUBLIC = {".html", ".js", ".css", ".woff2", ".webp", ".png", ".jpg",
           ".jpeg", ".gif", ".ico", ".avif", ".svg", ".mp3", ".mp4", ".webm"}
 EXTRA = {"robots.txt", "sitemap.xml", "world/three-LICENSE.txt", "world/peerjs-LICENSE.txt", "world/img/flags/LICENSE.txt"}
 REQUIRED = EXTRA | {
-    "world/fire.mp3", "world/db.js", "world/wishes.html", "world/peerjs.min.js",
+    "world/moderation.js", "world/fire.mp3", "world/db.js", "world/wishes.html", "world/peerjs.min.js",
     "index.html", "404.html", "fonts.css", "favicon.jpg", "og.jpg",
     "world/index.html", "world/main.js", "world/style.css", "world/game.js",
     "world/data.js", "world/shops.js", "world/world.js", "world/quiet-tide.mp3",

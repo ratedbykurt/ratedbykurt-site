@@ -8,7 +8,7 @@ const C = c => new T.Color(c), mix = (a, b, k) => a + (b - a) * k;
 const L = {
   night: {bg: C('#5f7197'), sun: C('#AFC0F2'), si: .75, up: C('#8593CF'), low: C('#4C5270'), hi: 1.15, glow: 1, dir: [-.5, 1, .8]},
   day: {bg: C('#DDE6DF'), sun: C('#FFEBD2'), si: 2.35, up: C('#EEF1FB'), low: C('#CDBFA8'), hi: 1.75, glow: 0, dir: [-.5, 1, .8]}};
-export function makeSky({sc, sun, hemi, sunDir, mats, spots, calm}) {
+export function makeSky({sc, sun, hemi, sunDir, mats, spots, calm, look}) {
   const now = () => { const d = new Date(); let h = num('hour'), m = num('month'); if (h == null) h = d.getHours() + d.getMinutes() / 60; if (m == null) m = d.getMonth() + 1; return [((h % 24) + 24) % 24, ((Math.round(m) - 1 + (south ? 6 : 0)) % 12 + 12) % 12]; };
   // lamps and windows
   const lights = Object.entries(mats).filter(([k]) => /^#FFE3A8|^#FFE6B8/.test(k)).map(([, m]) => [m, m.emissiveIntensity]);
@@ -30,7 +30,7 @@ export function makeSky({sc, sun, hemi, sunDir, mats, spots, calm}) {
     sc.background.lerpColors(a.bg, b.bg, t); sun.color.lerpColors(a.sun, b.sun, t); sun.intensity = mix(a.si, b.si, t); hemi.color.lerpColors(a.up, b.up, t); hemi.groundColor.lerpColors(a.low, b.low, t); hemi.intensity = mix(a.hi, b.hi, t);
     sunDir.set(...a.dir).lerp(d.set(...b.dir), t).normalize(); glow = mix(a.glow, b.glow, t);
     lights.forEach(([q, e]) => q.emissiveIntensity = e + glow * .75); pool.material.opacity = glow * .34; pool.visible = glow > .02; warm.intensity = glow * 9; mine.intensity = glow * 4;
-    fly.visible = glow > .5 && !calm; }
+    fly.visible = glow > .5 && !calm; look?.light(glow); }
   set();
   return {set, get part() { return part; }, get glow() { return glow; }, get hello() { return part === 'night' ? 'Good evening' : 'Good ' + part; },
     step(dt, at, look) { T0 += dt; mine.position.set(at.x, 3.2, at.z + 1.6); if (Math.floor(T0 / 20) !== Math.floor((T0 - dt) / 20)) set();
