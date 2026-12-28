@@ -50,3 +50,17 @@ world/moderation.js and the build and test directories. Verify with
 The publication archive contains web code and assets only. It is not a Firestore backup.
 REST calls currently do not send App Check tokens. Enabling enforcement now
 would break legitimate traffic. Integrate and monitor coverage before enforcing.
+
+## Town service
+Run npm ci and node _security/town.test.mjs before publishing.
+Include netlify/functions, package.json, package-lock.json and world/data.js
+in the build root outside the publish directory. A dist-only upload will break
+the poll and wheel. Check /api/town returns a poll and four counts after publishing.
+The first poll carries forward one legacy boots vote observed on 28 December.
+Changing poll options requires a new poll ID. Existing votes stored on the
+visitor's device stay visible. A new browser or cleared storage means a new identity.
+The configured per-IP limit is a deterrent, not proof of identity.
+This server never redeems a physical prize. Do not rely on a screenshot,
+a browser ID or local storage for anything of value. The preview cannot
+be converted to a real offer by switching the preview flag.
+Customer data, Firestore and Netlify Blobs require separate private backups.

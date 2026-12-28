@@ -1,3 +1,4 @@
+import {town} from './town-api.js';
 // Shop pages, product cards, basket. Works without the 3D town too.
 import {CONFIG, SHOPS, POSITIONS, TIPS, EPISODES, WORDS, VOTE} from './data.js';
 import {stage, turn} from './show.js';
@@ -13,7 +14,18 @@ export {find};
 // what everybody else thinks: filled in after the card opens
 let db = null; import('./db.js').then(m => { if (m.on) db = m; }).catch(() => {});
 const com = id => `<span data-com="${id}"><em>${db ? '…' : 'No scores yet'}</em></span>`, crowd = async id => { let h = '<em>No scores yet</em>'; if (db) try { const {n, a} = await db.average(id); if (n) h = `${sc((Math.round(a * 10) / 10 || 0))}<small class="cn">${n === 1 ? '1 score' : n + ' scores'}</small>`; } catch { h = '<em>Can’t load it right now</em>'; } document.querySelectorAll(`[data-com="${id}"]`).forEach(e => e.innerHTML = h); };
-const share = (id, v) => db?.rate(id, v).then(() => crowd(id)).catch(() => hooks.say?.('Your score is saved here, but it could not be shared. Try again later.'));
+const posting = new Map();
+const share = (id,v) => {
+  if (!db || !find(id) || !Number.isInteger(v) || v < -3 || v > 10) return;
+  const last = posting.get(id);
+  if (last?.v===v && Date.now()-last.time < 10000) return;
+  const current={v,time:Date.now()};
+  posting.set(id,current);
+  db.rate(id,v).then(()=>crowd(id)).catch(()=>{
+    if (posting.get(id)===current) posting.delete(id);
+    hooks.say?.('Your score is saved here, but it could not be shared. Try again later.');
+  });
+};
 // the picture of a card: product photo, podcast or book cover, or video still
 const art = i => i.art ? `img/${i.art}.webp` : i.v ? `img/yt-${i.v}.webp` : i.photo || img(i.img);
 export const paint = S => ['bg', 'tx', 'dp', 'pc'].forEach(k => { page.style.setProperty('--' + k, S[k]); dlg.style.setProperty('--' + k, S[k]); });
@@ -44,7 +56,7 @@ const still = () => show(`${bar('← Back to products').replace('data-leave', 'd
 const lines = () => basket.map(find).filter(Boolean).map(({s, i}) => `${i.name} (${s})${i.buy && i.score != null ? ' ' + i.buy : ''}`);
 export function openBasket() {
   paint({bg: '#FAF7F2', tx: '#3D4234', dp: '#3D4234', pc: '#EFE6DA'});
-  show(`${bar(last ? '← Keep shopping' : undefined)}<div class="bas"><header><h1>${hooks.pal?.() ? 'Your basket together' : 'Your basket'}</h1><p>${hooks.pal?.() ? `You and ${esc(hooks.pal().name)} both add to it.` : 'From every shop you walk through.'} Each brand sells and ships its own product.</p></header><div>${basket.map(find).filter(Boolean).map(({s, S, i}) => `<div class="it" style="--pc:${S.pc};--dp:${S.dp}"><img src="${art(i)}" alt=""><div><b>${s}</b><h3>${esc(i.name)}</h3><p>${i.score != null && i.buy ? `<a href="${esc(i.buy)}" target="_blank" rel="noopener sponsored">Buy from the brand ↗</a> Paid link, Kurt earns a small commission.` : 'Testing now. The buy link opens after my score.'}</p></div><button data-del="${i.id}">Remove</button></div>`).join('') || '<div class="sum"><h2>Nothing here yet</h2><p>Walk into a shop and tap “+ Basket” on anything you like.</p></div>'}</div><aside class="sum"><h2>Your prizes</h2>${prizes.length ? prizes.map(p => `<div class="pz"><b>${esc(p.t)}</b>${esc(p.n)}</div>`).join('') : '<p>Spin the Lucky Lotus in town. Everyone wins something.</p>'}${basket.length ? '<button data-mail="list">Send this list to me</button>' : ''}<p style="margin:12px 0 0">Saved on this device, no account.</p><p style="margin:8px 0 0">Scores are Kurt’s own, not medical advice.</p></aside></div>`);
+  show(`${bar(last ? '← Keep shopping' : undefined)}<div class="bas"><header><h1>${hooks.pal?.() ? 'Your basket together' : 'Your basket'}</h1><p>${hooks.pal?.() ? `You and ${esc(hooks.pal().name)} both add to it.` : 'From every shop you walk through.'} Each brand sells and ships its own product.</p></header><div>${basket.map(find).filter(Boolean).map(({s, S, i}) => `<div class="it" style="--pc:${S.pc};--dp:${S.dp}"><img src="${art(i)}" alt=""><div><b>${s}</b><h3>${esc(i.name)}</h3><p>${i.score != null && i.buy ? `<a href="${esc(i.buy)}" target="_blank" rel="noopener sponsored">Buy from the brand ↗</a> Paid link, Kurt earns a small commission.` : 'Testing now. The buy link opens after my score.'}</p></div><button data-del="${i.id}">Remove</button></div>`).join('') || '<div class="sum"><h2>Nothing here yet</h2><p>Walk into a shop and tap “+ Basket” on anything you like.</p></div>'}</div><aside class="sum"><h2>Your prizes</h2><p>Preview only. No discounts or physical prizes can be claimed.</p>${prizes.length ? prizes.map(p => `<div class="pz"><b>${esc(p.t)}</b>${esc(p.n)}</div>`).join('') : '<p>Spin the Lucky Lotus in town. Everyone wins something.</p>'}${basket.length ? '<button data-mail="list">Send this list to me</button>' : ''}<p style="margin:12px 0 0">Saved on this device, no account.</p><p style="margin:8px 0 0">Scores are Kurt’s own, not medical advice.</p></aside></div>`);
 }
 
 // ---------- dialogs
@@ -80,7 +92,7 @@ const MAIL = {
   test: ['Pick my next test', 'You won this one. What should I try next?', '', 'My pick for your next test', 'Hi Kurt, I won “Pick my next test” at the Lucky Lotus.\n\nPlease test:'],
   cream: ['Your beef tallow cream', 'Write to me and I will answer about delivery.', '', 'I won the cream', 'Hi Kurt, I won the beef tallow cream at the Lucky Lotus.'],
   list: ['Send this list to me', 'Open it in your email app, or copy it.', '', 'My Kurt’s World list', '']};
-export function mail(k) { const [h, a, b, sub, body0] = MAIL[k], body = k === 'list' ? 'My list from Kurt’s World\n\n' + lines().join('\n') : k === 'trip' || k === 'pack' ? hooks.tripText(k) : body0, to = ['list', 'trip', 'pack'].includes(k) ? '' : CONFIG.email;
+export function mail(k) { if (k === "cream" || k === "test") return; const [h, a, b, sub, body0] = MAIL[k], body = k === 'list' ? 'My list from Kurt’s World\n\n' + lines().join('\n') : k === 'trip' || k === 'pack' ? hooks.tripText(k) : body0, to = ['list', 'trip', 'pack'].includes(k) ? '' : CONFIG.email;
   pop(`<h2>${h}</h2><p>${a}</p>${b ? `<p>${b}</p>` : ''}<textarea id="mt" rows="6" aria-label="Your message">${esc(body)}</textarea>${to ? `<p>Goes to <b>${to}</b></p>` : ''}<div class="acts"><a class="btn" id="ml">Open in email</a><button class="lt" style="background:#EFE6DA" data-copy>Copy text</button></div>`, 1);
   const up = () => $('ml').href = `mailto:${to}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent($('mt').value)}`; up(); $('mt').oninput = up; }
 
@@ -89,13 +101,37 @@ const print = async w => [...new Uint8Array(await crypto.subtle.digest('SHA-256'
 export const knows = () => WORDS.includes(store.get('word', ''));
 export function askWord(open) { pop(`<form id="wf" autocomplete="off"><h2>What’s the word?</h2><p>I say it out loud in my newest TikTok and Instagram Reel. Behind this door you get a vote.</p><input id="ww" aria-label="The secret word" maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="The secret word"><p id="wm" aria-live="polite"></p><div class="acts"><button>Open the door</button></div><p class="vid2">Watch it on <a href="https://www.tiktok.com/@ratedbykurt" target="_blank" rel="noopener">TikTok</a> or <a href="https://www.instagram.com/ratedbykurt" target="_blank" rel="noopener">Instagram</a>.</p></form>`, 1);
   $('ww').focus({preventScroll: true}); $('wf').onsubmit = async e => { e.preventDefault(); const h = await print($('ww').value).catch(() => ''); if (WORDS.includes(h)) { store.set('word', h); closeDialog(); open(); } else { $('wm').textContent = $('ww').value.trim() ? 'Not that one. Listen to the video again.' : 'Type the word first.'; $('ww').classList.remove('no'); void $('ww').offsetWidth; $('ww').classList.add('no'); $('ww').select(); } }; }
-let tally = VOTE.list.map(() => 0); const vk = v => `vote-world-${VOTE.id}-${v.id}`;
-const board = () => { const mine = store.get('vote' + VOTE.id, ''), n = tally.map((x, i) => mine === VOTE.list[i].id ? Math.max(1, x) : x), all = n.reduce((a, b) => a + b, 0); page.querySelectorAll('[data-vote]').forEach((b, i) => { const p = all ? Math.round(n[i] / all * 100) : 0; b.disabled = !!mine; b.setAttribute('aria-pressed', b.dataset.vote === mine); b.querySelector('.vb').hidden = !mine; b.querySelector('.vb i').style.width = p + '%'; b.querySelector('.vb b').textContent = p + '%'; b.querySelector('.vc').textContent = b.dataset.vote === mine ? 'Your vote' : mine ? '' : 'Vote for this'; }); if (mine) $('vn').textContent = `Your vote is in. ${all} ${all === 1 ? 'vote' : 'votes'} so far. The winner gets tested on video.`; };
+let tally = VOTE.list.map(() => 0), casting = false, totalsReady = false;
+async function refreshPoll() {
+  try {
+    const data = await town();
+    if (data.poll !== VOTE.id || data.counts.length !== VOTE.list.length || !data.counts.every(Number.isSafeInteger)) throw new Error();
+    tally = data.counts;
+    totalsReady = true;
+    if (page.querySelector('.vote')) board();
+  } catch {
+    if ($('vn')) $('vn').textContent = store.get('vote'+VOTE.id,'') ? 'Vote saved. Totals are unavailable.' : 'Totals are unavailable right now.';
+  }
+}
+const board = () => { const mine = store.get('vote' + VOTE.id, ''), n = tally.map((x, i) => mine === VOTE.list[i].id ? Math.max(1, x) : x), all = n.reduce((a, b) => a + b, 0); page.querySelectorAll('[data-vote]').forEach((b, i) => { const p = all ? Math.round(n[i] / all * 100) : 0; b.disabled = !!mine || casting; b.setAttribute('aria-pressed', b.dataset.vote === mine); b.querySelector('.vb').hidden = !mine || !totalsReady; b.querySelector('.vb i').style.width = p + '%'; b.querySelector('.vb b').textContent = p + '%'; b.querySelector('.vc').textContent = b.dataset.vote === mine ? 'Your vote' : mine ? '' : 'Vote for this'; }); if (mine) $('vn').textContent = !totalsReady ? 'Your vote is in.' : `Your vote is in. ${all} ${all === 1 ? 'vote' : 'votes'} so far. The winner gets tested on video.`; };
 export function openVote() { last = null; paint({bg: '#4B3346', tx: '#FFF7EC', dp: '#4B3346', pc: '#EADCE6'}); hooks.count('Secret door');
-  show(`${bar()}<div class="vote"><h1>You know the word.</h1><p>So you get a vote. ${esc(VOTE.q)}</p><div class="vs4">${VOTE.list.map(v => `<button data-vote="${v.id}"><img src="${img(v.img)}" alt=""><span><strong>${esc(v.name)}</strong>${esc(v.why)}<span class="vb" hidden><i></i><b></b></span><em class="vc"></em></span></button>`).join('')}</div><p id="vn" aria-live="polite">One vote per person. You can’t change it later.</p></div>`); board();
-  Promise.all(VOTE.list.map(v => fetch(`https://ratedbykurt.goatcounter.com/counter/${encodeURIComponent(vk(v))}.json`).then(r => r.ok ? r.json() : {count: '0'}).then(j => parseInt(String(j.count).replace(/\D/g, '')) || 0).catch(() => 0))).then(n => { tally = n.map((x, i) => Math.max(x, tally[i])); if (page.querySelector('.vote')) board(); }); }
-function vote(id) { if (store.get('vote' + VOTE.id, '')) return; const v = VOTE.list.find(x => x.id === id); if (!window.goatcounter?.count) { $('vn').textContent = 'Your vote can’t be counted here. An ad blocker may be stopping it. Turn it off and vote again.'; return; }
-  window.goatcounter.count({path: vk(v), title: 'Vote: ' + v.name, event: true}); tally[VOTE.list.indexOf(v)]++; store.set('vote' + VOTE.id, id); board(); }
+  show(`${bar()}<div class="vote"><h1>You know the word.</h1><p>So you get a vote. ${esc(VOTE.q)}</p><div class="vs4">${VOTE.list.map(v => `<button data-vote="${v.id}"><img src="${img(v.img)}" alt=""><span><strong>${esc(v.name)}</strong>${esc(v.why)}<span class="vb" hidden><i></i><b></b></span><em class="vc"></em></span></button>`).join('')}</div><p id="vn" aria-live="polite">One vote per browser. You can’t change it later.</p></div>`); board();
+  refreshPoll();
+}
+async function vote(id) {
+  if (casting || !VOTE.list.some(v=>v.id===id) || store.get('vote'+VOTE.id,'')) return;
+  casting=true;
+  board();
+  try {
+    const result=await town({action:'vote',poll:VOTE.id,choice:id});
+    if (result.poll!==VOTE.id || !VOTE.list.some(v=>v.id===result.choice)) throw new Error();
+    store.set('vote'+VOTE.id,result.choice);
+    totalsReady=false;
+    await refreshPoll();
+  } catch {
+    if ($('vn')) $('vn').textContent='Vote not confirmed. Please try again in a minute.';
+  } finally { casting=false; if (page.querySelector('.vote')) board(); }
+}
 // ---------- the wishes on the tree: yours first, then everybody's
 hooks.wishes = (l, del, all = []) => { paint({bg: '#FAF7F2', tx: '#3D4234', dp: '#3D4234', pc: '#EFE6DA'}); const draw = l => { if (!l.length && !all.length) return closeDialog(); pop(`<h2>${all.length ? 'Wishes on the tree' : 'My wishes'}</h2>${l.length && all.length ? '<h3>Yours</h3>' : ''}<div class="mw">${l.map((w, i) => `<div><span>${esc(w.t)}</span><button class="lt" data-w="${i}">Take down</button></div>`).reverse().join('')}${all.length ? `${l.length ? '<h3>From everyone</h3>' : ''}${all.map(w => `<div><span>${esc(w.t)}</span></div>`).join('')}` : ''}</div>`, 1); dlg.querySelectorAll('[data-w]').forEach(b => b.onclick = () => draw(del(+b.dataset.w))); }; draw(l); };
 
