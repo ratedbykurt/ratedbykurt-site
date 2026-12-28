@@ -3,7 +3,7 @@
 // FOLLOWERS, PAY_URL, GOALS, PACKS, WINNERS, SUPPORTERS), so a new name only has to be added there.
 import {show, bar, paint, page, esc, hooks} from './shops.js';
 
-export const NAME = 'Winners & Supporters', SPOT = [4.3, 16.7, -.12];
+export const NAME = 'Winners & Supporters', SPOT = [-15, 15, .35];
 const LOOK = {bg: '#F4EFDD', tx: '#2F3E30', dp: '#3F5B45', pc: '#E9D9A4'}, HOME = '../', KOFI = 'https://ko-fi.com/ratedbykurt';
 
 // ---------- the wooden board in town (W = world.js)
