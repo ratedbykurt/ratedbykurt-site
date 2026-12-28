@@ -43,7 +43,7 @@ function bake(root, into) {
 }
 const town = W.town(), {wheel, yoga, fall, couple, tree, secret} = town.userData;
 const chimney = town.getObjectByName('puffs'); chimney.updateWorldMatrix(true, false); const puff = new T.Vector3().setFromMatrixPosition(chimney.matrixWorld); chimney.removeFromParent();
-town.add(N.board(W)); sc.add(town); bake(town, sc);
+sc.add(town); bake(town, sc); const holds = new T.Group(); bake(N.board(W), holds); const names = [...holds.children]; sc.add(...names); // the names board, hidden on the first screen
 const look3 = makeLook({r, sc, sun, hemi, sunDir, calm, low: matchMedia('(pointer:coarse)').matches}); look3.ground(sc.children.filter(o => o.isMesh));
 const {disc, arm, bulbs, ptr} = wheel.userData, lit = new T.MeshBasicMaterial({color: '#FFF6D8'}), dim = new T.MeshBasicMaterial({color: '#D9A94E'});
 bulbs.forEach((b, i) => b.material = i % 2 ? lit : dim);
@@ -358,7 +358,7 @@ function roomView() { const p = cam.aspect < 1, S = Math.sin(YAW), C = Math.cos(
   if (mode === 'plunge') { d = p ? 16 : 11.5; x = 1.75; z = -1.1; y = p ? .1 : .75; h = .5; }
   if (mode === 'stones') { d = p ? 11.5 : 8.2; x = M.LOOK.x; z = M.LOOK.z; y = M.LOOK.y(rm.live) - (p ? .35 : .1); h = .3; }
   tl.set(x, y, z); tp.set(x + S * d * .8, y + d * h, z + C * d * .8); }
-const badge = () => { $('duo').hidden = mode !== 'walk' || overview; const j = !touch || mode !== 'walk' || overview; if (pad.hidden !== j) { pad.hidden = j; document.body.classList.toggle('joy', !j); if (j) joyOff(); } const t = pair.draw(mode !== 'intro' && mode !== 'wish' && mode !== 'wheel' && mode !== 'page' && mode !== 'desk' && !overview), n = t || visitor.name || 'You'; if ($('me').textContent !== n) $('me').textContent = n; };
+const badge = () => { names.forEach(m => m.visible = mode !== 'intro'); $('duo').hidden = mode !== 'walk' || overview; const j = !touch || mode !== 'walk' || overview; if (pad.hidden !== j) { pad.hidden = j; document.body.classList.toggle('joy', !j); if (j) joyOff(); } const t = pair.draw(mode !== 'intro' && mode !== 'wish' && mode !== 'wheel' && mode !== 'page' && mode !== 'desk' && !overview), n = t || visitor.name || 'You'; if ($('me').textContent !== n) $('me').textContent = n; };
 function draw() { badge(); look3.view(!rm, rm ? rm.s : sc); r.render(rm ? rm.s : sc, cam); if (!$('bub').hidden && who) put($('bub'), who.p); if (mode === 'desk' && $('lady')) { put($('lady'), shot === 'globe' ? v2.set(A.GLOBE[0], 2.5, A.GLOBE[2]) : v2.set(0, 2.2, -1.62)); return; } if (rm) { put($('me'), v2.copy(me.position).setY(mode === 'seat' ? 2.5 : 2.2)); return; } if (mode === 'walk' || mode === 'fly') { SPOTS.forEach(q => { put(q.e, (overview || mode === 'fly') && cam.aspect < 1 && q.low || q.top); if (near === q || near?.cam) q.e.style.visibility = 'hidden'; }); put($('me'), v2.copy(me.position).setY(2.95)); if (near?.cam) $('me').style.visibility = 'hidden'; } }
 const v2 = new T.Vector3();
 const size = () => { r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; look3.resized = size; size(); addEventListener('resize', size);
