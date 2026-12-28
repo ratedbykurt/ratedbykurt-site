@@ -1,4 +1,8 @@
-import {on, desk} from './db.js?session=2';
+import {on, desk} from './db.js?session=3';
+const allowed = window.top === window.self && (
+  (location.protocol === 'https:' && ['ratedbykurt.com','www.ratedbykurt.com'].includes(location.hostname)) ||
+  ['127.0.0.1','localhost'].includes(location.hostname)
+);
 const $ = i => document.getElementById(i), PAPER = ['#F6AFC6', '#FAD76B', '#9CCBEA', '#F69E78', '#BCA9E6', '#A9D68E'], say = t => $('m').textContent = t;
 const paper = (w, note, ...btns) => { const d = document.createElement('div'), t = document.createElement('p'), r = document.createElement('div'); d.className = 'w'; d.style.setProperty('--p', PAPER[w.c] || PAPER[0]); t.className = 't'; t.textContent = w.t; d.append(t); if (note) { const n = document.createElement('p'); n.textContent = note; d.append(n); }
   for (const [txt, go, l] of btns) { const b = document.createElement('button'); b.textContent = txt; if (l) b.className = 'l'; b.onclick = async () => { r.querySelectorAll('button').forEach(x => x.disabled = true); say(''); try { await go(); await draw(); } catch { say('That did not work. Try again.'); r.querySelectorAll('button').forEach(x => x.disabled = false); } }; r.append(b); } d.append(r); return d; };
@@ -37,7 +41,7 @@ window.addEventListener('focus', checkTime);
 $('f').onsubmit = async e => {
   e.preventDefault();
   const button = $('f').querySelector('button');
-  if (button.disabled || !on) return;
+  if (!allowed || button.disabled || !on) return;
   button.disabled = true;
   const id = ++attempt;
   say('One moment…');
@@ -52,7 +56,9 @@ $('f').onsubmit = async e => {
   catch { if (id === attempt) closeDesk('This account can’t open the wishes.'); }
 };
 $('o').onclick = () => closeDesk();
-window.addEventListener('pagehide', () => closeDesk());
-if (window.top !== window.self || !['ratedbykurt.com','www.ratedbykurt.com','127.0.0.1','localhost'].includes(location.hostname)) {
+window.addEventListener('pagehide', () => { if (allowed) closeDesk(); });
+if (!allowed) {
+  $('f').remove();
+  $('s').remove();
   say('Open the moderation page directly on ratedbykurt.com.');
 } else if (on) signin(''); else say('Not connected yet.');

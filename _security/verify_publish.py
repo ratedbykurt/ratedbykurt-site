@@ -14,6 +14,16 @@ expected = dict(line.strip().split(': ',1) for line in
                 (root / '_headers').read_text().split('/world/wishes*')[0].splitlines() if line.startswith('  '))
 
 
+def same_file(response, local, filename):
+    # Netlify optionally appends this specific loader to public index pages.
+    expected_body = local.read()
+    loader = (b'<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" '
+              b'data-netlify-site-id="40dc077b-7610-4fb5-946e-bd31a9aa2f65" '
+              b'data-app-host="app.netlify.com" data-account-tier="free"></script>\n')
+    body = response.read(len(expected_body) + len(loader) + 1)
+    return body == expected_body or (filename.name == 'index.html' and body == expected_body + loader)
+
+
 def check(path):
     filename = root / path
     if filename.is_dir():
@@ -30,7 +40,7 @@ def check(path):
                 raise ValueError('incorrect media range')
             if response.read(1025) != local.read(1024):
                 raise ValueError('media sample mismatch')
-        elif response.status != 200 or response.read(filename.stat().st_size + 1) != local.read():
+        elif response.status != 200 or not same_file(response, local, filename):
             raise ValueError('file mismatch')
         elif partial:
             raise ValueError('range request returned full video')

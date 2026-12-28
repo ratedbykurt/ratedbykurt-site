@@ -62,13 +62,43 @@ const board = async t => { const r = await fetch(`${API}/public/wishes?key=${DB.
 export const wishes = async () => (await board()).l;
 // gives back the id of the wish, or '' when it stays private
 export async function wish(t, c) { const n = store.get('wn', 0); if (n > 9 || /https?:|www\.|\.[a-z]{2,}\/|\.com|@/i.test(t)) return ''; const k = await guest.token(true), id = guest.uid + '_' + n; store.set('wn', n + 1); await commit([put('inbox/' + id, {t, c}, {...now, ...fresh})], k); return id; }
-// still waiting: gone at once. already on the tree: Kurt gets a note to take it down.
-export async function unwish(id, t, c) { const k = await guest.token(true); await commit([{delete: `${ROOT}/inbox/${id}`}], k); if ((await wishes()).some(w => w.k === id)) await commit([put('inbox/' + id, {t, c, x: true}, {...now, ...fresh})], k); }
+// Keep Firebase document names out of the public tree. This is a pseudonym,
+// not an access token. Authorization remains in Firestore rules.
+const publicId = async id => {
+  if (/^w1-[0-9a-f]{64}$/.test(id)) return id;
+  const bytes = new TextEncoder().encode('ratedbykurt/wishes/v1/' + id);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return 'w1-' + Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+};
+export async function unwish(id, t, c) {
+  const token = await guest.token(true);
+  await commit([{delete: `${ROOT}/inbox/${id}`}], token);
+  const list = await wishes();
+  if (!list.length) return;
+  const key = await publicId(id);
+  if (list.some(w => w.k === id || w.k === key)) {
+    await commit([put('inbox/' + id, {t, c, x: true}, {...now, ...fresh})], token);
+  }
+}
 
 // ---------- Kurt's own page (wishes.html)
 export const desk = {
   signIn: (email, password) => kurt.login(email, password), signOut: () => kurt.out(), ready: () => !!kurt.uid,
   async load() { const t = await kurt.token(), r = await post(API + ':runQuery', {structuredQuery: {from: [{collectionId: 'inbox'}], orderBy: [{field: {fieldPath: 'at'}}], limit: 100}}, t); return {inbox: r.filter(x => x.document).map(x => ({k: x.document.name.split('/').pop(), ...O(x.document.fields)})), l: await wishes()}; },
   // change the list on the tree and clear the note from the inbox in one go
-  async set(k, w) { const t = await kurt.token(), b = await board(t), l = b.l.filter(x => x.k !== k); if (w) l.push({k, t: w.t, c: w.c}); await commit([put('public/wishes', {l: l.slice(-60)}, {currentDocument: b.v ? {updateTime: b.v} : {exists: false}}), {delete: `${ROOT}/inbox/${k}`}], t); },
+  async set(k, w) {
+    const t = await kurt.token(), b = await board(t), key = await publicId(k);
+    // Migrate old entries on the next authorized edit, keeping only public fields.
+    const normalized = await Promise.all(b.l.map(async item => ({
+      k: await publicId(item.k), t: item.t, c: item.c
+    })));
+    const l = normalized.filter(item => item.k !== key);
+    if (w) l.push({k: key, t: w.t, c: w.c});
+    const writes = [put('public/wishes', {l: l.slice(-60)}, {
+      currentDocument: b.v ? {updateTime: b.v} : {exists: false}
+    })];
+    if (k !== key) writes.push({delete: `${ROOT}/inbox/${k}`});
+    if (!kurt.uid) throw new Error('signed out');
+    await commit(writes, t);
+  },
   async drop(k) { await commit([{delete: `${ROOT}/inbox/${k}`}], await kurt.token()); }};

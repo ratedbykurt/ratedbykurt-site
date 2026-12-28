@@ -33,10 +33,20 @@ The client uses a browser-side aggregate query. The compatibility model allows
 listing score documents, including their pseudonymous keys. For private votes,
 move aggregation to a trusted service and expose only summary documents, then
 remove list access and update the client and tests together. Never store customer
-data in public scores. The existing public wish format also carries a writer key.
-Use separate opaque public identifiers before introducing customer accounts.
+data in public scores. Run `node _security/wish_privacy.test.mjs` to test wish handling locally.
+The first authorized board edit rewrites legacy public keys as scoped pseudonyms.
+No background edit runs. Previously cached or copied data cannot be recalled.
+Pseudonyms reduce direct exposure, but an observer with a known UID can still
+correlate records. Never use them for authorization. Use a private mapping on
+a trusted backend and independently random public IDs before customer accounts.
 Ten wish slots per anonymous identity are not a rate limit. Verify server-side
 abuse controls and keep real prizes, payment and customer data out of this demo.
 
-Do not switch DNS or enable continuous deployment until the final main snapshot,
-provider settings and the complete preview have been reviewed together.
+The domain now points to Netlify. Keep main for development, reconcile changes
+into release and publish dist as a single reviewed batch. Main does not
+automatically update the Netlify site. Preserve release changes to world/db.js,
+world/moderation.js and the build and test directories. Verify with
+`python3 _security/verify_publish.py --live` after publication.
+The publication archive contains web code and assets only. It is not a Firestore backup.
+REST calls currently do not send App Check tokens. Enabling enforcement now
+would break legitimate traffic. Integrate and monitor coverage before enforcing.
