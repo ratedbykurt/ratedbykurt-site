@@ -21,7 +21,7 @@ export const where = () => page.hidden ? '' : page.querySelector('.vote') ? 'doo
 export const shared = {list: () => [...basket], add(id) { if (basket.includes(id)) return; basket.push(id); shared.seen(id); }, del(id) { if (!basket.includes(id)) return; basket = basket.filter(x => x !== id); shared.seen(id); },
   seen(id) { store.set('basket', basket); count(); document.querySelectorAll(`[data-add="${id}"]`).forEach(x => x.textContent = basket.includes(id) ? 'In basket' : '+ Basket'); if (page.querySelector('.bas')) { const y = page.scrollTop; openBasket(); page.scrollTop = y; } }};
 const count = () => document.querySelectorAll('[data-count]').forEach(e => e.textContent = basket.length); count();
-const bar = (back = '← Back to town') => `<div class="bar"><button class="pill" data-leave>${back}</button><span class="r"><button class="pill" data-music>${document.querySelector('[data-music]').textContent}</button><button class="pill" data-basket>Basket <b data-count>${basket.length}</b></button></span></div>`;
+export const bar = (back = '← Back to town') => `<div class="bar"><button class="pill" data-leave>${back}</button><span class="r"><button class="pill" data-music>${document.querySelector('[data-music]').textContent}</button><button class="pill" data-basket>Basket <b data-count>${basket.length}</b></button></span></div>`;
 export const show = html => { page.classList.remove('see'); closeCast(); page.innerHTML = html; page.hidden = false; page.scrollTop = 0; page.focus({preventScroll: true}); };
 export const addPrize = p => { prizes = [...prizes.filter(x => x.t !== p.t), p]; store.set('prizes', prizes); };
 

@@ -1,0 +1,30 @@
+/* The Winners & Supporters page, see thanks.js */
+.thx{max-width:1080px;margin:auto;padding:8px clamp(16px,4vw,56px) 56px}
+.thx h1{font-size:clamp(40px,5.4vw,64px)}
+.thx>p{font-size:18px;margin-top:10px}
+.thx .tabs button{padding:13px 26px;min-height:50px;font-size:17px}
+#thl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+#thl section{background:#FFFDF9;border-radius:24px;padding:24px 26px;min-width:0}
+#thl .wide{grid-column:1/-1}
+#thl h2{font-size:27px}
+#thl p{margin-top:8px}
+#thl ul,#thl ol{list-style:none;margin:12px 0 0;padding:0}
+#thl li{display:flex;align-items:baseline;gap:16px;padding:14px 0;border-top:1px solid #E4DCC4}
+#thl li:first-child{border-top:0}
+#thl li b{font:600 22px/1.2 "Playfair Display",serif;color:var(--dp);overflow-wrap:anywhere}
+#thl ul li{justify-content:space-between}
+#thl ul span{text-align:right}
+#thl span{font-weight:600;min-width:0}
+#thl small{display:block;font-weight:400;font-size:15px;line-height:1.45;margin-top:3px}
+#thl ol b{flex:0 0 84px}
+#thl ol span{flex:1}
+#thl em{font-style:normal;font-weight:600;font-size:15px;white-space:nowrap;background:var(--pc);border-radius:99px;padding:6px 13px}
+#thl .btn{background:var(--dp);color:#FFFDF9;margin-top:16px}
+#thl .give{background:var(--dp);color:#FFFDF9}
+#thl .give .btn{background:var(--pc);color:var(--tx);width:100%}
+#thl .give small{margin-top:12px}
+#thl .goals li{flex-wrap:wrap}
+#thl .goals i{flex:0 0 100%;height:9px;border-radius:9px;background:#EDE5CD;overflow:hidden}
+#thl .goals u{display:block;height:100%;min-width:9px;border-radius:9px;background:var(--dp)}
+@media(max-width:820px){#thl{grid-template-columns:minmax(0,1fr);gap:14px}#thl section{padding:20px}.thx .tabs button{flex:1}}
+@media(max-width:600px){#thl ol:not(.goals) li{display:grid;grid-template-columns:70px minmax(0,1fr);gap:4px 10px}#thl ol:not(.goals) em{grid-column:2;justify-self:start;white-space:normal}#thl .goals span{flex:0 0 100%}}
