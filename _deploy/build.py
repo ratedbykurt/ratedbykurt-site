@@ -81,6 +81,9 @@ def build():
     if missing:
         raise SystemExit("Missing public files " + ", ".join(sorted(missing)))
 
+    # Netlify keeps dist from the previous deploy in its build cache.
+    if os.environ.get("NETLIFY") == "true" and OUTPUT.exists():
+        shutil.rmtree(OUTPUT)
     if OUTPUT.exists():
         raise SystemExit("Use a clean checkout without a pre-existing dist directory")
     OUTPUT.mkdir()
