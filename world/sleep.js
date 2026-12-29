@@ -2,7 +2,7 @@
 import {hooks} from './shops.js';
 import {TIPS} from './data.js';
 import {hum, humming, mute, purr} from './sleep-sound.js';
-const off = () => document.querySelector('[data-music]').textContent === 'Music off';
+const off = () => ['Music off', KL('Music off')].includes(document.querySelector('[data-music]').textContent);
 const speaker = live => { const on = !humming(); if (on && off()) hooks.music(); hooks.quiet(on); hum(on); live.play = on; };
 hooks.hush = live => { if (humming()) { hum(false); hooks.quiet(false); } live.play = false; };
 document.addEventListener('click', e => { if (e.target.closest('[data-music]')) mute(off()); });

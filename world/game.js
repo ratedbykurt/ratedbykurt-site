@@ -20,7 +20,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const {G, at} = W, PI = Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 
 // ---------- start
-await Promise.all(['600 40px "Playfair Display"', '600 40px Montserrat'].map(f => document.fonts.load(f).catch(() => {})));
+await Promise.all(['600 40px "Playfair Display"', '600 40px Montserrat'].map(f => document.fonts.load(f, document.documentElement.lang === 'tr' ? 'aığşİ' : undefined).catch(() => {})));
 W.detail(.5);
 const r = new T.WebGLRenderer({antialias: true}); r.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(pointer:coarse)").matches ? 1.5 : 1.75)); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
 document.body.prepend(r.domElement);
@@ -381,7 +381,7 @@ function roomView() { const p = cam.aspect < 1, S = Math.sin(YAW), C = Math.cos(
   if (mode === 'plunge') { d = p ? 16 : 11.5; x = 1.75; z = -1.1; y = p ? .1 : .75; h = .5; }
   if (mode === 'stones') { d = p ? 11.5 : 8.2; x = M.LOOK.x; z = M.LOOK.z; y = M.LOOK.y(rm.live) - (p ? .35 : .1); h = .3; }
   tl.set(x, y, z); tp.set(x + S * d * .8, y + d * h, z + C * d * .8); }
-const badge = () => { names.forEach(m => m.visible = mode !== 'intro'); $('duo').hidden = mode !== 'walk' || overview; const j = !touch || mode !== 'walk' || overview; if (pad.hidden !== j) { pad.hidden = j; document.body.classList.toggle('joy', !j); if (j) joyOff(); } const t = pair.draw(mode !== 'intro' && mode !== 'wish' && mode !== 'wheel' && mode !== 'page' && mode !== 'desk' && !overview), n = t || visitor.name || 'You'; if ($('me').textContent !== n) $('me').textContent = n; };
+const badge = () => { names.forEach(m => m.visible = mode !== 'intro'); $('duo').hidden = mode !== 'walk' || overview; const j = !touch || mode !== 'walk' || overview; if (pad.hidden !== j) { pad.hidden = j; document.body.classList.toggle('joy', !j); if (j) joyOff(); } const t = pair.draw(mode !== 'intro' && mode !== 'wish' && mode !== 'wheel' && mode !== 'page' && mode !== 'desk' && !overview), n = KL(t) || visitor.name || KL('You'); if ($('me').textContent !== n) $('me').textContent = n; };
 function draw() { badge(); look3.view(!rm, rm ? rm.s : sc); r.render(rm ? rm.s : sc, cam); if (!$('bub').hidden && who) put($('bub'), who.p); if (mode === 'desk' && $('lady')) { put($('lady'), shot === 'globe' ? v2.set(A.GLOBE[0], 2.5, A.GLOBE[2]) : v2.set(0, 2.2, -1.62)); return; } if (rm) { put($('me'), v2.copy(me.position).setY(mode === 'seat' ? 2.5 : 2.2)); return; } if (mode === 'walk' || mode === 'fly') { SPOTS.forEach(q => { put(q.e, (overview || mode === 'fly') && cam.aspect < 1 && q.low || q.top); if (near === q || near?.cam) q.e.style.visibility = 'hidden'; }); put($('me'), v2.copy(me.position).setY(2.95)); if (near?.cam) $('me').style.visibility = 'hidden'; } }
 const v2 = new T.Vector3();
 const size = () => { r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; look3.resized = size; size(); addEventListener('resize', size);
@@ -410,7 +410,7 @@ const drawRobes = () => { const all = store.get('prizes', []).some(p => p.t === 
 const drawMan = () => document.querySelectorAll('[data-man]').forEach(b => b.setAttribute('aria-pressed', !!+b.dataset.man === !!visitor.man));
 document.querySelectorAll('[data-man]').forEach(b => b.onclick = () => { visitor.man = !!+b.dataset.man; dress(); drawMan(); });
 let entered = false, from2 = null;
-const enterTown = direct => { $('intro').hidden = true; $('hud').hidden = $('me').hidden = $('pins').hidden = false; $('me').textContent = visitor.name || 'You'; me.rotation.y = PI; document.activeElement?.blur?.(); pair.hello(); if (entered) { mode = 'walk'; snap = true; if (from2) { me.position.copy(from2[0]); me.rotation.y = from2[1]; } return; } entered = true; if (invited) me.position.x = 1.9; pair.join(); if (direct) { mode = 'walk'; const s = SPOTS.find(q => q.n === direct); me.position.copy(s.door); enter(direct); } else startFly(); };
+const enterTown = direct => { $('intro').hidden = true; $('hud').hidden = $('me').hidden = $('pins').hidden = false; $('me').textContent = visitor.name || KL('You'); me.rotation.y = PI; document.activeElement?.blur?.(); pair.hello(); if (entered) { mode = 'walk'; snap = true; if (from2) { me.position.copy(from2[0]); me.rotation.y = from2[1]; } return; } entered = true; if (invited) me.position.x = 1.9; pair.join(); if (direct) { mode = 'walk'; const s = SPOTS.find(q => q.n === direct); me.position.copy(s.door); enter(direct); } else startFly(); };
 $('mylook').onclick = () => { if (mode !== 'walk' || rm) return; if (overview) setMap(false); from2 = [me.position.clone(), me.rotation.y]; me.position.set(0, .08, 9.6); snap = true; mode = 'intro'; goal = near = null; me.rotation.y = .25; for (const k of ['near', 'hint', 'pins', 'hud', 'me']) $(k).hidden = true; $('intro').hidden = false; $('start').textContent = 'Done'; $('start').nextElementSibling.hidden = true; drawRobes(); };
 export function ready(direct) {
   if (invited) { const p = $('join').querySelectorAll('p')[1]; p.textContent = 'You are invited for a walk. Pick a name, pick a robe and meet your partner inside.'; $('join').classList.add('inv'); }
