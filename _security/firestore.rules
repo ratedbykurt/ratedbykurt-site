@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function kurt() { return request.auth != null && request.auth.uid == 'owner'; }
+    function guest() { return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous'; }
+    function new() { return request.resource.data; }
+
+    // one score per visitor and product
+    match /scores/{id} {
+      allow list: if true;
+      allow create, update: if guest()
+        && id == new().i + '_' + request.auth.uid
+        && new().keys().hasOnly(['i', 'v', 'at']) && new().i.matches('[a-z0-9-]{2,20}')
+        && new().v is int && new().v >= -3 && new().v <= 10 && new().at == request.time;
+    }
+    // wishes wait here, only Kurt can read them. Ten per visitor.
+    match /inbox/{id} {
+      allow read: if kurt();
+      allow delete: if kurt() || (guest() && id.matches(request.auth.uid + '_[0-9]'));
+      allow create: if guest() && id.matches(request.auth.uid + '_[0-9]')
+        && new().keys().hasOnly(['t', 'c', 'x', 'at']) && new().t is string && new().t.size() > 0 && new().t.size() <= 90
+        && new().c is int && new().c >= 0 && new().c <= 5 && new().get('x', true) == true && new().at == request.time;
+    }
+    // what everyone sees on the tree
+    match /public/wishes {
+      allow get: if true;
+      allow create, update: if kurt() && new().keys().hasOnly(['l'])
+        && new().l is list && new().l.size() <= 60;
+    }
+  }
+}

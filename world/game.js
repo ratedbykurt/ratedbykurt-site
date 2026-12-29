@@ -1,3 +1,4 @@
+import {town as townRequest} from './town-api.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as W from './world.js';
@@ -268,17 +269,38 @@ function startYoga() { still('yoga'); me.visible = false; breath = 0; const pick
 function endYoga() { setPose(null); me.visible = true; me.position.set(MAT[0], .08, MAT[1] + 1.6); me.rotation.y = PI; free(); }
 
 // ---------- wheel window
-let force = -1, phase = 'idle', clock = 0, from = 0, to = 0, prize = 0, spinT = 6.4, last = 0, run = -1, back = -1, pullT = -1, last10 = 0, won = -1;
+let phase = 'idle', clock = 0, from = 0, to = 0, prize = 0, spinT = 6.4, last = 0, run = -1, back = -1, pullT = -1, last10 = 0, won = -1;
 const setCrew = on => { yoga.userData.people.forEach(p => p.visible = !on); crew.forEach(c => c.visible = on); };
-function openWheel() { mode = 'wheel'; goal = null; for (const k in keys) keys[k] = 0; phase = 'idle'; $('win').hidden = false; $('pull').hidden = false; $('ttl').hidden = false; $('card').hidden = true; for (const k of ['near', 'hint', 'pins', 'hud', 'me']) $(k).hidden = true; const p = loc(2.75, .08, 1.5); me.position.copy(p); me.rotation.y = W.WHEEL[2] + PI * 1.22; $('pull').focus({preventScroll: true}); }
+function openWheel() { $('ttl').querySelector('p').textContent='One demo spin. No real prizes.'; mode = 'wheel'; goal = null; for (const k in keys) keys[k] = 0; phase = 'idle'; $('win').hidden = false; $('pull').hidden = false; $('ttl').hidden = false; $('card').hidden = true; for (const k of ['near', 'hint', 'pins', 'hud', 'me']) $(k).hidden = true; const p = loc(2.75, .08, 1.5); me.position.copy(p); me.rotation.y = W.WHEEL[2] + PI * 1.22; $('pull').focus({preventScroll: true}); }
 function endShow() { show.visible = false; holder.clear(); $('card').hidden = true; won = -1; if (run >= 0 && back < 0) back = clock; }
 function closeWheel() { if (phase === 'spin') return; endShow(); mode = 'walk'; near = null; $('win').hidden = true; for (const k of ['pins', 'hud', 'me']) $(k).hidden = false; me.position.copy(loc(.6, .08, 3.4)); document.activeElement?.blur?.(); }
-function pull() { if (phase !== 'idle' || spun()) return; audio(); endShow(); store.set('spin1', true); phase = 'spin'; $('pull').hidden = true; $('ttl').hidden = true; pullT = 0; clock = 0; run = back = -1; setCrew(false); prize = Math.floor(Math.random() * 5); if (force >= 0) prize = force;
+async function pull() {
+  if (phase !== 'idle' || spun()) return;
+  audio();
+  phase='pending';
+  $('pull').disabled=true;
+  try {
+    const result=await townRequest({action:'spin'});
+    if (mode!=='wheel' || phase!=='pending') return;
+    if (!result.preview || !Number.isInteger(result.slot) || result.slot<0 || result.slot>=PRIZE.length) throw new Error();
+    prize=result.slot;
+  } catch {
+    if (mode==='wheel' && phase==='pending') {
+      phase='idle';
+      $('ttl').querySelector('p').textContent='Please try again in a minute.';
+    }
+    return;
+  } finally { $('pull').disabled=false; }
+  endShow(); store.set('spin1', true); phase = 'spin'; $('pull').hidden = true; $('ttl').hidden = true; pullT = 0; clock = 0; run = back = -1; setCrew(false); 
   const d = 2 * PI, cur = ((disc.rotation.z % d) + d) % d; disc.rotation.z = from = cur; let end = prize * .4 * PI + (Math.random() - .5) * .28 * PI; end = end - d * (calm ? 2 : 8); to = end; last = 0; spinT = calm ? 2.5 : 6.6; $('win').focus?.(); }
-function win() { phase = 'won'; won = 0; const P = PRIZE[prize]; holder.clear(); holder.add(P.o()); show.visible = true; $('pt').textContent = P.t; $('pp').textContent = P.p; $('take').textContent = P.b; $('fine').textContent = CONFIG.preview ? 'Preview. Prizes are examples until the discount codes are in.' : '';
-  const code = CONFIG.codes[P.s]; addPrize({t: P.t, n: P.s ? (code ? `Your code: ${code}` : 'Your code opens with the first brand in this shop.') : P.n}); $('card').hidden = false; $('take').focus({preventScroll: true}); burst(); [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * .09, .9, .2)); [262, 330, 392].forEach(f => tone(f, .45, 1.8, .12, 'triangle')); }
+function win() { phase = 'won'; won = 0; const P = PRIZE[prize]; holder.clear(); holder.add(P.o()); show.visible = true; $('pt').textContent = prize===2 ? 'Beef tallow cream' : P.t;
+  $('pp').textContent = prize===1 ? P.p : 'This is a demo spin. There is no physical prize or discount to claim.';
+  $('take').textContent = prize===1 ? P.b : 'Back to town';
+  $('fine').textContent = 'Lucky Lotus · Preview only';
+  if (prize===1) addPrize({t:P.t,n:P.n});
+  $('card').hidden = false; $('take').focus({preventScroll: true}); burst(); [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * .09, .9, .2)); [262, 330, 392].forEach(f => tone(f, .45, 1.8, .12, 'triangle')); }
 $('pull').onclick = pull; $('x').onclick = closeWheel;
-$('take').onclick = () => { const k = prize; if (k === 1) { visitor.robe = GOLD; dress(); } closeWheel(); near = null; if (k === 0 || k === 4) { mode = 'page'; openBasket(); } else if (k === 2) mail('cream'); else if (k === 3) mail('test'); };
+$('take').onclick = () => { const k = prize; if (k === 1) { visitor.robe = GOLD; dress(); } closeWheel(); near = null; };
 $('go').onclick = () => { audio(); $('go').blur(); near?.go(); };
 
 function crewStep(t) {
@@ -386,5 +408,5 @@ export function ready(direct) {
   drawRobes(); drawMan(); $('nick').value = visitor.name; $('start').disabled = false; $('start').textContent = direct ? `Go to ${direct}` : 'Start walking';
   $('join').onsubmit = e => { e.preventDefault(); visitor.name = $('nick').value.trim(); store.set('visitor', visitor); audio(); startMusic(); enterTown(direct); };
   tick(.016); draw(); id = requestAnimationFrame(loop);
-  if (/#test$|-test$/.test(location.hash)) window.KW = {step(s, n = 1) { for (let i = 0; i < n; i++) tick(s); if (mode !== 'page') draw(); }, stop() { live = false; cancelAnimationFrame(id); }, force(n) { force = n; }, fly() { return fly; }, warp(n) { me.position.copy(SPOTS.find(q => q.n === n).door); }, put(x, z) { me.position.x = x; me.position.z = z; }, push(k, v) { keys[k] = v; }, skip(n) { if (fly >= 0) fly = n; }, solid: (x, z) => push(solid, ...offBeds(x, z)), sky, get wish() { return wish; }, get pair() { return pair; }, get at() { return {mode, room: rm?.n, info: r.info.render.calls, phase, stones: rm?.live?.st, near: near?.n, x: me.position.x, z: me.position.z, prize, music: deck.map(d => !d.paused)}; }};
+  if (['localhost','127.0.0.1'].includes(location.hostname) && /#test$|-test$/.test(location.hash)) window.KW = {step(s, n = 1) { for (let i = 0; i < n; i++) tick(s); if (mode !== 'page') draw(); }, stop() { live = false; cancelAnimationFrame(id); }, fly() { return fly; }, warp(n) { me.position.copy(SPOTS.find(q => q.n === n).door); }, put(x, z) { me.position.x = x; me.position.z = z; }, push(k, v) { keys[k] = v; }, skip(n) { if (fly >= 0) fly = n; }, solid: (x, z) => push(solid, ...offBeds(x, z)), sky, get wish() { return wish; }, get pair() { return pair; }, get at() { return {mode, room: rm?.n, info: r.info.render.calls, phase, stones: rm?.live?.st, near: near?.n, x: me.position.x, z: me.position.z, prize, music: deck.map(d => !d.paused)}; }};
 }
