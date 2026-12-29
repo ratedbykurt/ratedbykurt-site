@@ -395,4 +395,7 @@ KLDICT({"Rated by Kurt · Wellness & recovery, rated honestly":"Rated by Kurt ·
 "No supporters yet. Be the first one on this list.":"Henüz destekçi yok. Bu listede ilk sen ol.",
 "Support a goal":"Bir hedefi destekle",
 "Copied. Paste into your email to team@ratedbykurt.com.":"Kopyalandı. E-postana yapıştırıp team@ratedbykurt.com adresine gönder.",
-"Text selected. Use Copy on your device.":"Metin seçildi. Cihazında Kopyala’yı kullan."});
+"Text selected. Use Copy on your device.":"Metin seçildi. Cihazında Kopyala’yı kullan.",
+"Ten out of ten":"On üzerinden on",
+"A full moon":"Dolunay",
+"Every single thing in Kurt's World, in one day":"Kurt’s World’deki her şey, tek günde"});

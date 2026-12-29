@@ -395,4 +395,7 @@ KLDICT({"Rated by Kurt · Wellness & recovery, rated honestly":"Rated by Kurt ·
 "No supporters yet. Be the first one on this list.":"Noch niemand hier. Sei der erste Name auf dieser Liste.",
 "Support a goal":"Ein Ziel unterstützen",
 "Copied. Paste into your email to team@ratedbykurt.com.":"Kopiert. Füge es in deine E-Mail an team@ratedbykurt.com ein.",
-"Text selected. Use Copy on your device.":"Text ausgewählt. Nutze Kopieren auf deinem Gerät."});
+"Text selected. Use Copy on your device.":"Text ausgewählt. Nutze Kopieren auf deinem Gerät.",
+"Ten out of ten":"Zehn von zehn",
+"A full moon":"Vollmond",
+"Every single thing in Kurt's World, in one day":"Wirklich alles in Kurt’s World, an einem Tag"});

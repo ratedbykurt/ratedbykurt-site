@@ -812,6 +812,9 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})
     +box('Gifts from brands',theirs.map(x=>row(x.n,x.g,'From '+x.from+(x.why?' · '+x.why:''))),'No winners yet. Brands in Kurt\u2019s World give something to the community, and the people who win it are listed here.')+'</div>';
   document.getElementById('sl').innerHTML=box('Supporters',SUPPORTERS.map(x=>row(x.n,'€'+(x.usdCents/x.usdPerEuro/100).toFixed(2),'For: '+PACKS[x.pack].t)),'No supporters yet. Be the first one on this list.')
     +`<div class="btns"><a class="btn fill" href="#support">Support a goal</a></div>`;
+  // Ten out of ten in Kurt's World: names Kurt approved on world/wishes.html, read when the list is opened
+  let asked=false;const tens=()=>{if(asked||location.hash!=='#winners')return;asked=true;import('./world/data.js').then(({DB})=>fetch(`https://firestore.googleapis.com/v1/projects/${DB.project}/databases/(default)/documents/public/wishes?key=${DB.key}`)).then(r=>r.ok?r.json():{}).then(j=>{const L=(j.fields?.l?.arrayValue?.values||[]).map(v=>v.mapValue.fields).filter(f=>f.w).map(f=>String(f.t?.stringValue||'').slice(0,24)).filter(Boolean);if(L.length)document.getElementById('wl').insertAdjacentHTML('afterbegin',box('Ten out of ten',L.map(n=>row(n,'A full moon','Every single thing in Kurt\u2019s World, in one day')),''))}).catch(()=>{asked=false})};
+  addEventListener('hashchange',tens);tens();
   menu.addEventListener('click',()=>{const o=links.classList.toggle('open');menu.setAttribute('aria-expanded',o)});
   addEventListener('hashchange',show);show();
 }
