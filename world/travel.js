@@ -67,7 +67,7 @@ async function next(first) { const l = WINS(), w = page.querySelector('.win'); i
   if (await big && here()) s.style.backgroundImage = `url(${large(p)}),url(${thumb(p)})`; if (here()) { const n = l[(wi + 1) % l.length]; load(thumb(n)); load(large(n)); } }
 
 // ---------- one place
-function open(id) { const p = by(id); if (!p) return; const m = mine[id], k = perk(p); stamp(p.c); paint(LUX);
+function open(id) { const p = by(id); if (!p) return; mine = store.get('tscores', {}); const m = mine[id], k = perk(p); stamp(p.c); paint(LUX);
   pop(`<div class="plc"><div class="top2"><img src="${large(p)}" alt="${p.real ? esc(p.name) : ''}">${p.real ? '' : '<span class="nop">Photo of the area or a similar place</span>'}</div><div class="bd"><p class="tw">${flag(p.c)}${esc(p.town)}, ${esc(land(p.c))}</p><h2>${esc(p.name)}</h2><p class="ld">${esc(p.why)}</p>
 <div class="big3"><div><b>Kurt</b>${kurt(p)}<small>${p.score == null ? 'Kurt has not scored it yet' : 'Been there'}</small></div><div><b>Guests</b>${guests(p)}<small>${p.guest ? `${num(p.guest[2])} reviews, ${esc(p.guest[3])}, ${esc(p.guest[4])}` : 'No public reviews found'}</small></div><div><b>Our desk</b>${desk(p)}<small>${p.desk ? esc(p.desk[1]) : 'Too early to tell'}</small></div></div>
 ${k ? `<div class="tick"><div><b>${esc(k[0])}</b><p>${esc(k[1])}</p><small>${until(p)}</small></div><a class="btn" href="${esc(k[3])}" target="_blank" rel="noopener" data-out="${p.id}">See the offer ↗</a></div>` : ''}${p.code ? `<div class="tick cp"><div><b>Coupon for you</b><p>Show or type this code when you book.</p></div><button data-code="${esc(p.code)}">${esc(p.code)}</button></div>` : ''}

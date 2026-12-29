@@ -103,6 +103,7 @@ hooks.music = () => { audio(); if (!playing) startMusic(); else muted = !muted; 
 
 // ---------- walking
 const keys = {}, KEY = {ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r'};
+const xr = {on: false};   // true while a headset is on, see vr.js
 let goal = null, near = null, mode = 'intro', step = 0, walked = 0, overview = false;
 addEventListener('keydown', e => {
   if (!$('page').hidden || !$('veil').hidden || mode === 'intro') return;
@@ -330,7 +331,7 @@ function tick(dt) {
     else { stride(0); me.position.y = F; }
     let best = null, bd = 1; for (const q of rm ? rm.R.spots : SPOTS) { const c = q.c || q.door, d = Math.hypot(me.position.x - c.x, me.position.z - c.z) / q.d; if (d < bd) { best = q; bd = d; } } if (overview) best = null;
     if (dried > 0) { dried -= dt; if (L && dried > .6) dried = .6; best = null; if (dried <= 0) $('hint').hidden = true; } if (best !== near) { near = best; $('near').hidden = !near; if (near) { $('hint').hidden = true; $('nt').textContent = near.n; $('np').textContent = near.line; $('go').hidden = !near.go; $('go').textContent = near.cta || ''; $('near').classList.toggle('tip', !near.go); $('near').style.setProperty('--dp', near.dp || '#3D4234'); } }
-    if (!near?.auto) { wrote = false; dwell = 0; } else if (!wrote && !L && !overview && $('veil').hidden) { dwell += dt; if (dwell > .45) near.go(); } else dwell = 0;
+    if (!near?.auto) { wrote = false; dwell = 0; } else if (!xr.on && !wrote && !L && !overview && $('veil').hidden) { dwell += dt; if (dwell > .45) near.go(); } else dwell = 0;
     const tall = Math.max(1, 1.25 / cam.aspect); tl.set(me.position.x * .9, .6, me.position.z - 1.5); tp.set(me.position.x * .9, 19 * tall, me.position.z + 21 * tall);
     if (near?.cam) near.cam(tl, tp, tall);
     if (rm) roomView();
@@ -396,6 +397,14 @@ const goShop = (n, tab) => { if (!ready2()) return false; mode = 'page'; near = 
 pair = makePair({sc, me: () => me, visitor, roomNow: () => rm?.n || '', shopDoor: n => SPOTS.find(q => q.n === n)?.door, tree: wish, tone, calm, goShop, goRoom: n => goShop(n) && hooks.room(n), mode: () => mode, put,
   goto: (x, z) => { if (!ready2()) return; if (!$('page').hidden) { $('page').hidden = true; $('page').innerHTML = ''; } mode = 'walk'; [x, z] = push(solid, ...offBeds(x, z)); me.position.set(x, .08, z); goal = near = null; }});
 
+// ---------- the headset: vr.js is loaded only where there is one
+const tidy = (x, z) => { if (rm) { x = clamp(x, -3.5, 3.65); z = clamp(z, -2.4, 2.75); [x, z] = push(rm.R.solid, x, z); return [clamp(x, -3.5, 3.65), clamp(z, -2.4, 2.75)]; } [x, z] = push(solid, ...offBeds(x, z)); const e = Math.hypot(x / 27.2, z / 23.4); return e > 1 ? [x / e, z / e] : [x, z]; };
+const port = {r, sc, cam, xr, look3, SPOTS, PLACES: W.PLACES, joy, YAW, tone, loc, tick, tidy, outRoom, openWheel, spun, audio, get me() { return me; }, get rm() { return rm; }, get near() { return near; }, get mode() { return mode; }, get phase() { return phase; },
+  begin() { if (mode === 'intro') $('join').requestSubmit(); if (!ready2()) return false; $('page').hidden = true; $('page').innerHTML = ''; mode = 'walk'; near = goal = null; xr.on = true; live = false; cancelAnimationFrame(id); return true; },
+  end() { if (mode === 'wheel' && phase !== 'spin') closeWheel(); outRoom(); xr.on = false; me.visible = true; joyOff(); near = null; snap = true; size(); if (!live) { live = true; was0 = pt = performance.now(); id = requestAnimationFrame(loop); } },
+  page(f) { mode = 'page'; near = null; $('near').hidden = $('hint').hidden = true; f(); }};
+const headset = () => { if (!navigator.xr || (/Android/.test(navigator.userAgent) && !/Quest|Oculus|Pico|VR|XR/.test(navigator.userAgent))) return; navigator.xr.isSessionSupported('immersive-vr').then(ok => ok && import('./vr.js').then(m => m.setup(port))).catch(() => {}); };
+
 // ---------- arrival
 const drawRobes = () => { const all = store.get('prizes', []).some(p => p.t === PRIZE[1].t) ? [...ROBES, GOLD] : ROBES; $('robes').replaceChildren(...all.map(c => { const b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--c', c); b.setAttribute('aria-label', c === GOLD ? 'Gold robe' : ['Blush', 'Sage', 'Linen', 'Blue', 'Yellow', 'Clay'][ROBES.indexOf(c)] + ' robe'); b.setAttribute('aria-pressed', c === visitor.robe); b.onclick = () => { visitor.robe = c; dress(); drawRobes(); }; return b; })); };
 const drawMan = () => document.querySelectorAll('[data-man]').forEach(b => b.setAttribute('aria-pressed', !!+b.dataset.man === !!visitor.man));
@@ -407,6 +416,6 @@ export function ready(direct) {
   if (invited) { const p = $('join').querySelectorAll('p')[1]; p.textContent = 'You are invited for a walk. Pick a name, pick a robe and meet your partner inside.'; $('join').classList.add('inv'); }
   drawRobes(); drawMan(); $('nick').value = visitor.name; $('start').disabled = false; $('start').textContent = direct ? `Go to ${direct}` : 'Start walking';
   $('join').onsubmit = e => { e.preventDefault(); visitor.name = $('nick').value.trim(); store.set('visitor', visitor); audio(); startMusic(); enterTown(direct); };
-  tick(.016); draw(); id = requestAnimationFrame(loop);
+  tick(.016); draw(); id = requestAnimationFrame(loop); headset();
   if (['localhost','127.0.0.1'].includes(location.hostname) && /#test$|-test$/.test(location.hash)) window.KW = {step(s, n = 1) { for (let i = 0; i < n; i++) tick(s); if (mode !== 'page') draw(); }, stop() { live = false; cancelAnimationFrame(id); }, fly() { return fly; }, warp(n) { me.position.copy(SPOTS.find(q => q.n === n).door); }, put(x, z) { me.position.x = x; me.position.z = z; }, push(k, v) { keys[k] = v; }, skip(n) { if (fly >= 0) fly = n; }, solid: (x, z) => push(solid, ...offBeds(x, z)), sky, get wish() { return wish; }, get pair() { return pair; }, get at() { return {mode, room: rm?.n, info: r.info.render.calls, phase, stones: rm?.live?.st, near: near?.n, x: me.position.x, z: me.position.z, prize, music: deck.map(d => !d.paused)}; }};
 }

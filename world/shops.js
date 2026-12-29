@@ -38,6 +38,9 @@ export const bar = (back = '← Back to town') => `<div class="bar"><button clas
 export const show = html => { page.classList.remove('see'); closeCast(); page.innerHTML = html; page.hidden = false; page.scrollTop = 0; page.focus({preventScroll: true}); };
 export const addPrize = p => { prizes = [...prizes.filter(x => x.t !== p.t), p]; store.set('prizes', prizes); };
 
+// the same scores and pictures inside the headset, see vr.js
+export const vr = {art, mine: id => scores[id], average: async id => db ? db.average(id) : null, rate(id, v) { scores[id] = v; store.set('scores', scores); hooks.tell?.({t: 'rate', id, v}); share(id, v); }};
+
 // ---------- one shop
 const act = i => i.v ? `data-play="${i.v}"` : i.cast ? `data-cast="${i.id}"` : '';
 const card = i => `<article class="card"><${i.url ? 'div' : 'button'} class="pic ${i.art ? 'art' : 'cv'}${i.v ? ' vid' : ''}" ${i.url ? '' : `${act(i) || `data-open="${i.id}"`} aria-label="${i.cta || 'Open'} ${esc(i.name)}"`}><img src="${art(i)}" alt="${i.art ? 'Cover of ' + esc(i.name) : ''}" loading="lazy"></${i.url ? 'div' : 'button'}><div class="in"><div class="nm"><h3>${esc(i.name)}</h3>${i.badge ? `<span class="tst">${i.badge}</span>` : i.cta ? '' : i.score == null ? '<span class="tst">Testing now</span>' : sc(i.score)}</div><p>${esc(i.why)}${i.sent ? ' Sent by the brand.' : ''}</p><div class="ft">${i.url ? `<span></span><a class="btn" href="${i.url}" target="_blank" rel="noopener">${i.cta} ↗</a>` : act(i) ? `<span></span><button ${act(i)}>${i.cta}</button>` : i.open ? `<span></span><button data-open="${i.id}">Open the card</button>` : `<button class="q" data-open="${i.id}">Details</button>${i.visit ? '' : `<button data-add="${i.id}">${basket.includes(i.id) ? 'In basket' : '+ Basket'}</button>`}`}</div></div></article>`;
