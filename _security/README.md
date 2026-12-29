@@ -1,8 +1,9 @@
 # Integration checks for Kurt’s World
 
-This candidate combines the main content snapshot with the separate release build.
-Continue editing main. Reconcile later changes to world/db.js and world/wishes.html
-before integration. Do not copy dist or overwrite a newer production checkout.
+The shared rules in AGENTS.md and CLAUDE.md apply to all work. Always start by
+pulling the latest main, the only working and production branch. Release is a
+backup only; never edit or merge into it. Do not copy dist or overwrite a newer
+production checkout. Preserve security code, polls and functions.
 
 ## Local validation
 
@@ -13,8 +14,8 @@ before integration. Do not copy dist or overwrite a newer production checkout.
 - Run python3 _security/check_web.py with Python Playwright and its Chromium
   browser installed or provide the CHROMIUM executable path. The browser test
   mocks all external endpoints and only uses synthetic accounts. Test real
-  video, podcast, analytics, partner invitations, and device browsers on a
-  protected preview before publishing. The sandbox test is not a hardware test.
+  video, podcast, analytics, partner invitations, and device browsers locally before publishing when relevant.
+  Deploy previews and branch deploys stay disabled. The sandbox test is not a hardware test.
 - For permission tests copy firebase.json, firestore.rules and permissions.test.mjs
   into a separate temporary directory. Install Java 25, Node 24 and local npm
   packages firebase-tools@16.0.1, firebase@13.5.1 and @firebase/rules-unit-testing@6.0.0.
@@ -42,11 +43,16 @@ a trusted backend and independently random public IDs before customer accounts.
 Ten wish slots per anonymous identity are not a rate limit. Verify server-side
 abuse controls and keep real prizes, payment and customer data out of this demo.
 
-The domain now points to Netlify. Keep main for development, reconcile changes
-into release and publish dist as a single reviewed batch. Main does not
-automatically update the Netlify site. Preserve release changes to world/db.js,
-world/moderation.js and the build and test directories. Verify with
-`python3 _security/verify_publish.py --live` after publication.
+The domain points to the existing ratedbykurt Netlify project. Only main is
+used for development and automatic Git-based production deployments. Run the
+build before every push; never push if it fails. Batch changes (about 15 credits
+for each production deploy), or use [skip netlify] in the commit message to
+defer publication. Never upload by hand or force push. Preserve world/db.js,
+world/moderation.js, polls, functions and all build and test directories.
+Never commit passwords, tokens, private data or location details. Verify with
+`python3 _security/verify_publish.py --live` after publication. If a published
+change breaks the site, roll back to the previous working Netlify deploy first,
+then fix it in main. A failed build leaves the previous deploy live.
 The publication archive contains web code and assets only. It is not a Firestore backup.
 REST calls currently do not send App Check tokens. Enabling enforcement now
 would break legitimate traffic. Integrate and monitor coverage before enforcing.

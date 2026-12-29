@@ -1,4 +1,4 @@
-# Use the release branch for production. The original CNAME belongs to GitHub Pages.
+# Production uses main via the existing Netlify project; release is a backup only.
 [build]
   command = "python3 _deploy/build.py"
   publish = "dist"
