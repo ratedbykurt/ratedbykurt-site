@@ -58,10 +58,15 @@ export async function rate(id, v) { const t = await guest.token(true); await com
 export async function average(id) { const [r] = await post(API + ':runAggregationQuery', {structuredAggregationQuery: {structuredQuery: {from: [{collectionId: 'scores'}], where: {fieldFilter: {field: {fieldPath: 'i'}, op: 'EQUAL', value: {stringValue: id}}}}, aggregations: [{alias: 'n', count: {}}, {alias: 'a', avg: {field: {fieldPath: 'v'}}}]}}), o = O(r.result.aggregateFields); return {n: o.n || 0, a: o.a}; }
 
 // ---------- wishes: they wait in the inbox until Kurt lets them on the tree
+// A ten out of ten waits in the same inbox. Its text starts with a star, so nobody mistakes it for a wish.
+export const TEN = /^★10 (.{1,24}) ★ (Instagram|TikTok|YouTube):([A-Za-z0-9._-]{1,30})$/;
 const board = async t => { const r = await fetch(`${API}/public/wishes?key=${DB.key}`, {cache: 'no-store', headers: t ? {Authorization: 'Bearer ' + t} : {}}); if (r.status === 404) return {l: []}; if (!r.ok) throw new Error(r.status); const j = await r.json(); return {l: O(j.fields).l || [], v: j.updateTime}; };
-export const wishes = async () => (await board()).l;
+export const wishes = async () => (await board()).l.filter(w => !w.w);
+export const winners = async () => (await board()).l.filter(w => w.w).map(w => w.t);
 // gives back the id of the wish, or '' when it stays private
-export async function wish(t, c) { const n = store.get('wn', 0); if (n > 9 || /https?:|www\.|\.[a-z]{2,}\/|\.com|@/i.test(t)) return ''; const k = await guest.token(true), id = guest.uid + '_' + n; store.set('wn', n + 1); await commit([put('inbox/' + id, {t, c}, {...now, ...fresh})], k); return id; }
+export async function wish(t, c) { const n = store.get('wn', 0); if (n > 9 || /★|https?:|www\.|\.[a-z]{2,}\/|\.com|@/i.test(t)) return ''; const k = await guest.token(true), id = guest.uid + '_' + n; store.set('wn', n + 1); await commit([put('inbox/' + id, {t, c}, {...now, ...fresh})], k); return id; }
+export async function claim(name, kind, handle) { const k = await guest.token(true), t = `★10 ${name} ★ ${kind}:${handle}`; if (!TEN.test(t)) throw new Error('name'); for (let n = 9, err; ; n--) try { const id = guest.uid + '_' + n; await commit([put('inbox/' + id, {t, c: 0}, {...now, ...fresh})], k); return id; } catch (e) { if (n < 1 || ![400, 403, 409].includes(e.status)) throw e; } }
+export async function unclaim(id, name) { const token = await guest.token(true); await commit([{delete: `${ROOT}/inbox/${id}`}], token); const l = (await board()).l, key = await publicId(id); if (l.some(w => w.k === key)) await commit([put('inbox/' + id, {t: name, c: 0, x: true}, {...now, ...fresh})], token); }
 // Keep Firebase document names out of the public tree. This is a pseudonym,
 // not an access token. Authorization remains in Firestore rules.
 const publicId = async id => {
@@ -84,17 +89,19 @@ export async function unwish(id, t, c) {
 // ---------- Kurt's own page (wishes.html)
 export const desk = {
   signIn: (email, password) => kurt.login(email, password), signOut: () => kurt.out(), ready: () => !!kurt.uid,
-  async load() { const t = await kurt.token(), r = await post(API + ':runQuery', {structuredQuery: {from: [{collectionId: 'inbox'}], orderBy: [{field: {fieldPath: 'at'}}], limit: 100}}, t); return {inbox: r.filter(x => x.document).map(x => ({k: x.document.name.split('/').pop(), ...O(x.document.fields)})), l: await wishes()}; },
+  async load() { const t = await kurt.token(), r = await post(API + ':runQuery', {structuredQuery: {from: [{collectionId: 'inbox'}], orderBy: [{field: {fieldPath: 'at'}}], limit: 100}}, t); return {inbox: r.filter(x => x.document).map(x => ({k: x.document.name.split('/').pop(), ...O(x.document.fields)})), l: (await board()).l}; },
   // change the list on the tree and clear the note from the inbox in one go
   async set(k, w) {
     const t = await kurt.token(), b = await board(t), key = await publicId(k);
     // Migrate old entries on the next authorized edit, keeping only public fields.
     const normalized = await Promise.all(b.l.map(async item => ({
-      k: await publicId(item.k), t: item.t, c: item.c
+      k: await publicId(item.k), t: item.t, c: item.c, ...(item.w && {w: 1})
     })));
     const l = normalized.filter(item => item.k !== key);
-    if (w) l.push({k: key, t: w.t, c: w.c});
-    const writes = [put('public/wishes', {l: l.slice(-60)}, {
+    if (w) l.push({k: key, t: w.t, c: w.c, ...(w.w && {w: 1})});
+    // the list holds 60: up to 40 winners stay, the oldest wishes make room
+    const tens = l.filter(i => i.w).slice(-40), notes = l.filter(i => !i.w).slice(tens.length - 60);
+    const writes = [put('public/wishes', {l: [...notes, ...tens]}, {
       currentDocument: b.v ? {updateTime: b.v} : {exists: false}
     })];
     if (k !== key) writes.push({delete: `${ROOT}/inbox/${k}`});

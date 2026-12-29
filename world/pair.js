@@ -26,7 +26,6 @@ export function makePair({sc, me, visitor, roomNow, shopDoor, tree, tone, calm, 
     else if (m.t === 'p' && [m.x, m.z, m.r].every(Number.isFinite)) at = {x: Math.max(-30, Math.min(30, m.x)), z: Math.max(-30, Math.min(30, m.z)), r: m.r, m: String(m.m || 'town').slice(0, 40)};
     else if (m.t === 'shop' && SHOPS[s] && where() !== s && roomNow() !== s) toast(`${who()} went into ${s}`, 'Come in', () => goShop(s));
     else if (m.t === 'room' && SHOPS[s] && roomNow() !== s) toast(`${who()} is in the ${s === 'Sleep' ? 'bedroom' : s === 'Recovery' ? 'recovery room' : s === 'Sauna' ? 'sauna' : s === 'Massage' ? 'massage room' : 'reading room'}`, 'Come in', () => goRoom(s));
-    else if (m.t === 'door') toast(`${who()} knows the secret word.`);
     else if (m.t === 'look' && known(m.id)) { const f = find(m.id); toast(`${who()} is looking at ${f.i.name}`, 'Look too', () => { if (where() !== f.s) goShop(f.s, f.i.tab); hooks.detail(m.id); }); }
     else if (m.t === 'add' && known(m.id)) { shared.add(m.id); toast(`${who()} put ${find(m.id).i.name} in your basket`); }
     else if (m.t === 'del' && known(m.id)) { shared.del(m.id); toast(`${who()} took ${find(m.id).i.name} out of your basket`); }
@@ -58,14 +57,14 @@ export function makePair({sc, me, visitor, roomNow, shopDoor, tree, tone, calm, 
   $('inv').onclick = () => { $('inv').blur(); invite(); };
   $('ges').onclick = e => { const g = e.target.closest('button')?.dataset.g; if (!g) return; e.target.blur(); send({t: g}); mine = {wave: 'Hi!', heart: '♥', here: 'Come here!'}[g]; mineT = 2.4; tone(880, 0, .3, .08); }; let mine = '', mineT = 0;
   if (!store.get('guest', '')) store.set('guest', uid(10));
-  const place = () => { const r = roomNow(), w = where(); return w === 'door' ? 'door' : w ? 'shop:' + w : r ? 'room:' + r : 'town'; };
+  const place = () => { const r = roomNow(), w = where(); return w ? 'shop:' + w : r ? 'room:' + r : 'town'; };
   setInterval(() => { if (!con?.open) return; const p = me().position; send({t: 'p', x: +p.x.toFixed(2), z: +p.z.toFixed(2), r: +me().rotation.y.toFixed(2), m: place()}); if (pal && performance.now() - seen > 25000) drop(1); }, 110);
   document.addEventListener('visibilitychange', () => { seen = performance.now(); if (!document.hidden && peer && !peer.destroyed && peer.disconnected) try { peer.reconnect(); } catch { } });
   addEventListener('pagehide', () => send({t: 'bye'}));
   try { if (!link && sessionStorage.getItem('kw.host')) { host = sessionStorage.getItem('kw.host'); state = 'wait'; setTimeout(listen, 500); } } catch { } label();
   return {join: () => { if (link) { state = 'wait'; label(); join(); } }, hello, get name() { return pal && who(); }, get on() { return !!pal; }, get at() { return at && {...at, vis: fig?.visible}; },
     step(dt, stride) { mineT -= dt; bubT -= dt; if (!fig || !at) return; const here = roomNow(), [k, n] = at.m.split(':'); let x = at.x, z = at.z, r = at.r, show = true;
-      if (k === 'room') { show = here === n; } else { show = !here; if (k === 'shop' && shopDoor(n)) { const d = shopDoor(n); x = d.x + .9; z = d.z + .3; r = 0; } if (k === 'door') show = false; }
+      if (k === 'room') { show = here === n; } else { show = !here; if (k === 'shop' && shopDoor(n)) { const d = shopDoor(n); x = d.x + .9; z = d.z + .3; r = 0; } }
       const home = here ? me().parent : sc; if (fig.parent !== home) { home.add(fig); fig.position.set(x, .08, z); } fig.scale.copy(fig.userData.full); if (here) fig.scale.divideScalar(1.3); if (!fig.visible && show) fig.position.set(x, .08, z); fig.visible = show; if (!show) return;
       const p = fig.position, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d > 7) p.set(x, .08, z); else { const s = Math.min(1, dt * 9); p.x += dx * s; p.z += dz * s; }
       const F = here ? .05 : .08; if (d > .06) { stepT += dt * 11; stride(Math.sin(stepT), fig); p.y = F + (calm ? 0 : Math.abs(Math.cos(stepT)) * .06); } else { stride(0, fig); p.y = F; } let a = (r - fig.rotation.y) % (2 * PI); if (a > PI) a -= 2 * PI; if (a < -PI) a += 2 * PI; fig.rotation.y += a * Math.min(1, dt * 10); },

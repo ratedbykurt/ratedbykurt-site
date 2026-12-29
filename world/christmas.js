@@ -39,7 +39,7 @@ export function deck({sc, solid, leaves, couple, calm}) {
   // ---------- lights along the roofs, in each building's own front
   const arc = (R, y, z, a, b, n = 28) => [...Array(n + 1)].map((_, i) => { const q = a + (b - a) * i / n; return [Math.cos(q) * R, y + Math.sin(q) * R, z]; }), swag = (w, y, z, n = 5, d = .13) => [...Array(n * 6 + 1)].map((_, i) => [-w / 2 + w * i / n / 6, y - Math.sin(i % 6 / 6 * PI) * d, z]);
   const curve = q => { const u = Math.abs(q), k = 1 - u; return [Math.sign(q) * (2 * u * (1 - u) * 1.1 + u * u * 2.3), 2.3 + k * k * 1.42 + 2 * k * u * .15 - u * u * .14 - .05, 1.95]; };
-  const roof = {Sleep: arc(2.1, 2.05, 1.86, PI, 0), Library: swag(4.4, 3.02, 2.02, 6, .07), Recovery: swag(4.6, 2.92, 1.74, 5, .07), Sauna: arc(1.8, 1.95, 1.96, PI * 1.12, -PI * .12), Massage: [...Array(25)].map((_, i) => curve(-1 + i / 12)), 'Travel Agency': swag(4.5, 2.86, 1.7, 5)};
+  const roof = {Sleep: arc(2.1, 2.05, 1.86, PI, 0), Library: swag(4.4, 3.02, 2.02, 6, .07), Recovery: swag(4.6, 2.92, 1.74, 5, .07), Sauna: arc(1.8, 1.95, 1.96, PI * 1.12, -PI * .12), Massage: [...Array(25)].map((_, i) => curve(-1 + i / 12)), 'Travel Agency': swag(4.5, 2.86, 1.7, 5), 'Game House': [...Array(57)].map((_, i) => { const a = PI / 2 - .62 - i / 56 * (2 * PI - 1.24); return [Math.cos(a) * 2.36, 2.66 + Math.abs(Math.sin(i * PI / 4)) * -.12, Math.sin(a) * 2.36 - .2]; })};
   for (const n in roof) { const [x, z, q] = W.PLACES[n], c = Math.cos(q), d = Math.sin(q), pts = roof[n].map(([a, b, e]) => new T.Vector3(x + (a * c + e * d) * K, b * K, z + (e * c - a * d) * K)); cord(pts); line(pts, .34); }
 
   // ---------- wreaths that open with the doors, bows on the lanterns, candy canes, hats for the two guests

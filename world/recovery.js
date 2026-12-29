@@ -4,7 +4,7 @@ import * as W from './world.js';
 import {hooks, store} from './shops.js';
 const {G, at, box, cyl, sph, tor, limb} = W, PI = Math.PI;
 const CLAY = '#C56A4A', DEEP = '#A64E33', STONE = '#EFE0CB', STONE2 = '#E2CDB2', COPPER = '#C98455', WOOD = '#7A4630', CREAM = '#FBF2E6', INK = '#3E3432';
-const RED = [-1.55, -2.86], TUB = [2.0, -1.2], R = 1.12, WATER = .925;
+export const RED = [-1.55, -2.86], TUB = [2.0, -1.2], R = 1.12, WATER = .925;
 const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 const glowing = (map, o = {}) => new T.MeshBasicMaterial({map, toneMapped: false, ...o});
 const plane = (w, h, m) => { const p = new T.Mesh(new T.PlaneGeometry(w, h), m); p.receiveShadow = !!m.isMeshLambertMaterial; p.userData.dyn = 1; return p; };

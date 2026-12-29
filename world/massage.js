@@ -1,11 +1,10 @@
-// The Massage room, inside: a moon window, an oil bar that changes the air, a table of warm stones to stack. Built when somebody walks in.
+// The Massage room, inside: a moon window, an oil bar that changes the air, and a head spa. Built when somebody walks in.
 import * as T from 'three';
 import * as W from './world.js';
-import {hooks, store} from './shops.js';
+import {hooks} from './shops.js';
 const {at, box, cyl, sph, tor, limb} = W, PI = Math.PI, G = (...k) => W.G(...k.flat(9));
 const GREEN = '#5C6B4C', DEEP = '#46533A', WALL = '#D3D9BF', CREAM = '#FBF6EA', STONE = '#EFE6D3', BRASS = '#CFAE66', WOOD = '#7A5236', DARK = '#5E3D28', ROCK = '#4E4B49';
-const BED = [.05, -.05], BAR = [2.45, -2.62], SPA = [-3.1, .95], DISH = [2.45, 1.05], TOP = .56;
-const YAW = Math.atan2(9.5, 17), U = [Math.cos(YAW), -Math.sin(YAW)];     // stones swing across the screen
+const BED = [.05, -.05], BAR = [2.45, -2.62], SPA = [-3.1, .95], POUF = [2.55, 1.15];
 const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 const glowing = (map, o = {}) => new T.MeshBasicMaterial({map, toneMapped: false, ...o}), lit = map => new T.MeshLambertMaterial({map});
 const dyn = m => { m.traverse(o => o.userData.dyn = 1); return m; }, plane = (w, h, m) => { const p = dyn(new T.Mesh(new T.PlaneGeometry(w, h), m)); p.receiveShadow = !!m.isMeshLambertMaterial; return p; }, disc = (r, m) => { const p = dyn(new T.Mesh(new T.CircleGeometry(r, 64), m)); p.receiveShadow = !!m.isMeshLambertMaterial; return p; };
@@ -22,7 +21,7 @@ const AIR = [
   {n: 'Rose', c: '#D9647F', bg: '#EDB9C2', sun: '#FFB9C0', sky: '#FFD0D4', k: .85, w: '#FFCDD6', p: '#E88AA0', say: 'Pink everywhere. No excuses.'}];
 
 export function massage() {
-  const g = G(), put = g.add.bind(g), live = {air: 0, t: 0, st: null}; sd = 5; g.add = (...k) => put(...k.flat(9));
+  const g = G(), put = g.add.bind(g), live = {air: 0, t: 0}; sd = 5; g.add = (...k) => put(...k.flat(9));
   // floor: herringbone oak inside a green stone border
   const floor = canvas(1536, 1152, (x, w, h) => { x.fillStyle = '#B98E63'; x.fillRect(0, 0, w, h); const a = 34, b = 136, C = ['#CFA67A', '#C89D70', '#D6B087', '#C2976B', '#CBA276']; x.save(); x.translate(w / 2, h / 2); x.rotate(PI / 4); x.translate(-w, -w);
     for (let r = 0; r < 92; r++) for (let q = -4; q < 16; q++) { const X = r * a + q * b * 2 - (r % 1), Y = r * a; for (const v of [0, 1]) { const px = v ? X + b : X, py = v ? Y + a - b : Y, pw = v ? a : b, ph = v ? b : a; x.fillStyle = C[Math.floor(rnd() * 5)]; x.fillRect(px + 1, py + 1, pw - 2, ph - 2); x.fillStyle = '#8A5F3A22'; if (v) x.fillRect(px + 6 + rnd() * 18, py + 4, 2, ph - 8); else x.fillRect(px + 4, py + 6 + rnd() * 18, pw - 8, 2); } } x.restore();
@@ -73,12 +72,8 @@ export function massage() {
   g.add(at(G(box(.1, 1.5, 1.5, DARK, .03), [0, .72, 1.44].map(y => at(box(.4, .06, 1.5, WOOD, .02), .18, y, 0)), [-.75, .75].map(z => at(box(.4, 1.5, .06, WOOD, .02), .18, 0, z)), [0, 1].map(r => Array.from({length: 7 - r}, (_, i) => at((() => { const t = cyl(.09, .09, .3, ['#FFFDF9', '#C9D0B0', '#EBD5C0'][(i + r) % 3]); t.rotation.z = -PI / 2; return G(t); })(), .06, .15 + r * .158, -.54 + r * .09 + i * .18))), at(W.pot(.6, '#8A9A6B'), .2, .78, -.42), at(cyl(.1, .1, .3, CREAM), .2, .78, .02), at(cyl(.1, .1, .2, '#93A07A'), .2, .78, .3)), -3.95, 1.4, -1.2));
   const glow = canvas(256, 256, x => { const q = x.createRadialGradient(128, 128, 4, 128, 128, 128); q.addColorStop(0, '#FFE9B8CC'); q.addColorStop(.4, '#FFDF9C55'); q.addColorStop(1, '#FFDF9C00'); x.fillStyle = q; x.fillRect(0, 0, 256, 256); });
   const gm = glowing(glow, {transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .5}); for (const z of [-.05, 1.95]) { const p = plane(1.7, 1.7, gm); p.rotation.y = PI / 2; g.add(at(p, -3.93, 2.3, z), limb([-3.95, 2.12, z], [-3.76, 2.12, z], .025, BRASS), at(cyl(.09, .06, .05, BRASS), -3.76, 2.11, z), at(sph(.15, '#FFE7B0', 1, 1, 1, {e: .75}), -3.76, 2.29, z)); }
-  // warm stones: a low walnut drum with raked sand on it, and a steaming bowl beside it
-  const sand = canvas(512, 512, x => { x.fillStyle = '#F2E7CF'; x.fillRect(0, 0, 512, 512); x.lineWidth = 4; for (let r = 40; r < 256; r += 17) { x.strokeStyle = r % 2 ? '#DCCBA6' : '#E2D3B2'; x.beginPath(); x.arc(256, 256, r, 0, 7); x.stroke(); } });
-  g.add(at(G(cyl(.66, .62, .44, DARK, {}, 48), Array.from({length: 26}, (_, i) => at(cyl(.07, .07, .42, WOOD, {}, 8), Math.cos(i * PI / 13) * .63, .01, Math.sin(i * PI / 13) * .63)), at(cyl(.76, .76, .06, WOOD, {}, 48), 0, .43, 0), at(flat(tor(.74, .03, BRASS)), 0, .49, 0)), DISH[0], .05, DISH[1]), at(flat(disc(.71, lit(sand)), -PI / 2), DISH[0], TOP - .015, DISH[1]));
-  live.pile = dyn(G()); g.add(live.pile); live.rest = dyn(G([[.44, .1, '#5A5653'], [.35, .085, '#6B6662'], [.26, .075, '#4E4B49']].map(([r, h, c], i) => at(pebble(r, h, c), [0, .03, -.02][i], [.09, .26, .41][i], 0, i)))); g.add(at(live.rest, DISH[0], TOP, DISH[1]));
-  const hot = G(cyl(.36, .26, .3, STONE), at(flat(tor(.35, .035, BRASS)), 0, .3, 0), [[0, 0, .15], [.15, .1, .12], [-.15, .07, .13], [.02, -.17, .12]].map(([a, b, r], i) => at(pebble(r, .06, ['#5A5653', '#6B6662', ROCK, '#77716C'][i]), a, .3 + (i ? 0 : .05), b, i))); g.add(at(hot, 3.4, .05, .15));
-  live.steam = [0, 1, 2].map(() => { const p = dyn(new T.Mesh(new T.SphereGeometry(.09, 12, 10), new T.MeshBasicMaterial({color: '#fff', transparent: true, opacity: 0, depthWrite: false}))); g.add(p); return p; });
+  // a round pouf with fresh towels and one warm stone on top
+  g.add(at(G(cyl(.6, .56, .38, '#8E9C78', {}, 48), at(flat(tor(.585, .02, BRASS)), 0, .36, 0), at(cyl(.56, .6, .07, '#A3B08C', {}, 48), 0, .37, 0), ['#FFFDF9', '#EBD5C0', '#C9D0B0'].map((c, i) => at(box(.62 - i * .04, .1, .44 - i * .03, c, .045), 0, .44 + i * .1, 0, .3)), at(pebble(.13, .05, ROCK), 0, .79, 0)), POUF[0], .05, POUF[1]));
   // green corners and three candles
   const leaf = (h, n, c) => G(cyl(.3, .22, .46, STONE), at(cyl(.27, .27, .02, '#5B4336'), 0, .45, 0), Array.from({length: n}, (_, i) => { const a = i * 2.4, r = .18 + (i % 3) * .13, y = h * (.62 + (i % 4) * .13); return [limb([0, .44, 0], [Math.cos(a) * r, y, Math.sin(a) * r], .014, '#6B7D50'), at((() => { const l = sph(.24, [c, '#7E9468', '#6E8558'][i % 3], .62, .14, 1.15); l.rotation.set(.5, PI / 2 - a, 0, 'YXZ'); return l; })(), Math.cos(a) * (r + .14), y, Math.sin(a) * (r + .14))]; }).flat());
   g.add(at(leaf(1.7, 11, '#8DA274'), -3.35, .05, -2.35), at(leaf(.95, 9, '#8DA274'), -3.4, .05, 2.4), at(box(.9, .05, .36, WOOD, .02), -1.35, .05, 2.55));
@@ -101,44 +96,16 @@ function step(l, dt, calm) {
   l.t += dt; const t = l.t, A = AIR[l.air];
   if (l.moving && l.cur) { const c = l.cur, k = 1 - Math.exp(-(calm ? 40 : 2.6) * dt); for (const n of ['bg', 'sun', 'sky', 'w']) c[n].lerp(tmp.set(A[n]), k); c.lamp.lerp(tmp.set(A.c || '#FFD79A'), k); c.k += (A.k - c.k) * k; const o = A.p ? 1 : 0; c.o += (o - c.o) * k; l.moving += dt; if (l.moving > 5) l.moving = 0; paint(l); }
   l.bottles.forEach((b, i) => { const up = i === l.air - 1 ? .16 : 0; b.position.y += (1.06 + up - b.position.y) * (1 - Math.exp(-7 * dt)); if (!calm) b.rotation.y = up ? b.rotation.y + dt * .9 : b.rotation.y * (1 - Math.min(1, dt * 4)); });
-  l.petals.visible = !calm && !l.st && l.cur?.o > .02; if (l.petals.visible) { l.bits.forEach(([x, y, z, v, a, s], i) => { const q = (y + 1 - (t * v / 1.6) % 1) % 1; O.position.set(x + Math.sin(t * .7 + a) * .28, .12 + q * 3.3, z + Math.cos(t * .5 + a) * .22); O.rotation.set(t * .9 * s + a, a + t * .5, Math.sin(t + a)); O.scale.setScalar(s * 1.15 * Math.min(1, q * 9, (1 - q) * 9)); O.updateMatrix(); l.petals.setMatrixAt(i, O.matrix); }); l.petals.instanceMatrix.needsUpdate = true; }
+  l.petals.visible = !calm && l.cur?.o > .02; if (l.petals.visible) { l.bits.forEach(([x, y, z, v, a, s], i) => { const q = (y + 1 - (t * v / 1.6) % 1) % 1; O.position.set(x + Math.sin(t * .7 + a) * .28, .12 + q * 3.3, z + Math.cos(t * .5 + a) * .22); O.rotation.set(t * .9 * s + a, a + t * .5, Math.sin(t + a)); O.scale.setScalar(s * 1.15 * Math.min(1, q * 9, (1 - q) * 9)); O.updateMatrix(); l.petals.setMatrixAt(i, O.matrix); }); l.petals.instanceMatrix.needsUpdate = true; }
   l.mist.forEach((p, i) => { const q = (t * .28 + i / 5) % 1; p.material.opacity = calm ? 0 : .42 * Math.sin(q * PI) * (l.air ? 1 : .55); p.material.color.set(A.p || '#FFFFFF').lerp(tmp.set('#fff'), .35); p.position.set(BAR[0] + .98 + Math.sin(q * 5 + i) * .1, 1.55 + q * 1.1, -2.54 + q * .3); p.scale.setScalar(.45 + q * 1.5); });
-  l.steam.forEach((p, i) => { const q = (t * .3 + i / 3) % 1; p.material.opacity = calm ? 0 : .3 * Math.sin(q * PI); p.position.set(3.4 + Math.sin(q * 4 + i) * .07, .5 + q * .7, .15); p.scale.setScalar(.5 + q * 1.2); });
   if (calm) return; l.fall.offset.y += dt * 1.5; l.pool.scale.setScalar(1 - .02 * (1 + Math.sin(t * 5))); l.flames.forEach((f, i) => { f.scale.y = 1.7 + Math.sin(t * 9 + i * 2) * .22 + Math.sin(t * 23 + i) * .12; f.scale.x = .8 + Math.sin(t * 7 + i) * .06; });
 }
 
-// ---------- stack the warm stones. Every stone stays where it lands, and the tower falls when its weight hangs over an edge
-const MAX = 20, COL = ['#6B6662', '#8B857E', '#5F5A57', '#A39C93', '#77716C'];
-const size = n => [Math.max(.21, .46 - n * .032), Math.max(.066, .1 - n * .004)];
-const place = (m, x, y, z = 0) => m.position.set(DISH[0] + U[0] * x - U[1] * -z, y, DISH[1] + U[1] * x + U[0] * z);
-export const best = () => store.get('stones', 0);
-export function begin(l, me) { l.rest.visible = false; l.pile.clear(); l.st = {list: [], n: 0, y: TOP, t: 0, view: 0, over: 0, fall: null, note: 'Let go when it is over the middle.'}; const [r, h] = size(0); add(l, 0, r * 1.05, h); hang(l); me.position.set(DISH[0] - U[0] * 1.45 - .45, .05, DISH[1] - U[1] * 1.45 - .2); me.rotation.y = PI / 2 - .1; return l.st; }
-const add = (l, x, r, h, m = pebble(r, h, COL[l.st.list.length % 5])) => { const s = l.st; place(m, x, s.y + h * .92); if (!m.parent) l.pile.add(dyn(m)); s.list.push({m, x, r, h, y: s.y + h * .92}); s.y += h * 1.84; };
-function hang(l) { const s = l.st, n = s.list.length, [r, h] = size(n), m = pebble(r, h, COL[n % 5]); m.rotation.y = 0; l.pile.add(dyn(m)); s.hand = {m, r, h, t: n % 2 ? PI / 2 : -PI / 2, x: 0}; }
-export function let_go(l) { const s = l.st; if (!s || s.over || !s.hand || s.fall) return false; s.fall = {...s.hand, v: 0, y: s.y + .62}; s.hand = null; return true; }
-// returns 'land', 'good', 'top' or 'over' in the moment it happens
-export function play(l, dt, calm) {
-  const s = l.st; if (!s) return ''; dt = Math.min(dt, .05); s.t += dt; let ev = '';
-  if (s.hand) { const h = s.hand, q = Math.min(1, s.n / 14); h.t += dt * (1.75 + q * 1.5); h.x = Math.sin(h.t) * (.8 - q * .1); place(h.m, h.x, s.y + .62 + (calm ? 0 : Math.sin(s.t * 3) * .015)); }
-  if (s.fall) { const f = s.fall; f.v += 9 * dt; f.y -= f.v * dt; const to = s.y + f.h * .92; if (f.y > to) place(f.m, f.x, f.y);
-    else { const under = s.list.at(-1), miss = Math.abs(f.x - under.x) > (under.r + f.r) * .62; s.fall = null; if (!miss) { const dead = Math.abs(f.x - under.x) < .045; add(l, dead ? under.x : f.x, f.r, f.h, f.m); s.n++; s.note = dead ? 'Right in the middle.' : s.n === 5 ? 'Five. Steady hands.' : s.n === 10 ? 'Ten. Are you doing this for a living?' : s.n === 15 ? 'Fifteen. Nobody breathe.' : Math.abs(f.x - under.x) > under.r * .5 ? 'Oh, that was close.' : 'It holds.'; ev = dead ? 'good' : 'land'; } else { s.list.push({m: f.m, x: f.x, r: f.r, h: f.h, y: to}); }
-      // does it hold? the middle of everything above a stone has to stay on that stone
-      let bad = miss ? s.list.length - 1 : 0; if (!miss) for (let i = s.list.length - 2; i >= 0 && !bad; i--) { let m = 0, c = 0; for (const p of s.list.slice(i + 1)) { const w = p.r * p.r * p.h; m += w; c += w * p.x; } if (Math.abs(c / m - s.list[i].x) > s.list[i].r * .62) bad = i + 1; }
-      if (bad) { if (!miss) s.n--; const below = s.list[bad - 1], d = Math.sign(s.list[bad].x - below.x) || 1; s.down = s.list.splice(bad).map((p, i) => ({...p, d, vx: d * (.5 + i * .28), vy: .3, a: 0, z: 0})); s.over = .001; ev = 'over'; } else if (s.n >= MAX) { s.over = .001; ev = 'top'; } else hang(l); } }
-  if (s.over) s.over += dt; for (const p of s.down || []) { p.vy -= 8 * dt; p.x += p.vx * dt; p.y += p.vy * dt; const f = (Math.abs(p.x) < .74 ? TOP : .05) + p.h; if (p.y < f) { p.y = f; p.vy = p.vy < -1 ? -p.vy * .3 : 0; p.vx *= .72; } p.a -= p.vx * dt * 3.2; place(p.m, p.x, p.y); p.m.rotation.set(0, -YAW * 0, Math.abs(p.vx) > .05 ? p.a : 0); }
-  const v = Math.max(0, s.y - TOP - .3); s.view += (v - s.view) * (1 - Math.exp(-3 * dt));
-  if (ev === 'over' || ev === 'top') { const b = best(), n = s.n; if (n > b) store.set('stones', n); s.note = ev === 'top' ? 'Twenty. You beat the room. Go lie down.' : n < 1 ? 'Down on the first one. Happens to everybody.' : n > b ? 'Down it goes. That is your best.' : `Down it goes. Your best is ${b}.`; }
-  return ev;
-}
-export const drop = (l, me) => { l.st = null; l.pile.clear(); l.rest.visible = true; me.position.set(1.45, .05, 1.75); me.rotation.y = PI * .75; };
-export const LOOK = {x: DISH[0], z: DISH[1], y: l => .95 + l.st.view};
-
 // ---------- walking up to things. [x, z, distance, what]
-export const SOLID = [[BED[0], BED[1], .98, 1.72], [BED[0], -1.8, .45], [BAR[0], BAR[1], 1.5, .72], [-2.35, SPA[1], 1.25, .72], [DISH[0], DISH[1], 1.0], [3.4, .15, .55], [-3.35, -2.35, .6], [-3.4, 2.4, .5], [-1.35, 2.6, .7, .4]];
-export const SPOTS = [[BAR[0] - .2, -1.7, 1.2, 'oil'], [DISH[0] - .5, DISH[1] + .5, 1.3, 'stones'], [-1.2, -.9, .75, 'table'], [1.15, -.1, .6, 'table'], [-2.2, 1.95, .95, 'spa'], [-3.4, -.9, 1.0, 'towels']];
+export const SOLID = [[BED[0], BED[1], .98, 1.72], [BED[0], -1.8, .45], [BAR[0], BAR[1], 1.5, .72], [-2.35, SPA[1], 1.25, .72], [POUF[0], POUF[1], .82], [-3.35, -2.35, .6], [-3.4, 2.4, .5], [-1.35, 2.6, .7, .4]];
+export const SPOTS = [[BAR[0] - .2, -1.7, 1.2, 'oil'], [-1.2, -.9, .75, 'table'], [1.15, -.1, .6, 'table'], [-2.2, 1.95, .95, 'spa'], [-3.4, -.9, 1.0, 'towels']];
 const show = id => () => hooks.detail(id);
 export const about = (k, l) => { if (k === 'oil') { const a = AIR[l?.air || 0], b = AIR[((l?.air || 0) + 1) % AIR.length]; return [a.n || 'The oil bar', a.say || 'Four bottles. Open one and the whole room changes.', b.n ? `Open the ${b.n.toLowerCase()}` : 'Clear the air', () => { next(l); return 'oil'; }]; }
-  return k === 'stones' ? ['The warm stones', best() ? `Your best tower is ${best()}. Can you beat it?` : 'How high can you stack them?', 'Stack the stones', () => hooks.stones()]
-  : k === 'table' ? ['The massage table', 'How strong is strong, and how do I feel the next day?', 'See the card', show('deep')]
+  return k === 'table' ? ['The massage table', 'How strong is strong, and how do I feel the next day?', 'See the card', show('deep')]
   : k === 'spa' ? ['The head spa', 'Warm water, scalp massage and how sleepy I get.', 'See the card', show('headspa')]
   : ['Aroma oil massage', 'Scent, slip and how the skin feels the next morning.', 'See the card', show('aroma')]; };

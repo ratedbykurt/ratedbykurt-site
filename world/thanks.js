@@ -1,4 +1,4 @@
-// The board beside the Lucky Lotus: who won something, and who supports Kurt.
+// The names board: who won something, who made a ten out of ten, and who supports Kurt.
 // The names, goals and amounts are NOT kept here. They are read from the home page (../index.html:
 // FOLLOWERS, PAY_URL, GOALS, PACKS, WINNERS, SUPPORTERS), so a new name only has to be added there.
 import {show, bar, paint, page, esc, hooks} from './shops.js';
@@ -32,14 +32,17 @@ export function read(src) {
   for (const p of packs) p.sum = helpers.reduce((a, h) => h.pack === p ? a + h.eur : a, p.r || 0);
   return {packs, helpers, winners: list('WINNERS'), goals: list('GOALS'), fans: +(src.match(/const FOLLOWERS\s*=\s*(\d+)/) || [])[1] || 0, pay: (src.match(/const PAY_URL\s*=\s*'(https:[^']+)'/) || [])[1] || KOFI};
 }
-const load = () => fetch(HOME, {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(read);
+const tens = () => import('./db.js').then(m => m.on ? m.winners() : []).catch(() => []);
+const load = () => Promise.all([page0(), tens()]).then(([d, t]) => ({...d, tens: t}));
+const page0 = () => fetch(HOME, {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(read);
 
 // ---------- the page: two buttons, two lists
 const num = n => n.toLocaleString('en-US'), eur = n => '€' + (n % 1 ? n.toFixed(2) : num(n));
 const row = (n, what, small) => `<li><b>${esc(n)}</b><span>${esc(what)}${small ? `<small>${esc(small)}</small>` : ''}</span></li>`;
 const box = (h, rows, empty) => `<section><h2>${h}</h2>${rows.length ? `<ul>${rows.join('')}</ul>` : `<p>${empty}</p>`}</section>`;
 const winners = d => { const by = k => d.winners.filter(w => (w.from === 'Kurt') === k);
-  return box('Gifts from Kurt', by(true).map(w => row(w.n, w.g, w.why)), 'No winners yet. The first name goes here.')
+  return box('Ten out of ten', (d.tens || []).map(n => row(n, 'A full moon', 'Every single thing in Kurt’s World, in one day')), 'Nobody yet. Put on the Moonlight Band in the Game House and be the first.')
+    + box('Gifts from Kurt', by(true).map(w => row(w.n, w.g, w.why)), 'No winners yet. The first name goes here.')
     + box('Gifts from brands', by(false).map(w => row(w.n, w.g, 'From ' + w.from + (w.why ? ', ' + w.why : ''))), 'No winners yet. When a brand gives something away, the winner is listed here.')
     + `<section class="wide"><h2>What you can win next</h2><p>${num(d.fans)} followers so far, on all platforms together.</p><ol>${d.goals.map(g => `<li><b>${num(g.n)}</b><span>${esc(g.t)}<small>${esc(g.d)}</small></span><em>${g.w ? 'Winner: ' + esc(g.w) : d.fans >= g.n ? 'Winner announced soon' : num(g.n - d.fans) + ' to go'}</em></li>`).join('')}</ol></section>`; };
 const supporters = d => box('Thank you', d.helpers.map(h => row(h.n, eur(h.eur), h.pack && 'For: ' + h.pack.t)), 'No supporters yet. Be the first name on this board.')

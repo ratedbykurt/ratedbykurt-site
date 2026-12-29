@@ -1,6 +1,5 @@
 // Everything Kurt may want to change lives in this file.
 export const CONFIG = {
-  preview: true,   // true: small "preview" note under the wheel prizes
   email: 'team@ratedbykurt.com',
   codes: {Sleep: '', Recovery: ''},    // real discount codes from brands go here
   // Decorations in the town. They switch themselves off after this date. To take them down earlier: season: null
@@ -8,9 +7,9 @@ export const CONFIG = {
 };
 // Shared scores and wishes (Firebase, free plan). These two are public by design, the rules in Firebase do the protecting. Empty = switched off.
 export const DB = {project: 'kurts-world', key: 'AIzaSyBu1BxlcUp-nFBhwTYDF7w9sxXN9K7SRLQ'};
-// The secret door. The word is stored as a fingerprint, so nobody can read it here. More than one can be valid at the same time.
-export const WORDS = ['308d54316ed2827d2173e154d140b02bbed2da2db7689ab5861a0cc4a66fdfe6'];
-// The vote behind the door. A new question needs a new id, then everybody can vote again.
+// The Moonlight Band: how much of everything a 10 needs. Seconds for the first group, numbers for the second. The night lasts this many hours.
+export const BAND = {hours: 24, need: {cold: 60, red: 45, heat: 90, video: 300, podcast: 300, pose: 15, ladle: 3, stones: 8, water: 5, scores: 3}};
+// The poll. It is not shown in town at the moment, the server still keeps its votes. A new question needs a new id, then everybody can vote again.
 export const VOTE = {id: '1', q: 'What should I test next?', list: [
   {id: 'mask', img: 'p-mask', name: 'Red light mask', why: 'Ten minutes on the sofa, glowing.'},
   {id: 'blanket', img: 'p-blanket', name: 'Infrared sauna blanket', why: 'A sauna you can fold away.'},
@@ -58,7 +57,8 @@ export const SHOPS = {
   Massage: {bg: '#E9EDDD', tx: '#45523A', dp: '#45523A', pc: '#D2DABF', room: 'room-massage', door: 'Treatments I try, and tools for home.', line: '', look: 'Look around the room', tabs: ['Products', 'Massage types'], items: [
     p('hotstone', 'stones', 'Hot stone massage', 'Warmth, pressure and how relaxed I feel on the way out.', {visit: 1}), p('brazil', 'lymph', 'Brazilian lymphatic drainage', 'Firm, fast strokes. How does it feel, and what do I notice after?', {visit: 1}), p('headspa', 'headspa', 'Head spa', 'Warm water, scalp massage and how sleepy I get.', {visit: 1}), p('deep', 'towel', 'Deep tissue massage', 'How strong is strong, and how do I feel the next day?', {visit: 1}), p('thai', 'towel', 'Thai massage', 'Stretching, pressure and staying dressed the whole time.', {visit: 1}), p('aroma', 'oil', 'Aroma oil massage', 'Scent, slip and how the skin feels the next morning.', {visit: 1}),
     p('guasha', 'guasha', 'Gua sha and roller', 'Does it feel good, and do I keep doing it?'), p('scalp', 'scalp', 'Scalp massager', 'Goosebumps in the first second?'), p('cups', 'cups', 'Cupping set', 'Easy to use alone? How long do the marks stay?'), p('stoneset', 'stones', 'Massage stone set', 'Does it hold the heat, and is it easy to clean?'), p('oilset', 'oil', 'Massage oil', 'Scent, slip and what it does to the sheets.'), p('gun', 'gun', 'Massage gun', 'Power, weight and how loud it is on the sofa.')].map(i => ({...i, tab: i.visit ? 'Massage types' : 'Products'}))},
-  'Travel Agency': {bg: '#DFEEEC', tx: '#1F4F55', dp: '#1F4F55', pc: '#C7DFDD', room: 'room-travel', door: 'Tell us what kind of break you need.', desk: true}};
+  'Travel Agency': {bg: '#DFEEEC', tx: '#1F4F55', dp: '#1F4F55', pc: '#C7DFDD', room: 'room-travel', door: 'Tell us what kind of break you need.', desk: true},
+  'Game House': {bg: '#EFE6F2', tx: '#54394E', dp: '#6B4A63', pc: '#DCCBE4', room: 'room-games', items: [], door: 'Four games, and a small moon for your wrist.', play: true}};
 // what you read when you walk up to something in the Sleep room
 export const TIPS = {curtain: ['As dark as possible', 'Blackout curtains, closed all the way.'], temp: ['18 °C, 65 °F', 'A cool, dark room. My score: 9/10.'], clock: ['Same alarm, every day', 'Weekends too. My score: 9/10.'], lamp: ['Warm, low light', 'No white ceiling light in the evening.'], pillow: ['One more pillow', 'Side sleepers: put it between your knees.'], phone: ['Phone stays away', 'Out of reach, so the bed is only for sleep.']};
 // The Travel Agency has its own file: travel-data.js

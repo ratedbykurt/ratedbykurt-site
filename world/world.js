@@ -90,14 +90,6 @@ export function garden(){const g=G();
  // seven chakra stones in front, on the plaza
  CH.forEach((c,i)=>{const a=Math.PI*(.5+(3-i)*.095);g.add(at(cyl(.27,.3,.1,'#FFFDF9'),Math.cos(a)*3.5,.09,Math.sin(a)*3.5),at(sph(.2,c,1,.75,1,{e:.12}),Math.cos(a)*3.5,.3,Math.sin(a)*3.5))});
  return g}
-export function wheelTex(){const c=document.createElement('canvas');c.width=c.height=2048;const x=c.getContext('2d'),R=1024;const S=[['10% off','in Sleep','#3D4672','#fff'],['Golden','robe','#E8C15A','#3D4234'],['Beef tallow','cream','#F4CFDC','#3D4234'],['Pick my','next test','#6E7C5B','#fff'],['10% off','in Recovery','#C7603F','#fff']];S.forEach((s,i)=>{const a=-Math.PI/2+(i-.5)*Math.PI*.4;x.beginPath();x.moveTo(R,R);x.arc(R,R,R,a,a+Math.PI*.4);x.fillStyle=s[2];x.fill();x.save();x.translate(R,R);x.rotate((i)*Math.PI*.4);x.fillStyle=s[3];x.textAlign='center';x.font='600 118px "Playfair Display"';x.fillText(KL(s[0]),0,-690,720);x.fillText(KL(s[1]),0,-560,600);x.restore()});const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
-export function wheel(rot=0){const R=1.7,face=new T.Mesh(new T.CircleGeometry(R,96),new T.MeshLambertMaterial({map:wheelTex()}));face.receiveShadow=true;
- const bk=cyl(R+.05,R+.05,.16,'#8C5C3C',{},80);bk.rotation.x=Math.PI/2;const l=lotus(.62);l.rotation.x=Math.PI/2;const disc=G(face,at(l,0,0,.02));disc.rotation.z=rot;
- const bulbs=[],w=G(at(bk,0,0,-.18),disc,tor(R+.06,.12,'#E3B95F'));for(let i=0;i<20;i++){const a=i/20*Math.PI*2,b=at(sph(.07,'#FFF1C9',1,1,1,{e:.6}),Math.cos(a)*(R+.06),Math.sin(a)*(R+.06),.12);bulbs.push(b);w.add(b)}
- const p=new T.Shape();p.moveTo(-.2,.3);p.lineTo(.2,.3);p.lineTo(0,-.24);const ptr=at(ext(p,.1,'#3D4234',{b:.03}),0,R+.05,.16);w.add(ptr);
- const arm=at(G(limb([0,0,0],[.12,1.05,.12],.06,'#E3B95F'),at(sph(.2,'#B5573C'),.14,1.2,.14)),0,.4,.1);
- const g=G(box(3.1,.3,1.5,'#E6DCCD',.08),at(box(2.4,.35,1.0,'#C98F62',.08),0,.3,-.05),at(box(.2,2.4,.24,'#8C5C3C',.05),-1.0,.6,-.4),at(box(.2,2.4,.24,'#8C5C3C',.05),1.0,.6,-.4),at(w,0,2.75,.05),at(G(box(.36,.5,.4,'#8C5C3C',.06),arm),1.85,.3,.1));
- g.userData={disc,arm,bulbs,ptr};return g}
 export function plot(){const wd='#C98F62',wl='#D9AC84',dk='#8C5C3C',iv='#FFFDF9',g=G(box(7.2,.14,6.2,'#D9C3A0',.06),at(box(5.6,.2,4.0,'#E6DCCD',.05),0,.1,-.7));
  // low fence, open at the front
  for(const x of[-3.5,-1.2,1.2,3.5])g.add(at(cyl(.07,.07,.8,wd),x,.1,3));for(const x of[-3.5,3.5])for(const z of[-3,-1,1])g.add(at(cyl(.07,.07,.8,wd),x,.1,z));const R=(a,b,c='#F4CFDC',q=.035)=>g.add(limb(a,b,q,c));
@@ -143,37 +135,44 @@ export const CROWN=[[0,5.7,0,1.75],[-1.7,4.95,.35,1.45],[1.75,5.0,.2,1.5],[-.9,4
 export function wishTree(){const bk='#8F6F5A',g=G(cyl(.3,.52,2.3,bk),at(cyl(.5,.72,.35,bk),0,.0,0)),N=[[-1.7,4.4,.3],[1.75,4.4,.2],[-.9,4.2,1.4],[1,4.2,1.4],[-1,4.4,-1.2],[1.1,4.4,-1.2],[0,4.9,0]];
  N.forEach(([x,y,z])=>g.add(limb([0,1.9,0],[x*.45,3,z*.45],.19,bk),limb([x*.45,3,z*.45],[x,y,z],.13,bk)));for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.3;g.add(limb([Math.cos(a)*.3,.2,Math.sin(a)*.3],[Math.cos(a)*.85,.02,Math.sin(a)*.85],.13,bk))}
  const two=['#A9BC8C','#98AE80'].map(c=>tex(new T.MeshLambertMaterial({color:c}),c)),crown=G(CROWN.map(([x,y,z,r],i)=>{const m=mesh(new T.SphereGeometry(r,36,26),'#A9BC8C');m.scale.y=.86;m.material=two[i%2];m.position.set(x,y,z);return m}));crown.userData.dyn=1;g.add(crown);g.userData={crown,two};return g}
-// ---------- the locked door in the bamboo
-export function secret(){const w='#E6DCCD',pl='#6B4A63',gd='#E3B95F',s=new T.Shape();s.moveTo(-1.55,0);s.lineTo(-1.55,1.75);s.absarc(0,1.75,1.55,Math.PI,0,true);s.lineTo(1.55,0);
- const h=new T.Path();h.moveTo(-.8,0);h.lineTo(-.8,1.62);h.absarc(0,1.62,.8,Math.PI,0,true);h.lineTo(.8,0);h.closePath();s.holes.push(h);const d=new T.Shape();d.moveTo(0,0);d.lineTo(0,1.6);d.absarc(.78,1.6,.78,Math.PI,0,true);d.lineTo(1.56,0);
- const leaf=G(ext(d,.12,pl,{b:.02}),...[.4,.78,1.16].map(x=>at(box(.03,1.7,.02,'#54394E',.01),x,.1,.13)),at(tor(.26,.05,gd),.78,1.72,.15),at(cyl(.085,.085,.05,gd).rotateX(Math.PI/2),1.32,1.0,.14),at(box(.06,.15,.04,gd,.02),1.32,.86,.15));leaf.position.set(-.78,.12,.12);leaf.userData.dyn=1;
- const glow=new T.Mesh(new T.PlaneGeometry(1.6,2.5),new T.MeshBasicMaterial({color:'#FFD98A'}));glow.position.set(0,1.35,.04);
- const g=G(box(4.0,.14,2.2,w,.06),at(ext(s,.7,'#D9CFC0',{b:.05}),0,.1,-.4),at(tor(1.17,.09,'#CFC4B3',{},Math.PI),0,1.75,.38),glow,at(sph(1.9,'#93A07F',1.05,.95,.6),0,1.3,-1.1),at(box(1.7,.1,.6,'#CDBFA8',.03),0,.12,.75),leaf);
- for(const[x,y,q]of[[-1.45,.5,.5],[-1.6,1.1,.42],[-1.5,1.75,.45],[-1.2,2.4,.42],[-.6,2.95,.4],[.15,3.15,.42],[.85,2.8,.36],[1.4,2.2,.36],[1.6,.35,.46]])g.add(at(sph(q,y>1.5?'#9DAA88':'#8A9A5B',1,.8,.8),x,y,.18));
- for(const[x,y]of[[-1.4,1.95],[-.85,2.85],[-1.55,.95],[.3,3.2],[1.35,2.4]])g.add(at(sph(.12,'#F4CFDC'),x,y,.55));
- g.add(at(lamp(),1.75,.08,.85),at(sph(.2,'#CFC4B3',1.2,.6,1),-1.5,.2,.95));g.userData.leaf=leaf;return g}
-export const DOOR=[22.8,1.2,-1.5];
-export const WHEEL=[8.8,14.6,-.22],PLOT=[-8.8,14.6,.22],FALL=[0,-20.2];
-export const EXTRA=[[PLOT[0],PLOT[1],4.6],[WHEEL[0],WHEEL[1],3.4],[21.2,-12.6,3.3],[-21,-12.6,3.9],[-20.8,14.3,3.9],[19.0,13.6,3.6],[-23.6,2.2,1.7],[23.2,1.8,3.9],[0,-20,6.9],[0,-11.5,7.0],[-3.6,-12,4.2],[3.6,-12,4.2]];
+// ---------- the game house: a round lilac house with stones and a moon on its dome
+export function gamehouse(){const w='#CDB9D8',p='#6B4A63',gd='#E3B95F',iv='#FFFDF9',g=G(cyl(2.62,2.68,.16,'#E6DCCD',{},80));
+ const dome=mesh(new T.SphereGeometry(2.16,48,16,0,Math.PI*2,0,Math.PI/2),p);dome.scale.y=.6;
+ g.add(at(cyl(2,2.05,2.42,w,{},72),0,.15,-.2),at(cyl(2.03,2.09,.5,'#B49EC4',{},72),0,.15,-.2),at(cyl(2.3,2.3,.17,p,{},72),0,2.52,-.2),at(dome,0,2.66,-.2),at(cyl(2.07,2.07,.1,gd,{},72),0,2.42,-.2));
+ // round windows, each with a bit of the water puzzle in it
+ for(const a of[-1.02,1.02]){const d=cyl(.46,.46,.06,'#FFE6B8',{e:.35},48),r=tor(.48,.075,iv);d.rotation.x=Math.PI/2;const c=tor(.23,.05,'#8FC3C6',{},Math.PI/2);g.add(at(G(d,at(r,0,0,.07),at(c,-.23,-.23,.08),at(box(.09,.42,.04,'#8FC3C6',.02),.23,-.02,.08)),Math.sin(a)*2.02,1.5,Math.cos(a)*2.02-.2,a))}
+ // porch
+ const arch=new T.Shape();arch.absarc(0,0,1.12,Math.PI,0,true);arch.lineTo(-1.12,0);
+ g.add(at(box(1.9,2.3,1,iv,.06),0,.15,1.35),at(ext(arch,1.2,p,{b:.04}),0,2.42,.72),at(door(p),0,.15,1.85),at(sign('Game House',2.3,'#54394E'),0,2.1,2.2),at(sph(.11,'#FFF3D0',1,1,1,{e:.6}),0,3,1.98));
+ // warm stones and a golden moon on the roof
+ const moon=new T.Shape();moon.absarc(0,0,.52,.9,5.4,false);moon.quadraticCurveTo(-.27,-.02,.323,.407);const m=ext(moon,.14,'#FFE3A0',{b:.03,e:.4});m.rotation.z=-.95;
+ g.add(at(sph(.62,'#8B857E',1.25,.5,1.05),0,4.1,-.2),at(sph(.45,'#A9A29A',1.25,.52,1.05),.05,4.56,-.2),at(sph(.31,'#C9BFAF',1.2,.55,1),-.03,4.9,-.2),at(m,-.02,5.58,-.27));
+ // a sand tray and a little channel by the door
+ const rip=[.18,.29,.4].map(r=>{const t=tor(r,.018,'#DDCDB0');t.rotation.x=Math.PI/2;return at(t,-.12,.2,0)}),rk=G(limb([0,.03,0],[.62,.62,-.3],.026,'#8C5C3C'),at(box(.34,.05,.05,'#8C5C3C',.015),0,0,0));
+ g.add(at(G(box(1.35,.16,1.05,'#A97B57',.05),at(box(1.2,.05,.9,'#F3E6D0',.02),0,.14,0),rip,at(stone(.42,'#8B857E'),-.12,.2,0),at(rk,.36,.24,.2)),-1.85,.12,1.75,.3));
+ g.add(at(G(box(.42,.95,.42,'#CFC4B3',.08),at(cyl(.12,.12,.03,'#8FC3C6'),0,.94,0),at(box(.12,.8,.05,'#A9D5DC',.02,{e:.1}),0,.14,.21),at(box(1.15,.14,.62,'#CFC4B3',.06),-.1,0,.45),at(box(.95,.05,.42,'#8FC3C6',.03),-.1,.11,.47),at(lotus(.17),-.36,.16,.5)),1.8,.12,1.5,-.35));
+ g.add(at(pot(.95,'#A79BB8'),-1.1,.15,2.15),at(pot(.95,'#A79BB8'),1.1,.15,2.15));return g}
+export const PLOT=[-8.8,14.6,.22],FALL=[0,-20.2];
+export const EXTRA=[[PLOT[0],PLOT[1],4.6],[21.2,-12.6,3.3],[-21,-12.6,3.9],[-20.8,14.3,3.9],[19.0,13.6,3.6],[-23.6,2.2,1.7],[0,-20,6.9],[0,-11.5,7.0],[-3.6,-12,4.2],[3.6,-12,4.2]];
 export const TALK=[[-22.0,13.6],[-19.5,14.9]];
-export const PLACES={Sleep:[-18.4,-4.6,.62],Library:[-12.2,-13.2,.35],Recovery:[12.2,-13.2,-.35],Sauna:[18.4,-4.6,-.62],Massage:[-17.6,7.2,.8],'Travel Agency':[17.6,7.2,-.8]};
+export const PLACES={Sleep:[-18.4,-4.6,.62],Library:[-12.2,-13.2,.35],Recovery:[12.2,-13.2,-.35],Sauna:[18.4,-4.6,-.62],Massage:[-17.6,7.2,.8],'Travel Agency':[17.6,7.2,-.8],'Game House':[9.9,14.5,-.26]};
 export const BEDS=[];
 export function town(o={}){BEDS.length=0;reseed(11);const g=G();
  const blob=(r,w,ph)=>{const s=new T.Shape();for(let i=0;i<=160;i++){const a=i/160*Math.PI*2,R=r*(1+w*Math.sin(3*a+ph)+w*.6*Math.sin(5*a+1));const x=Math.cos(a)*R*1.16,y=Math.sin(a)*R;i?s.lineTo(x,y):s.moveTo(x,y)}return s};
  const flat=(s,d,c,y,o)=>{const m=ext(s,d,c,o);m.rotation.x=-Math.PI/2;m.position.y=y;return m};
  g.add(at(mesh(new T.PlaneGeometry(1600,1600).rotateX(-Math.PI/2),o.sea||'#DCEBE8'),0,-1.25,0),flat(blob(26.2,.02,1),.3,'#EFE2CB',-1.28,{b:.25}),flat(blob(24.4,.018,1),.9,'#BFC8A6',-1.05,{b:.15}));
  const path=(x1,z1,x2,z2,w=1.5)=>{const L=Math.hypot(x2-x1,z2-z1);const m=box(w,.06,L+w,'#EFE6DA',.03);m.position.set((x1+x2)/2,-.0,(z1+z2)/2);m.rotation.y=Math.atan2(x2-x1,z2-z1);g.add(m)};
- for(const k in PLACES){const[x,z,r]=PLACES[k];path(0,0,x+Math.sin(r)*2.6,z+Math.cos(r)*2.6)}path(0,0,0,21.6,1.9);path(0,0,0,-8,1.9);path(0,18.9,WHEEL[0]-.4,18.9,1.4);path(0,18.9,PLOT[0]+.4,18.9,1.4);
+ for(const k in PLACES){const[x,z,r]=PLACES[k];if(k==='Game House')path(x+Math.sin(r)*2.6,z+Math.cos(r)*2.6,x+Math.sin(r)*3.6,18.7,1.4);else path(0,0,x+Math.sin(r)*2.6,z+Math.cos(r)*2.6)}path(0,0,0,21.6,1.9);path(0,0,0,-8,1.9);path(0,18.9,9.1,18.9,1.4);path(0,18.9,PLOT[0]+.4,18.9,1.4);
  const pl=cyl(5,5,.1,'#F3EBDF',{},96);pl.position.y=-.005;g.add(pl);
  const r1=tor(4.35,.05,'#DCCFBC');r1.rotation.x=Math.PI/2;r1.position.y=.09;g.add(r1);
  for(let i=0;i<40;i++){const a=i/40*Math.PI*2;const m=box(.42,.03,.3,i%2?'#E7DAC8':'#EADFCF',.02);m.position.set(Math.cos(a)*4.7,.085,Math.sin(a)*4.7);m.rotation.y=-a;g.add(m)}
- const wh=wheel(),yo=yoga(),wf=waterfall();for(const k of['disc','arm'])wh.userData[k].userData.dyn=1;wh.userData.bulbs.forEach(b=>b.userData.dyn=1);
- const wt=wishTree(),sd=secret();for(const[x,z]of[[14.9,.8],[16.0,.9],[17.1,1.0],[18.2,1.05],[19.3,1.1]])g.add(at(cyl(.42,.46,.07,'#E6DCCD'),x,.02,z));
- g.add(at(wt,0,.42,0),at(sd,DOOR[0],.02,DOOR[1],DOOR[2]),garden(),at(gate(),0,.05,20.4),at(plot(),PLOT[0],.02,PLOT[1],PLOT[2]),at(wh,WHEEL[0],.02,WHEEL[1],WHEEL[2]),at(wf,FALL[0],0,FALL[1]),yo,at(sala(),21.2,.02,-12.6,-.6),at(zen(),-21,.02,-12.6,.5),at(lavender(),19.0,0,13.6,-.35),at(bamboo(),-23.8,0,2.6),at(bamboo(6),23.6,0,-2.2),at(bamboo(6),23.6,0,4.9),at(bamboo(6),6.6,0,-17.4),at(bamboo(6),-6.6,0,-17.4));
- g.userData={tree:wt,secret:sd,wheel:wh,yoga:yo,fall:wf};
+ const yo=yoga(),wf=waterfall();
+ const wt=wishTree();
+ g.add(at(wt,0,.42,0),garden(),at(gate(),0,.05,20.4),at(plot(),PLOT[0],.02,PLOT[1],PLOT[2]),at(wf,FALL[0],0,FALL[1]),yo,at(sala(),21.2,.02,-12.6,-.6),at(zen(),-21,.02,-12.6,.5),at(lavender(),19.0,0,13.6,-.35),at(bamboo(),-23.8,0,2.6),at(bamboo(6),23.6,0,-2.2),at(bamboo(6),23.6,0,4.9),at(bamboo(6),6.6,0,-17.4),at(bamboo(6),-6.6,0,-17.4));
+ g.userData={tree:wt,yoga:yo,fall:wf};
  const couple=TALK.map(([x,z],i)=>{const f=i?person('#C6CEB4',{hair:'#2f2420',skin:'#B98560'}):person('#A9B2CF',{man:1,hair:'#5b4638'}),o=TALK[1-i];f.scale.multiplyScalar(1.3);f.userData.dyn=1;f.rotation.y=Math.atan2(o[0]-x,o[1]-z);g.add(at(cyl(.85,.9,.08,'#EADFCF'),x,0,z));f.position.set(x,.08,z);g.add(f);return f});g.userData.couple=couple;
  for(const[x,z]of[[-1.6,16.2],[1.6,16.2],[-1.6,11.6],[1.6,11.6],[-1.6,7.6],[1.6,7.6]])g.add(at(woodLamp(),x,.02,z));
- const S={Sleep:sleep,Library:library,Recovery:recovery,Sauna:sauna,Massage:massage,'Travel Agency':travel};for(const k in S){const[x,z,r]=PLACES[k];const s=S[k]();s.scale.setScalar(1.15);g.add(at(s,x,0,z,r))}
+ const S={Sleep:sleep,Library:library,Recovery:recovery,Sauna:sauna,Massage:massage,'Travel Agency':travel,'Game House':gamehouse};for(const k in S){const[x,z,r]=PLACES[k];const s=S[k]();s.scale.setScalar(1.15);g.add(at(s,x,0,z,r))}
  // planting: one framed bed in every wedge between two paths, a hedge ring around the town
  const ang=k=>Math.atan2(PLACES[k][1],PLACES[k][0]),D=2*Math.PI;
  const bed=(a1,a2,r1,r2,tall=1)=>{BEDS.push([a1,a2,r1,r2]);const mid=(a1+a2)/2,e=(r,k=1.4)=>Math.asin(Math.min(.95,k/r)),P=(r,a)=>[Math.cos(a)*r,Math.sin(a)*r],arc=(r,k)=>[a1+e(r,k),a2-e(r,k)];

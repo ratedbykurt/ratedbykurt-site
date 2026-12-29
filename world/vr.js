@@ -12,8 +12,8 @@ const SERIF = '"Playfair Display",Georgia,serif', SANS = 'Montserrat,sans-serif'
 const LUX = {bg: '#F6F0E4', tx: '#1D3B3E', dp: '#1D5157', pc: '#E9DDC6'}, SCALE = {town: 1.36, room: 1.12}, FLOOR = {town: .08, room: .05};
 const minus = n => String(n).replace('-', '−'), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), wrap = a => ((a + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI;
 // these need a keyboard, a video or the figure on the page
-const NOTE = {'Be a partner shop': 'This spot is open for one brand. Write to team@ratedbykurt.com.', 'Wish tree': 'Every paper is a wish. You can hang yours without the headset.', 'Secret door': 'Locked. You can say the word without the headset.', 'Free mat': 'The class is on. You can join it without the headset.', 'Say hello': 'Two guests are talking about their massage.'};
-const REST = new Set(['The cold plunge', 'The warm bench', 'The warm stones', 'The headphones', 'The armchair', 'The bookshelf', 'Window seats', 'Your passport']);
+const NOTE = {'Be a partner shop': 'This spot is open for one brand. Write to team@ratedbykurt.com.', 'Wish tree': 'Every paper is a wish. You can hang yours without the headset.', 'Game House': 'Four games and the Moonlight Band. You can look around here and play without the headset.', 'Free mat': 'The class is on. You can join it without the headset.', 'Say hello': 'Two guests are talking about their massage.'};
+const REST = new Set(['The cold plunge', 'The warm bench', 'The bed', 'The sand table', 'Warm stones', 'Puff', 'The water table', 'Moonlight Band', 'The Moonlight Band', 'The headphones', 'The armchair', 'The bookshelf', 'Window seats', 'Your passport']);
 
 // ---------- pictures: loaded once, the panel draws itself again when one arrives
 const pics = new Map();
@@ -66,8 +66,8 @@ export function setup(g) {
   const signs = new T.Group(); for (const s of g.SPOTS) { const e = document.createElement('canvas'), x = e.getContext('2d'), f = `600 60px ${SERIF}`; x.font = f; e.width = x.measureText(KL(s.n)).width + 80; e.height = 104; x.font = f; x.beginPath(); x.roundRect(2, 2, e.width - 4, 100, 50); x.fillStyle = s.g ? '#E8C15A' : WHITE; x.fill(); x.fillStyle = INK; x.textBaseline = 'middle'; x.fillText(KL(s.n), 40, 54); const t = new T.CanvasTexture(e); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; const m = new T.Mesh(new T.PlaneGeometry(e.width / 104 * .5, .5), new T.MeshBasicMaterial({map: t, transparent: true, depthWrite: false, toneMapped: false})); m.position.copy(s.top).setY(s.n === 'Wish tree' ? 8.3 : s.top.y + .3); signs.add(m); }
 
   // ---------- where you are. The figure of the page walks along unseen, so walls, doors and your partner work as always
-  const hp = new T.Vector3(0, 1.6, 0), hq = new T.Quaternion(), headW = new T.Vector3(), prev = new T.Vector2(), off = new T.Vector2(); let yaw = 0, lift = null, fresh = true, wheelAt = null, here = null, S = 1.36, pt = 0, n = 0, late = null;
-  const place = () => g.rm ? 'room' : 'town', stand = () => wheelAt || g.me.position, scene = () => g.rm ? g.rm.s : sc;
+  const hp = new T.Vector3(0, 1.6, 0), hq = new T.Quaternion(), headW = new T.Vector3(), prev = new T.Vector2(), off = new T.Vector2(); let yaw = 0, lift = null, fresh = true, here = null, S = 1.36, pt = 0, n = 0, late = null;
+  const place = () => g.rm ? 'room' : 'town', stand = () => g.me.position, scene = () => g.rm ? g.rm.s : sc;
   const headYaw = () => { A.set(0, 0, -1).applyQuaternion(hq); if (Math.hypot(A.x, A.z) < .2) A.set(0, 1, 0).applyQuaternion(hq); return Math.atan2(-A.x, -A.z); };
   const face = (x, z) => { yaw = Math.atan2(-x, -z) - headYaw(); fresh = true; };
   const offset = () => { A.copy(hp).applyAxisAngle(up, yaw).multiplyScalar(S); off.set(A.x, A.z); };
@@ -78,7 +78,7 @@ export function setup(g) {
   let sunAt = ''; let fade = null; const blink = fn => { if (fade) return; fade = {t: 0, fn}; };
 
   // ---------- the page looks into a room through its open corner. Here you can turn round, so it gets the missing walls, a ceiling and the door you came in by
-  const WALL = {Sleep: ['#1F2756', '#171D44', '#8A5A35', '#1A2149'], Recovery: ['#C9643F', '#EAD3B4', '#F3DFC2', '#F6E6D2'], Sauna: ['#5B3520', '#43261A', '#A9683A', '#6E4227'], Massage: ['#CFD0A8', '#3F5231', '#E4D9BB', '#EFEAD3'], Library: ['#1D4034', '#5A2E1A', '#A9683A', '#E9D9AE'], Travel: ['#154644', '#5A3420', '#C79243', '#123A3A']}, walls = {};
+  const WALL = {Sleep: ['#1F2756', '#171D44', '#8A5A35', '#1A2149'], Recovery: ['#C9643F', '#EAD3B4', '#F3DFC2', '#F6E6D2'], Sauna: ['#5B3520', '#43261A', '#A9683A', '#6E4227'], Massage: ['#CFD0A8', '#3F5231', '#E4D9BB', '#EFEAD3'], Library: ['#1D4034', '#5A2E1A', '#A9683A', '#E9D9AE'], 'Game House': ['#D8C7E0', '#6B4A63', '#C9A25E', '#F1E8F2'], Travel: ['#154644', '#5A3420', '#C79243', '#123A3A']}, walls = {};
   const wallsOf = n => { if (walls[n]) return walls[n]; const [a, b, t, top] = WALL[n], G = new T.Group(), H = 3.5, flat = o => new T.MeshBasicMaterial(o);
     const paint = (w, door) => { const e = document.createElement('canvas'), k = 150; e.width = w * k; e.height = H * k; const x = e.getContext('2d'), Y = h => (H - h) * k; const gr = x.createLinearGradient(0, 0, 0, e.height); gr.addColorStop(0, '#0000001F'); gr.addColorStop(.35, '#00000000'); gr.addColorStop(1, '#00000026'); x.fillStyle = a; x.fillRect(0, 0, e.width, e.height); x.fillStyle = b; x.fillRect(0, Y(1.05), e.width, 1.05 * k); x.fillStyle = '#00000022'; for (let i = 0; i < w * 6; i++) x.fillRect(i * k / 6, Y(.98), 3, .84 * k); x.fillStyle = t; x.fillRect(0, Y(1.09), e.width, 9); x.fillRect(0, Y(.14), e.width, .14 * k); x.fillRect(0, 0, e.width, .1 * k);
       if (door) { const c = e.width / 2, W2 = .62 * k; x.fillStyle = t; x.beginPath(); x.roundRect(c - W2 - 15, Y(2.5) - 15, W2 * 2 + 30, 2.6 * k, [W2, W2, 0, 0]); x.fill(); x.fillStyle = '#FFF3D6'; x.beginPath(); x.roundRect(c - W2, Y(2.5), W2 * 2, 2.5 * k, [W2, W2, 0, 0]); x.fill(); x.fillStyle = b; x.fillRect(c - W2, Y(1.0), W2 * 2, k); x.fillRect(c - 4, Y(2.5), 8, 2.5 * k); x.fillRect(c - W2, Y(1.75), W2 * 2, 8); x.fillStyle = t; x.beginPath(); x.arc(c + W2 - 18, Y(1.08), 8, 0, 7); x.fill(); }
@@ -87,10 +87,9 @@ export function setup(g) {
 
   // ---------- going places
   const key = n => n === TRAVEL ? 'Travel' : n, st = {shop: null, tab: null, page: 0, sub: null, note: ''};
-  const goIn = n => blink(() => { shut(); hooks.count(n); hooks.tell?.({t: 'room', s: n}); if (!hooks.room(key(n))) return; if (g.rm.live) g.rm.live.hold = 0; move(); face(-.31, -.95); offset(); settle(); browse(n); });
+  const goIn = n => blink(() => { shut(); hooks.count(n); hooks.tell?.({t: 'room', s: n}); if (!hooks.room(key(n))) return; if (g.rm.live) g.rm.live.hold = 0; move(); face(-.31, -.95); offset(); settle(); if (SHOPS[n].play) st.shop = n; else browse(n); });
   const goOut = () => blink(() => { const n = st.shop; shut(); g.outRoom(); st.shop = null; move(); const s = g.SPOTS.find(q => q.n === n), p = g.PLACES[n]; if (s) g.me.position.copy(s.door); p ? face(Math.sin(p[2]), Math.cos(p[2])) : face(0, -1); });
-  const stepBack = () => { if (g.mode !== 'wheel') return true; if (g.phase === 'spin' || g.phase === 'pending') return false; $(g.phase === 'won' ? 'take' : 'x').click(); wheelAt = null; wheelLine = seen = ''; fresh = true; tip.close(); return true; };
-  const goTo = s => stepBack() && blink(() => { shut(); if (g.rm) { g.outRoom(); st.shop = null; move(); } g.me.position.copy(s.door); const c = s.c || s.top; face(c.x - s.door.x || 0, c.z - s.door.z || -1); });
+  const goTo = s => blink(() => { shut(); if (g.rm) { g.outRoom(); st.shop = null; move(); } g.me.position.copy(s.door); const c = s.c || s.top; face(c.x - s.door.x || 0, c.z - s.door.z || -1); });
   const shut = () => { main.close(); reel(null); };
   const leave = then => { late = then || null; session?.end().catch(() => {}); };
 
@@ -151,23 +150,20 @@ export function setup(g) {
       q.para('Each brand sells and ships its own product. Buying happens on the normal page, your basket waits for you there.', 420, y + 14, 590, 22, INK); q.btn('Leave VR and open my basket', q.W - 496, y - 14, 440, 84, () => leave(() => g.page(openBasket)), {size: 25}); }); }
   const map = () => { if (main.view === plan) return shut(); reel(null); hang(main, 1.4); main.open(plan); };
   function plan(q) { q.box(0, 0, q.W, q.H, 44, IVORY); q.say('Where do you want to go?', 56, 100, 60, INK, {serif: 1}); q.btn('Close', q.W - 256, 42, 200, 68, shut, {bg: LINEN, fg: INK, size: 25}); const big = g.SPOTS.filter(s => SHOPS[s.n]), small = g.SPOTS.filter(s => !SHOPS[s.n]);
-    big.forEach((s, k) => { const C = SHOPS[s.n], x = 56 + k % 3 * 481, y = 150 + (k > 2 ? 306 : 0); q.box(x, y, 456, 286, 28, C.pc); q.img(`img/${C.room}.webp`, x + 10, y + 10, 436, 200, 20); q.say(s.n, x + 24, y + 258, 34, C.dp, {serif: 1, max: 410}); q.hits.push({x, y, w: 456, h: 286, fn: () => goTo(s)}); });
+    big.forEach((s, k) => { const C = SHOPS[s.n], x = 56 + k % 4 * 358, y = 150 + (k > 3 ? 306 : 0); q.box(x, y, 344, 286, 28, C.pc); q.img(`img/${C.room}.webp`, x + 10, y + 10, 324, 200, 20); q.say(s.n, x + 22, y + 258, 31, C.dp, {serif: 1, max: 306}); q.hits.push({x, y, w: 344, h: 286, fn: () => goTo(s)}); });
     small.forEach((s, k) => q.btn(s.n, 56 + k % 4 * 358, 776 + (k > 3 ? 84 : 0), 344, 70, () => goTo(s), {bg: '#E8C15A', fg: INK, size: 25})); }
 
   // ---------- what stands next to you: a small sign with one button
-  let seen = '', wheelLine = '';
-  function near() { if (g.mode === 'wheel') return lotus(); const s = g.near, inside = !!g.rm; if (!s || main.m.visible || fade) { if (tip.m.visible) { tip.close(); } seen = ''; return; }
-    const shopHere = !inside && SHOPS[s.n], line = NOTE[s.n] || s.line, can = shopHere || (s.n === 'Lucky Lotus' ? !g.spun() : inside && s.go && !REST.has(s.n)), cta = can ? s.cta : '', k = [s.n, line, cta].join('|');
+  let seen = '';
+  function near() { const s = g.near, inside = !!g.rm; if (!s || main.m.visible || fade) { if (tip.m.visible) { tip.close(); } seen = ''; return; }
+    const shopHere = !inside && SHOPS[s.n], line = NOTE[s.n] || s.line, can = shopHere || (inside && s.go && !REST.has(s.n)), cta = can ? s.cta : '', k = [s.n, line, cta].join('|');
     const d = Math.hypot(tip.m.position.x - headW.x, tip.m.position.z - headW.z) / S; if (k === seen && d < 2.3 && d > .7) return; if (!seen.startsWith(s.n + '|') || d >= 2.3 || d <= .7) { const c = s.c || s.top, a = Math.atan2(-(c.x - headW.x), -(c.z - headW.z)); hang(tip, 1.3, clamp(wrap(yaw + headYaw() - a), -.42, .42), .22); } seen = k;
-    sign(s.n, line, cta, () => { if (shopHere) return goIn(s.n); if (s.n === 'Lucky Lotus') return blink(() => { wheelAt = g.loc(.3, .08, 8.2); g.openWheel(); const w = g.loc(0, 0, 0); face(w.x - wheelAt.x, w.z - wheelAt.z); offset(); settle(); }); s.go(); seen = ''; }, s.dp || SHOPS[s.n]?.dp); }
+    sign(s.n, line, cta, () => { if (shopHere) return goIn(s.n); s.go(); seen = ''; }, s.dp || SHOPS[s.n]?.dp); }
   const sign = (t, line, cta, fn, dp = SAGE) => tip.open(q => { q.box(0, 0, q.W, q.H, 38, IVORY); q.say(t, 44, 78, 46, INK, {serif: 1, max: q.W - 88}); q.para(line, 44, 126, q.W - 88, 26, INK, {lines: 3}); if (cta) q.btn(cta, 44, q.H - 118, q.W - 88, 82, fn, {bg: dp, size: 30}); });
-  // the wheel runs exactly as on the page, the sign only presses its buttons
-  function lotus() { const p = g.phase, k = p + $('pt').textContent + $('ttl').textContent; if (k === wheelLine) return; wheelLine = k; hang(tip, 1.35, -.42, .3); if (p === 'spin') return tip.close(); if (p === 'won') return sign($('pt').textContent, $('pp').textContent, $('take').textContent, stepBack);
-    const idle = p === 'idle'; sign('Lucky Lotus', $('ttl').querySelector('p').textContent, idle ? 'Pull the lever' : 'One moment…', () => { if (g.phase === 'idle') $('pull').click(); }); }
 
   // ---------- the bar below your eyes
-  const strip = q => { const inside = !!g.rm, L = [inside ? ['Products', () => main.m.visible ? shut() : browse(st.shop)] : g.mode === 'wheel' ? ['Step away', stepBack] : ['Map', map], [`Basket ${shared.list().length}`, basket], ...(inside ? [['Back to town', goOut]] : []), ['Exit VR', () => leave()]]; q.box(0, 0, q.W, q.H, q.H / 2, '#FFFDF9E8'); const w = (q.W - 24 - (L.length - 1) * 8) / L.length; L.forEach(([t, f], i) => q.btn(t, 12 + i * (w + 8), 12, w, q.H - 24, f, {bg: i === L.length - 1 ? LINEN : SAGE, fg: i === L.length - 1 ? INK : WHITE, size: 25})); };
-  let by = 0, bk = ''; const buckle = dt => { const k = place() + shared.list().length + (g.mode === 'wheel'); if (k !== bk) { bk = k; belt.open(strip); } const a = headYaw(), d = wrap(a - by); if (Math.abs(d) > .7) by += d * (1 - Math.exp(-5 * dt)); belt.m.position.set(hp.x - Math.sin(by) * .78, hp.y - .56, hp.z - Math.cos(by) * .78); belt.m.rotation.set(-.62, by, 0, 'YXZ'); };
+  const strip = q => { const inside = !!g.rm, L = [inside && !SHOPS[st.shop]?.play ? ['Products', () => main.m.visible ? shut() : browse(st.shop)] : ['Map', map], [`Basket ${shared.list().length}`, basket], ...(inside ? [['Back to town', goOut]] : []), ['Exit VR', () => leave()]]; q.box(0, 0, q.W, q.H, q.H / 2, '#FFFDF9E8'); const w = (q.W - 24 - (L.length - 1) * 8) / L.length; L.forEach(([t, f], i) => q.btn(t, 12 + i * (w + 8), 12, w, q.H - 24, f, {bg: i === L.length - 1 ? LINEN : SAGE, fg: i === L.length - 1 ? INK : WHITE, size: 25})); };
+  let by = 0, bk = ''; const buckle = dt => { const k = place() + st.shop + shared.list().length; if (k !== bk) { bk = k; belt.open(strip); } const a = headYaw(), d = wrap(a - by); if (Math.abs(d) > .7) by += d * (1 - Math.exp(-5 * dt)); belt.m.position.set(hp.x - Math.sin(by) * .78, hp.y - .56, hp.z - Math.cos(by) * .78); belt.m.rotation.set(-.62, by, 0, 'YXZ'); };
 
   // ---------- hands: point and press, sticks walk and turn
   const buzz = (h, k, ms) => { try { h.src?.gamepad?.hapticActuators?.[0]?.pulse(k, ms); } catch { } };
@@ -179,7 +175,7 @@ export function setup(g) {
     if (held) { h.beam.visible = true; h.beam.scale.z = len / S; h.dot.visible = !!best; h.dot.position.z = -len / S; } }
   function sticks() { joy.k = 0; let left = null; for (const h of hands) { const p = h.src?.gamepad; if (!p || p.mapping !== 'xr-standard') continue; const x = p.axes[2] ?? 0, y = p.axes[3] ?? 0, side = h.src.handedness;
       if (side === 'right') { if (Math.abs(x) > .7 && !h.turned) { h.turned = true; yaw -= Math.sign(x) * PI / 6; fresh = true; } else if (Math.abs(x) < .3) h.turned = false; } else if (Math.hypot(x, y) > .18) left = [x, y];
-      const now = [p.buttons[4]?.pressed, p.buttons[5]?.pressed]; if (now[0] && !h.was[0] && !fade) g.rm ? (main.m.visible ? shut() : browse(st.shop)) : g.mode === 'walk' && map(); if (now[1] && !h.was[1] && !fade) main.m.visible ? shut() : g.rm && goOut(); h.was = now; }
+      const now = [p.buttons[4]?.pressed, p.buttons[5]?.pressed]; if (now[0] && !h.was[0] && !fade) g.rm && !SHOPS[st.shop]?.play ? (main.m.visible ? shut() : browse(st.shop)) : g.mode === 'walk' && map(); if (now[1] && !h.was[1] && !fade) main.m.visible ? shut() : g.rm && goOut(); h.was = now; }
     if (left && !fade && g.mode === 'walk') { const a = yaw + headYaw(), l = Math.min(1, Math.hypot(...left)), c = Math.cos(a), s = Math.sin(a); let x = left[0] * c + left[1] * s, z = left[1] * c - left[0] * s; if (g.rm) { const C = Math.cos(g.YAW), Z = Math.sin(g.YAW); [x, z] = [x * C - z * Z, z * C + x * Z]; } const L = Math.hypot(x, z); joy.x = x / L; joy.z = z / L; joy.k = l * (g.rm ? .5 : .44); } }
 
   // ---------- every picture the headset asks for
@@ -195,12 +191,12 @@ export function setup(g) {
     ui.updateMatrixWorld(true); const s = scene(); look3.view(!g.rm, s); const sx = Math.round(p.x) + '|' + Math.round(p.z); r.shadowMap.needsUpdate = n < 2 || (g.rm ? n % 4 === 0 : sx !== sunAt || n % 36 === 0); sunAt = sx; if (dome) dome.visible = !g.rm; r.render(s, cam); }
 
   // ---------- on and off
-  const dome = sc.children.find(o => o.userData.paint), swap = {}, mine = {detail: cardOf, dip() { }, warm() { }, stones() { }, agency(to) { if (to === 'globe') { const l = Object.keys(LANDS).filter(c => PLACES.some(p => p.c === c)); hooks.spin(l[Math.random() * l.length | 0], c => { if (session && g.rm?.n === 'Travel') browse(TRAVEL, '@' + c); }); } else browse(TRAVEL); }}; let lens = null;
+  const dome = sc.children.find(o => o.userData.paint), swap = {}, mine = {detail: cardOf, dip() { }, warm() { }, play() { }, night() { }, agency(to) { if (to === 'globe') { const l = Object.keys(LANDS).filter(c => PLACES.some(p => p.c === c)); hooks.spin(l[Math.random() * l.length | 0], c => { if (session && g.rm?.n === 'Travel') browse(TRAVEL, '@' + c); }); } else browse(TRAVEL); }}; let lens = null;
   async function start(s) { session = s; if (!g.begin()) { session = null; await s.end(); return; }
     s.addEventListener('end', stop); lens = [cam.fov, cam.near, cam.far]; cam.near = .1; cam.far = 400; cam.updateProjectionMatrix(); for (const k in mine) { swap[k] = hooks[k]; hooks[k] = mine[k]; } hooks.count('VR');
-    rig.add(cam); cam.add(veilM, edge); veilM.visible = edge.visible = false; Object.assign(st, {shop: null, tab: null, page: 0, sub: null}); lift = here = wheelAt = fade = late = null; seen = wheelLine = bk = ''; pt = performance.now(); fresh = true;
+    rig.add(cam); cam.add(veilM, edge); veilM.visible = edge.visible = false; Object.assign(st, {shop: null, tab: null, page: 0, sub: null}); lift = here = fade = late = null; seen = bk = ''; pt = performance.now(); fresh = true;
     r.xr.enabled = true; r.xr.setReferenceSpaceType('local-floor'); r.xr.setFoveation(1); r.setAnimationLoop(frame); try { await r.xr.setSession(s); } catch (e) { console.warn(e); s.end().catch(() => {}); } }
   function stop() { if (!session) return; session = null; r.setAnimationLoop(null); r.xr.enabled = false; shut(); tip.close(); belt.close(); joy.k = 0; for (const k in swap) hooks[k] = swap[k]; cam.remove(veilM, edge); rig.remove(cam); rig.removeFromParent(); ui.removeFromParent(); signs.removeFromParent(); Object.values(walls).forEach(w => w.removeFromParent()); if (dome) dome.visible = false;
     [cam.fov, cam.near, cam.far] = lens; cam.zoom = 1; cam.scale.setScalar(1); cam.updateProjectionMatrix(); const f = late; late = null; ask.textContent = first.textContent = 'Enter VR'; setTimeout(() => { g.end(); f?.(); }, 0); }
-  if (['localhost', '127.0.0.1'].includes(location.hostname) && /#test$|-test$/.test(location.hash)) window.KWVR = {main, tip, belt, hands, st, rig, headW, look: (x, z) => face(x, z), press: (q, t) => q, get yaw() { return yaw; }, get fade() { return fade; }, get wheel() { return wheelAt; }, g, S: () => S, cardOf, browse, goIn, goTo, map, basket};
+  if (['localhost', '127.0.0.1'].includes(location.hostname) && /#test$|-test$/.test(location.hash)) window.KWVR = {main, tip, belt, hands, st, rig, headW, look: (x, z) => face(x, z), press: (q, t) => q, get yaw() { return yaw; }, get fade() { return fade; }, g, S: () => S, cardOf, browse, goIn, goTo, map, basket};
 }
