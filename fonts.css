@@ -3,3 +3,9 @@
 @font-face{font-family:"Montserrat";font-style:normal;font-weight:400;font-display:swap;src:url(montserrat-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Montserrat";font-style:normal;font-weight:500;font-display:swap;src:url(montserrat-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Montserrat";font-style:normal;font-weight:600;font-display:swap;src:url(montserrat-latin-600-normal.woff2) format("woff2")}
+/* the Turkish letters the files above do not have; only downloaded when one is on the page */
+@font-face{font-family:"Playfair Display";font-style:normal;font-weight:500;font-display:swap;src:url(playfair-display-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+011E-011F,U+0130,U+015E-015F}
+@font-face{font-family:"Playfair Display";font-style:normal;font-weight:600;font-display:swap;src:url(playfair-display-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+011E-011F,U+0130,U+015E-015F}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:400;font-display:swap;src:url(montserrat-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+011E-011F,U+0130,U+015E-015F}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:500;font-display:swap;src:url(montserrat-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+011E-011F,U+0130,U+015E-015F}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:600;font-display:swap;src:url(montserrat-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+011E-011F,U+0130,U+015E-015F}
