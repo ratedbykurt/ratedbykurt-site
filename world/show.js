@@ -1,14 +1,16 @@
 // What you see on the left when a card opens: a product turning in 3D, or the video of a place.
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // products with a turning film: img/3d/<id>.mp4 plus the first picture as <id>.jpg
-const TURN = new Set('mouth nose smask curtain sunrise band weighted knee noise panel plunge boots gun mask blanket roller acumat plate iceroll barrel cabin tent hat towel boxers aufguss bucket sandtimer thermo whisk guasha scalp cups stoneset oilset'.split(' '));
+const TURN = new Set('mouth nose smask curtain sunrise band weighted knee noise panel plunge boots gun mask blanket roller acumat plate iceroll barrel cabin tent hat towel boxers aufguss bucket sandtimer thermo whisk guasha scalp cups stoneset oilset pod oura icebarrel whoop garmin ladle sanctuary bjsauna'.split(' '));
 export const stage = (i, src, esc) => TURN.has(i.id)
-  ? `<video class="turn" src="img/3d/${i.id}.mp4" poster="img/3d/${i.id}.jpg" data-photo="${esc(src)}" ${calm ? '' : 'autoplay'} muted loop playsinline disablepictureinpicture preload="auto" aria-label="${esc(i.name)}, turning slowly"></video><span class="nop">${i.own ? '3D model' : '3D example'}, drag to turn</span>`
+  ? `<video class="turn" src="img/3d/${i.id}.mp4" poster="img/3d/${i.id}.jpg" data-photo="${esc(src)}" ${calm ? '' : 'autoplay'} muted loop playsinline disablepictureinpicture preload="auto" aria-label="${esc(i.name)}, turning slowly"></video><span class="nop">${i.own ? '3D model' : '3D example'}, drag to turn</span>${i.pics ? `<div class="phs"><button data-ph="" aria-pressed="true" aria-label="3D model"><img src="img/3d/${i.id}.jpg" alt=""><b>3D</b></button>${Array.from({length: i.pics}, (_, k) => `<button data-ph="img/r/${i.id}-${k + 1}.webp" data-by="${esc(i.brand)}" aria-pressed="false" aria-label="Photo ${k + 1}"><img src="img/r/${i.id}-${k + 1}.webp" alt=""></button>`).join('')}</div>` : ''}`
   : `<img class="pan" src="${esc(src)}" alt="">${i.own || i.visit ? '' : '<span class="nop">Example photo</span>'}`;
 // call this after the card is on the page
-export function turn(box) { const v = box.querySelector('video.turn'); if (!v) return; let x0 = null, t0 = 0;
+export function turn(box) { const v = box.querySelector('video.turn'); if (!v) return; const strip = box.querySelector('.phs'), cap = box.querySelector('.nop');
+  if (strip) { const own = cap.textContent; let big = null; strip.onclick = e => { const b = e.target.closest('button'); if (!b) return; strip.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); big?.remove(); big = null;
+    if (!b.dataset.ph) { cap.textContent = own; if (!calm) v.play()?.catch(() => {}); return; } v.pause(); big = Object.assign(new Image(), {className: 'phb', alt: '', src: b.dataset.ph}); strip.before(big); const n = document.createElement('span'); n.setAttribute('data-notr', ''); n.textContent = ' ' + b.dataset.by; cap.replaceChildren('Photo:', n); }; } let x0 = null, t0 = 0;
   v.muted = true; if (!calm) v.play()?.catch(() => {});
-  v.onerror = () => { const p = v.parentElement, l = p?.querySelector('.nop'); if (!p) return; const m = new Image(); m.className = 'pan'; m.alt = ''; m.src = v.dataset.photo; v.replaceWith(m); if (l) l.textContent = 'Example photo'; };
+  v.onerror = () => { if (strip?.children[1]) { strip.children[0].remove(); strip.children[0].click(); return; } const p = v.parentElement, l = p?.querySelector('.nop'); if (!p) return; const m = new Image(); m.className = 'pan'; m.alt = ''; m.src = v.dataset.photo; v.replaceWith(m); if (l) l.textContent = 'Example photo'; };
   v.onpointerdown = e => { if (!v.duration) return; x0 = e.clientX; t0 = v.currentTime; v.pause(); try { v.setPointerCapture(e.pointerId); } catch { } };
   v.onpointermove = e => { if (x0 == null || v.seeking) return; const d = v.duration; v.currentTime = (((t0 + (e.clientX - x0) / v.clientWidth * d * .6) % d) + d) % d; };
   v.onpointerup = v.onpointercancel = () => { if (x0 == null) return; x0 = null; if (!calm) v.play()?.catch(() => {}); }; }
