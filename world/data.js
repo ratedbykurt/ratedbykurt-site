@@ -8,7 +8,7 @@ export const CONFIG = {
 // Shared scores and wishes (Firebase, free plan). These two are public by design, the rules in Firebase do the protecting. Empty = switched off.
 export const DB = {project: 'kurts-world', key: 'AIzaSyBu1BxlcUp-nFBhwTYDF7w9sxXN9K7SRLQ'};
 // The Moonlight Band: how much of everything a 10 needs. Seconds for the first group, numbers for the second. The night lasts this many hours.
-export const BAND = {hours: 24, need: {cold: 60, red: 45, heat: 90, video: 300, podcast: 300, pose: 15, ladle: 3, stones: 8, water: 5, scores: 3}};
+export const BAND = {hours: 24, need: {cold: 60, red: 45, heat: 90, video: 300, podcast: 300, pose: 15, ladle: 3, stones: 8, notes: 8, water: 5, scores: 3}};
 // The poll. It is not shown in town at the moment, the server still keeps its votes. A new question needs a new id, then everybody can vote again.
 export const VOTE = {id: '1', q: 'What should I test next?', list: [
   {id: 'mask', img: 'p-mask', name: 'Red light mask', why: 'Ten minutes on the sofa, glowing.'},

@@ -2,7 +2,7 @@
 import {T, W, PI, at, box, cyl, sph, tor, limb, G, canvas, basic, lit, dyn, plane, disc, flat, PLUM, DEEP, LILAC, ROSE, BRASS, WOOD, DARK, CREAM, STONE} from './gparts.js';
 import * as Stones from './stones.js';
 import * as Sand from './sand.js';
-import * as Lymph from './lymph.js';
+import * as Pan from './handpan.js';
 import * as Water from './water.js';
 import * as Band from './band.js';
 const STAND = [.15, .3]; let sd = 9; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
@@ -25,16 +25,16 @@ export function games() {
   const win = disc(.82, basic(sky)); win.rotation.y = PI / 2; const ring = tor(.86, .07, CREAM); ring.rotation.y = PI / 2; g.add(at(win, -3.97, 2.15, 1.25), at(ring, -3.96, 2.15, 1.25), at(box(.05, 1.7, .045, CREAM, .01), -3.94, 1.3, 1.25), at(box(.05, .045, 1.7, CREAM, .01), -3.94, 2.13, 1.25));
   g.add(at(G(box(.42, .06, 1.9, WOOD, .02), at(G([.13, .1, .07].map((r, i) => at(sph(r, ['#8B857E', '#A9A29A', '#6F6A64'][i], 1.25, .55, 1), 0, .06 + i * .1, 0))), .02, .05, -.65), at(W.lotus(.24), .02, .08, -.12), at(cyl(.1, .07, .22, '#8FB7C6'), .02, .06, .35), at(sph(.09, '#F4CFDC', 1, 1.2, 1), .02, .36, .35), at(cyl(.09, .09, .16, BRASS), .02, .06, .72)), -3.76, 1.75, -1.55));
   // the four games
-  live.games = {sand: Sand.build(g), stones: Stones.build(g), lymph: Lymph.build(g), water: Water.build(g)};
+  live.games = {sand: Sand.build(g), stones: Stones.build(g), pan: Pan.build(g), water: Water.build(g)};
   // the band, on a cushion in the middle of the room
   g.add(at(G(cyl(1.02, 1.02, .03, ROSE, {}, 64), at(flat(tor(1.0, .02, BRASS)), 0, .025, 0), cyl(.34, .4, .1, CREAM, {}, 48), at(cyl(.2, .27, .5, PLUM, {}, 40), 0, .1, 0), at(cyl(.36, .3, .07, BRASS, {}, 48), 0, .6, 0), at(sph(.33, '#F6E7EE', 1, .34, 1), 0, .73, 0)), STAND[0], .045, STAND[1]));
   live.band = dyn(Band.model(3.1)); live.band.rotation.set(-.55, .5, 0); g.add(at(live.band, STAND[0], 1.06, STAND[1])); live.shine = plane(1.5, 1.5, add(.55)); g.add(at(live.shine, STAND[0], 1.06, STAND[1]));
   // green corners, a lamp over the tables
   g.add(at(W.pot(1.05, '#8FA07A'), -3.62, .05, -2.66), at(W.pot(.9, '#9DAA88'), -3.6, .05, 2.62));
   const l = new T.PointLight('#FFDDA0', 1.6, 6, 1.4); l.position.set(.55, 2.3, -2.2); g.add(l);
-  let tm = 0; live.step = (dt, calm) => { tm += dt; const on = Band.worn(); live.band.visible = live.shine.visible = !on; if (!on) { live.band.position.y = 1.06 + (calm ? 0 : Math.sin(tm * 1.6) * .035); if (!calm) live.band.rotation.y = .5 + Math.sin(tm * .7) * .5; live.shine.material.opacity = .45 + Math.sin(tm * 1.6) * .12; } live.games.stones.air(dt, calm); };
+  let tm = 0; live.step = (dt, calm) => { tm += dt; const on = Band.worn(); live.band.visible = live.shine.visible = !on; if (!on) { live.band.position.y = 1.06 + (calm ? 0 : Math.sin(tm * 1.6) * .035); if (!calm) live.band.rotation.y = .5 + Math.sin(tm * .7) * .5; live.shine.material.opacity = .45 + Math.sin(tm * 1.6) * .12; } live.games.stones.air(dt, calm); live.games.pan.air(dt, calm); };
   g.userData.live = live; return g;
 }
-export const SOLID = [[Sand.TABLE[0], Sand.TABLE[1], 1.3, 1.0], [Lymph.BED[0], Lymph.BED[1], 1.62, 1.14], [Lymph.SCREEN[0], Lymph.SCREEN[1] - .4, .72, .62], [Stones.DISH[0], Stones.DISH[1], .98], [3.45, .55, .5], [Water.TABLE[0], Water.TABLE[1], 1.32, .92], [STAND[0], STAND[1], .5]];
-export const SPOTS = [[Sand.TABLE[0] + .2, -.45, 1.0, 'sand'], [Lymph.BED[0] + .4, -.6, .85, 'lymph'], [Stones.DISH[0] - .5, Stones.DISH[1] + .5, 1.3, 'stones'], [Water.TABLE[0] + 1.4, Water.TABLE[1] + .35, 1.0, 'water'], [STAND[0] + .1, STAND[1] + .65, .95, 'band']];
-export const about = k => ({sand: Sand, lymph: Lymph, stones: Stones, water: Water, band: Band})[k].about();
+export const SOLID = [[Sand.TABLE[0], Sand.TABLE[1], 1.3, 1.0], [Pan.SEAT[0], Pan.SEAT[1] + .22, .98], [Pan.GONG[0], Pan.GONG[1], .95, .5], [Stones.DISH[0], Stones.DISH[1], .98], [3.45, .55, .5], [Water.TABLE[0], Water.TABLE[1], 1.32, .92], [STAND[0], STAND[1], .5]];
+export const SPOTS = [[Sand.TABLE[0] + .2, -.45, 1.0, 'sand'], [Pan.SEAT[0], -.6, .85, 'pan'], [Stones.DISH[0] - .5, Stones.DISH[1] + .5, 1.3, 'stones'], [Water.TABLE[0] + 1.4, Water.TABLE[1] + .35, 1.0, 'water'], [STAND[0] + .1, STAND[1] + .65, .95, 'band']];
+export const about = k => ({sand: Sand, pan: Pan, stones: Stones, water: Water, band: Band})[k].about();
