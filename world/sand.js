@@ -1,8 +1,9 @@
 // The sand table: a real little landscape. Every grain height is kept in a grid, tools press it down, push it aside or pile it up.
 import {T, W, PI, at, box, cyl, sph, tor, limb, G, canvas, basic, dyn, flat, ease, clamp, view, hit, note, tell, WOOD, DARK, BRASS} from './gparts.js';
 import {hooks, store} from './shops.js';
+import * as Master from './master.js';
 export const TABLE = [-2.3, -1.55]; const SW = 1.96, SD = 1.3, TOP = .66, LOW = -.075, HIGH = .16;
-const small = matchMedia('(pointer:coarse)').matches, NX = small ? 168 : 224, NZ = small ? 112 : 149, CX = SW / (NX - 1), CZ = SD / (NZ - 1);
+const small = matchMedia('(pointer:coarse)').matches, NX = small ? 210 : 300, NZ = small ? 139 : 199, CX = SW / (NX - 1), CZ = SD / (NZ - 1);
 
 // stamps and ideas are drawn once on a small canvas and read as heights or as a dotted line
 const path = {
@@ -33,10 +34,16 @@ export function build(g) {
   g.add(at(G([-1, 1].map(a => [-1, 1].map(b => leg(a * (SW / 2 - .02), b * (SD / 2 - .02)))), at(box(SW + .1, .1, SD + .1, WOOD, .02), 0, .42, 0),
     [-1, 1].map(s => [at(box(SW + .26, .2, .1, WOOD, .03), 0, .5, s * (SD / 2 + .07)), at(box(.1, .2, SD + .24, WOOD, .03), s * (SW / 2 + .07), .5, 0)]), [-1, 1].map(s => at(box(SW + .1, .012, .014, BRASS, .004), 0, .6, s * (SD / 2 + .122)))), X0, .05, Z0));
   // the sand itself
-  const N = NX * NZ, H = new Float32Array(N), pos = new Float32Array(N * 3), nor = new Float32Array(N * 3), col = new Float32Array(N * 3), idx = new Uint32Array((NX - 1) * (NZ - 1) * 6), grain = Float32Array.from({length: N}, (_, i) => (Math.sin(i * 12.9898) * 43758.5453 % 1));
-  for (let j = 0, k = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const q = j * NX + i; pos[q * 3] = i * CX - SW / 2; pos[q * 3 + 2] = j * CZ - SD / 2; nor[q * 3 + 1] = 1; if (i < NX - 1 && j < NZ - 1) { idx.set([q, q + NX, q + 1, q + 1, q + NX, q + NX + 1], k); k += 6; } }
-  const geo = new T.BufferGeometry(); for (const [n, a] of [['position', pos], ['normal', nor], ['color', col]]) geo.setAttribute(n, new T.BufferAttribute(a, 3).setUsage(T.DynamicDrawUsage)); geo.setIndex(new T.BufferAttribute(idx, 1)); geo.boundingSphere = new T.Sphere(new T.Vector3(), 2);
-  const bed = dyn(new T.Mesh(geo, new T.MeshLambertMaterial({vertexColors: true}))); bed.receiveShadow = true; g.add(at(bed, X0, TOP, Z0));
+  const N = NX * NZ, H = new Float32Array(N), pos = new Float32Array(N * 3), nor = new Float32Array(N * 3), uv = new Float32Array(N * 2), col = new Float32Array(N * 3), idx = new Uint32Array((NX - 1) * (NZ - 1) * 6), grain = Float32Array.from({length: N}, (_, i) => (Math.sin(i * 12.9898) * 43758.5453 % 1));
+  for (let j = 0, k = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const q = j * NX + i; pos[q * 3] = i * CX - SW / 2; pos[q * 3 + 2] = j * CZ - SD / 2; nor[q * 3 + 1] = 1; uv[q * 2] = i * CX * 1.3; uv[q * 2 + 1] = j * CZ * 1.3; if (i < NX - 1 && j < NZ - 1) { idx.set([q, q + NX, q + 1, q + 1, q + NX, q + NX + 1], k); k += 6; } }
+  const geo = new T.BufferGeometry(); for (const [n, a] of [['position', pos], ['normal', nor], ['color', col]]) geo.setAttribute(n, new T.BufferAttribute(a, 3).setUsage(T.DynamicDrawUsage)); geo.setAttribute('uv', new T.BufferAttribute(uv, 2)); geo.setIndex(new T.BufferAttribute(idx, 1)); geo.boundingSphere = new T.Sphere(new T.Vector3(), 2);
+  // single grains: pale, dark and a few that shine
+  const grains = canvas(512, 512, x => { const d = x.createImageData(512, 512); for (let i = 0; i < 512 * 512; i++) { const r = Math.random(), v = r < .05 ? 178 : r > .985 ? 255 : 222 + Math.random() * 26; d.data.set([v, v - 2, v - 7, 255], i * 4); } x.putImageData(d, 0, 0); }); grains.wrapS = grains.wrapT = T.RepeatWrapping;
+  const bed = dyn(new T.Mesh(geo, small ? new T.MeshLambertMaterial({vertexColors: true, map: grains}) : new T.MeshPhongMaterial({vertexColors: true, map: grains, bumpMap: grains, bumpScale: .6, specular: '#4A3C26', shininess: 14})));
+  // what the stick throws up
+  const FN = 70, spray = dyn(new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(FN * 3).fill(-9), 3)), new T.PointsMaterial({color: '#E9CF9E', size: .012}))), bits = Array.from({length: FN}, () => ({x: 0, y: -9, z: 0, a: 0, b: 0, c: 0})); let bit = 0; spray.frustumCulled = false; g.add(at(spray, X0, TOP, Z0));
+  const throwUp = (x, z) => { for (let i = 0; i < 3; i++) { const b = bits[bit = (bit + 1) % FN], a = Math.random() * 7, v = .1 + Math.random() * .22; Object.assign(b, {x, y: .01, z, a: Math.cos(a) * v, b: .25 + Math.random() * .4, c: Math.sin(a) * v}); } };
+  const fall = dt => { const p = spray.geometry.attributes.position; bits.forEach((b, i) => { if (b.y > -1) { b.b -= 3 * dt; b.x += b.a * dt; b.y += b.b * dt; b.z += b.c * dt; if (b.y < 0) b.y = -9; } p.setXYZ(i, b.x, b.y, b.z); }); p.needsUpdate = true; }; bed.receiveShadow = true; g.add(at(bed, X0, TOP, Z0));
   function redo(a = 0, b = 0, c = NX - 1, d = NZ - 1) {
     a = Math.max(0, a - 1); b = Math.max(0, b - 1); c = Math.min(NX - 1, c + 1); d = Math.min(NZ - 1, d + 1);
     for (let j = b; j <= d; j++) for (let i = a; i <= c; i++) { const q = j * NX + i, l = H[i ? q - 1 : q], r = H[i < NX - 1 ? q + 1 : q], u = H[j ? q - NX : q], w = H[j < NZ - 1 ? q + NX : q]; let x = (l - r) / (2 * CX), z = (u - w) / (2 * CZ); const n = 1 / Math.hypot(x, 1, z); pos[q * 3 + 1] = H[q]; nor[q * 3] = x * n; nor[q * 3 + 1] = n; nor[q * 3 + 2] = z * n;
@@ -63,7 +70,7 @@ export function build(g) {
   const fresh = () => ({tab: 'Draw', tool: 'Stick', man: false, idea: -1, len: 0, used: new Set(), put: 0, down: null, dir: 0, drag: null, flat: 0});
   const showIdea = () => { dots.visible = s.idea >= 0; if (s.idea < 0) return; const L = IDEAS[s.idea][2]; s.todo = L.flat().map(p => [...p, 0]); dots.material.map?.dispose(); dots.material.map = canvas(980, 650, (x, w, h) => { x.fillStyle = '#6B4A63'; for (const l of L) l.forEach(([a, b], i) => { if (i % 2) return; x.beginPath(); x.arc((a / SW + .5) * w, (b / SD + .5) * h, 5, 0, 7); x.fill(); }); }); dots.material.needsUpdate = true; };
   const bar = say => {
-    const tabs = ['Draw', 'Stamp', 'Place', 'More'], list = s.tab === 'More' ? ['Mandala', 'Give me an idea', 'Undo', 'Shake it flat', 'Save a picture'] : TOOLS[s.tab], on = n => s.tab === 'More' ? n === 'Mandala' && s.man || n === 'Give me an idea' && s.idea >= 0 : n === s.tool;
+    const tabs = ['Draw', 'Stamp', 'Place', 'More'], list = s.tab === 'More' ? ['Mandala', 'Give me an idea', 'Undo', 'Shake it flat', 'Save a picture', 'Sand master'] : TOOLS[s.tab], on = n => s.tab === 'More' ? n === 'Mandala' && s.man || n === 'Give me an idea' && s.idea >= 0 : n === s.tool;
     kit.talk(`${note('', '')}<div class="chips tabs2">${tabs.map(t => `<button aria-pressed="${t === s.tab}">${t}</button>`).join('')}<button class="out">Step away</button></div><div class="chips">${list.map(n => `<button aria-pressed="${on(n)}">${n}</button>`).join('')}</div>`, (b, i) => {
       if (i < 4) { s.tab = tabs[i]; if (TOOLS[s.tab]) s.tool = TOOLS[s.tab][0]; return bar(); } if (i === 4) return kit.stop();
       const n = list[i - 5]; if (s.tab !== 'More') { s.tool = n; return bar(); }
@@ -71,7 +78,7 @@ export function build(g) {
       if (i === 6) { s.idea = s.idea + 1 >= IDEAS.length ? -1 : s.idea + 1; showIdea(); return bar(s.idea < 0 ? 'No dots. Just you and the sand.' : `${KL(IDEAS[s.idea][0])}. ${KL(IDEAS[s.idea][1])}`); }
       if (i === 7) return back();
       if (i === 8) { keep(); s.flat = 1; put.clear(); const r = kit.rub(700); r.set(.2); setTimeout(() => r.stop(), 900); return tell('Smooth again. Like the beach at six in the morning.'); }
-      if (i === 9) photo(); });
+      if (i === 9) photo(); if (i === 10) test.begin(kit); });
     tell(say || {Draw: {Stick: 'Draw with one finger or the mouse. Slowly is nicer.', 'Fine rake': 'Five thin lines at once.', 'Wide rake': 'The big one. Good for waves.', Board: 'Pull it over a mistake.', Pour: 'Hold still and a dune grows.'}[s.tool], Stamp: 'Press it into the sand. It turns a little each time.', Place: 'Tap to put it down, drag to move it, pull it off the table to take it back.', More: 'Pick one.'}[s.tab]); };
   const back = () => { const o = old.pop(); if (!o) return tell('Nothing to undo.'); H.set(o.h); put.clear(); for (const [m, p] of o.t) { m.position.copy(p); put.add(m); } s.flat = 0; redo(); };
   const photo = () => { const h = hand.visible, d = dots.visible; hand.visible = dots.visible = false; const c = kit.photo(X0, TOP, Z0, SW + .34, SD + .3); hand.visible = h; dots.visible = d; const a = document.createElement('a'); a.download = 'sand.png'; a.href = c.toDataURL('image/png'); a.click(); tell('Saved. It looks even better framed.'); };
@@ -80,25 +87,27 @@ export function build(g) {
   const touch = (x, z, a) => { for (const [u, v, q] of copies(x, z, a)) { if (Math.abs(u) > SW / 2 + .05 || Math.abs(v) > SD / 2 + .05) continue; if (s.tool === 'Stick') groove(u, v, .024, .042); else if (s.tool === 'Fine rake') comb(u, v, 5, .05, .015, .028, q); else if (s.tool === 'Wide rake') comb(u, v, 5, .09, .024, .036, q); else if (s.tool === 'Board') flatten(u, v, q); else if (s.tool === 'Pour') pour(u, v); } };
   const local = ray => { const p = hit(ray, TOP); return p && [p.x - X0, p.z - Z0]; }, inside = ([x, z]) => Math.abs(x) < SW / 2 && Math.abs(z) < SD / 2;
   const float = (p, press) => { hand.visible = !!p && !s.drag; if (!p) return; const m = look(s.tool); if (hand.children[0] !== m) { hand.clear(); hand.add(m); } const place = TOOLS.Place.includes(s.tool); at(hand, X0 + p[0], TOP + (press ? .01 : s.tool === 'Pour' ? .12 : place ? .1 : .06), Z0 + p[1]); hand.rotation.y = place || TOOLS.Stamp.includes(s.tool) ? 0 : -s.dir; };
-  const ok = () => { if (s.len > 3 && s.used.size >= 3 && s.put) hooks.did('sand', 1); };
+  const ok = () => {};
   function traced(x, z) { if (s.idea < 0 || !s.todo) return; let n = 0; for (const p of s.todo) { if (!p[2] && Math.hypot(p[0] - x, p[1] - z) < .05) p[2] = 1; n += p[2]; } if (n > s.todo.length * .88) { const w = IDEAS[s.idea][0]; s.todo = null; dots.visible = false; s.idea = -1; [523, 659, 784, 1047].forEach((f, i) => kit.tone(f, i * .12, 1.1, .12)); if (s.tab === 'More') bar(); tell(`${KL(w)}. ${KL('Beautiful. Leave it or rake around it.')}`); } }
+  const stage = dyn(G()); g.add(at(stage, X0, TOP, Z0));
+  const test = Master.build({SW, SD, H, root: stage, groove, each, loud: v => { s.loud = v; }, grains: throwUp, smooth: () => { s.flat = .9; put.clear(); }, save: () => ({h: H.slice(), t: [...put.children]}), restore: o => { H.set(o.h); put.clear(); if (o.t.length) put.add(...o.t); s.flat = 0; dirty = null; redo(); }, free: () => bar()});
   redo(); // first look: a rake pattern with one stone, so the table never looks empty
   const rest = () => { H.fill(0); put.clear(); for (let k = 0; k < 5; k++) for (let i = 0; i <= 150; i++) { const t = i / 150; groove(-SW / 2 + t * SW, -.46 + k * .1 + Math.sin(t * PI * 3) * .06, .02, .032); } rings(.5, .3, .1); put.add(dyn(at(things.Stone(), .5, 0, .3)), dyn(at(things.Bonsai(), -.62, 0, .34))); rings(-.62, .34, .1); dirty = null; redo(); }; rest();
   return {
-    H, get s() { return s; },
-    begin(k) { kit = k; s = s || fresh(); s.down = s.drag = null; k.me.visible = false; k.me.position.set(X0 + .3, .05, Z0 + 1.25); k.me.rotation.y = PI; showIdea(); bar(); grit = k.rub(1500, .5); },
-    down(ray, e) { const p = local(ray); if (!p) return; if (s.tab === 'More') { s.tab = 'Draw'; if (!TOOLS.Draw.includes(s.tool)) s.tool = 'Stick'; bar(); }
+    H, test, get s() { return s; },
+    begin(k) { kit = k; s = s || fresh(); s.down = s.drag = null; k.me.visible = false; k.me.position.set(X0 + .3, .05, Z0 + 1.25); k.me.rotation.y = PI; showIdea(); grit = k.rub(1500, .5); test.begin(k); },
+    down(ray, e) { const p = local(ray); if (!p) return; if (test.on) return test.down(p); if (s.tab === 'More') { s.tab = 'Draw'; if (!TOOLS.Draw.includes(s.tool)) s.tool = 'Stick'; bar(); }
       if (TOOLS.Place.includes(s.tool)) { const near = [...put.children].sort((a, b) => Math.hypot(a.position.x - p[0], a.position.z - p[1]) - Math.hypot(b.position.x - p[0], b.position.z - p[1]))[0]; if (near && Math.hypot(near.position.x - p[0], near.position.z - p[1]) < .12) { keep(); s.drag = near; float(p); kit.clack(420); return; } if (!inside(p)) return; if (put.children.length > 23) return tell('The table is full. Take something back first.'); keep(); for (const [u, v] of s.man ? copies(p[0], p[1], 0).filter((_, i) => !(i % 2)) : [p]) if (inside([u, v])) { const m = dyn(at(things[s.tool](), u, 0, v)); m.rotation.y = s.put * 1.3; put.add(m); rings(u, v, .1); } s.put++; s.used.add(s.tool); kit.clack(360 + Math.random() * 90); ok(); return; }
       if (!inside(p)) return; keep(); s.used.add(TOOLS.Stamp.includes(s.tool) ? 'Stamp' : s.tool);
       if (TOOLS.Stamp.includes(s.tool)) { s.turn = (s.turn || 0) + .35; for (const [u, v, q] of copies(p[0], p[1], s.man ? Math.atan2(p[1], p[0]) + PI / 2 : s.turn)) press(s.tool, u, v, q, s.man ? .13 : .17); kit.clack(180); grit.set(.12); setTimeout(() => grit?.set(0), 120); s.len += .3; ok(); return; }
       s.down = p; if (s.tool === 'Stick' || s.tool === 'Pour') touch(...p, s.dir); traced(...p); },
-    move(ray) { const p = local(ray); if (!p) return; if (s.drag) { s.drag.position.set(p[0], .05, p[1]); return; } if (!s.down) return; const [x, z] = s.down, dx = p[0] - x, dz = p[1] - z, L = Math.hypot(dx, dz); if (L < .006) return; const a = Math.atan2(dz, dx); if (L > .012 || !s.len) s.dir = a; const n = Math.max(1, Math.ceil(L / .012)); for (let i = 1; i <= n; i++) { const u = x + dx * i / n, v = z + dz * i / n; touch(u, v, s.dir); traced(u, v); if (!s.down) break; } s.len += L; s.down = p; s.loud = Math.min(.22, L * 4); float(p, 1); ok(); },
-    hover(ray) { const p = local(ray); float(p && inside(p) ? p : null); },
-    up() { if (s.drag) { const p = [s.drag.position.x, s.drag.position.z]; if (inside(p)) { s.drag.position.y = 0; rings(...p, .1); kit.clack(340); } else { put.remove(s.drag); kit.tone(300, 0, .2, .08); } s.drag = null; } s.down = null; hand.visible = false; },
-    step(dt) { if (s.down && s.tool === 'Pour') { touch(...s.down, 0); s.loud = .1; float(s.down); } if (s.flat > 0) { s.flat -= dt * 1.3; const k = Math.exp(-6 * dt); for (let i = 0; i < N; i++) H[i] *= k; if (s.flat <= 0) H.fill(0); dirty = [0, 0, NX - 1, NZ - 1]; } if (dirty) { redo(...dirty); dirty = null; } s.loud = (s.loud || 0) * Math.exp(-9 * dt); grit.set(s.loud); },
-    key(e) { if (e.code === 'KeyZ' || e.code === 'Backspace') { back(); return true; } return false; },
-    end() { grit?.stop(); grit = null; hand.visible = dots.visible = false; kit.me.position.set(X0 + .55, .05, Z0 + 1.25); kit.me.rotation.y = PI; if (s) s.down = s.drag = null; },
+    move(ray) { const p = local(ray); if (!p) return; if (test.on) { test.move(p); const q = test.tip(); s.tool = 'Stick'; float(q || null, 1); return; } if (s.drag) { s.drag.position.set(p[0], .05, p[1]); return; } if (!s.down) return; const [x, z] = s.down, dx = p[0] - x, dz = p[1] - z, L = Math.hypot(dx, dz); if (L < .006) return; const a = Math.atan2(dz, dx); if (L > .012 || !s.len) s.dir = a; const n = Math.max(1, Math.ceil(L / .012)); for (let i = 1; i <= n; i++) { const u = x + dx * i / n, v = z + dz * i / n; touch(u, v, s.dir); traced(u, v); if (!s.down) break; } s.len += L; s.down = p; s.loud = Math.min(.22, L * 4); throwUp(...p); float(p, 1); ok(); },
+    hover(ray) { const p = local(ray); if (test.on) s.tool = 'Stick'; float(p && inside(p) ? p : null); },
+    up() { if (test.on) { test.up(); hand.visible = false; return; } if (s.drag) { const p = [s.drag.position.x, s.drag.position.z]; if (inside(p)) { s.drag.position.y = 0; rings(...p, .1); kit.clack(340); } else { put.remove(s.drag); kit.tone(300, 0, .2, .08); } s.drag = null; } s.down = null; hand.visible = false; },
+    step(dt) { fall(dt); if (test.on) test.step(dt); if (s.down && s.tool === 'Pour') { touch(...s.down, 0); s.loud = .1; float(s.down); } if (s.flat > 0) { s.flat -= dt * 1.3; const k = Math.exp(-6 * dt); for (let i = 0; i < N; i++) H[i] *= k; if (s.flat <= 0) H.fill(0); dirty = [0, 0, NX - 1, NZ - 1]; } if (dirty) { redo(...dirty); dirty = null; } s.loud = (s.loud || 0) * Math.exp(-9 * dt); grit.set(s.loud); },
+    key(e) { if (test.on) return false; if (e.code === 'KeyZ' || e.code === 'Backspace') { back(); return true; } return false; },
+    end() { test.end(); grit?.stop(); grit = null; hand.visible = dots.visible = false; kit.me.position.set(X0 + .55, .05, Z0 + 1.25); kit.me.rotation.y = PI; if (s) s.down = s.drag = null; },
     view(tl, tp, a) { const p = a < 1, d = Math.max(p ? 6.4 : 5.2, 2.5 / (.536 * a)); view(tl, tp, X0, TOP - (p ? .75 : .32), Z0 + (p ? .55 : .2), d, 1.02, 0); }
   };
 }
-export const about = () => ['The sand table', 'Rakes, stamps, stones and a very small tree.', 'Draw in the sand', () => hooks.play('sand')];
+export const about = () => ['The sand table', Master.level() >= Master.TESTS.length ? 'You are the sand master. The cat knows.' : Master.level() ? `Drawing ${Master.level() + 1} of 10. The cat is waiting.` : 'Ten drawings, one line each. And there is a cat.', 'Draw in the sand', () => hooks.play('sand')];

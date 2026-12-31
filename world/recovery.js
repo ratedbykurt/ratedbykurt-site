@@ -118,6 +118,6 @@ export const SPOTS = [[RED[0], -1.75, 1.25, 'red'], [TUB[0], .95, 1.05, 'plunge'
 const show = id => () => hooks.detail(id);
 export const about = (k, l) => k === 'red' ? (l?.on ? ['The red light', 'Everything glows. Even you.', 'Switch it off', () => l.on = false] : ['The red light', 'One switch and the whole room turns red.', 'Switch it on', () => l.on = true])
   : k === 'plunge' ? ['The cold plunge', best() ? `Your best is ${clock(best())}. Can you beat it?` : 'How long can you stay? Something swims by after a minute.', 'Get in', () => hooks.dip()]
-  : k === 'tools' ? ['The massage gun', 'Power, weight and how loud it is on the sofa.', 'See the card', show('gun')]
+  : k === 'tools' ? ['The massage gun', 'Power, weight and how loud it is on the sofa.', 'See the card', show('relief')]
   : k === 'boots' ? ['The compression boots', 'Fit, noise and how my legs feel after.', 'See the card', show('boots')]
-  : ['The acupressure mat', 'The first minute hurts. What about minute ten?', 'See the card', show('acumat')];
+  : ['The acupressure mat', 'The first minute hurts. What about minute ten?', 'See the card', show('shakti')];

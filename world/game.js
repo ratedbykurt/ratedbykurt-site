@@ -169,7 +169,7 @@ const ROOM = {
   Travel: {make: 'Travel Agency', bg: '#0F3035', at: [.55, 1.05], sun: ['#FFE7C4', 2.1], sky: ['#FFF6E6', '#B79B74', 1.75], lamp: [.4, 3.1, -1.2, '#FFCB80', 9, 8], hint: 'Walk to the globe, the window seats or the passport.',
     solid: [[0, -.78, 1.95, .95], [A.GLOBE[0], A.GLOBE[2], .85], [-3.0, 1.1, .78, 1.3], [-2.05, 1.12, .4], [3.05, 1.1, .5], [1.55, -2.35, .8, .5]],
     spots: [[-.1, .55, 1.15, 'The front desk', 'Tell us what you are in the mood for.', 'Talk to the agent', 'home'], [A.GLOBE[0] - .2, A.GLOBE[2] + 1, 1.15, 'The globe', 'Close your eyes and give it a spin.', 'Spin the globe', 'globe'], [-1.95, 1.2, 1.2, 'Window seats', 'First class. Pull the shade and see where you land.', 'Take a seat', 'seat'], [3.05, 1.2, 1.15, 'Your passport', 'Every country you look at gives you a stamp.', 'Open my passport', 'passport']].map(([x, z, d, n, line, cta, to]) => ({c: new T.Vector3(x, 0, z), d, n, line, cta, go: () => hooks.agency(to)}))}};
-ROOM['Game House'] = {make: 'Game House', bg: '#EFE6F2', at: [.25, 1.0], sun: ['#FFEBD8', 1.95], sky: ['#FFF6FF', '#A48DB0', 1.7], hint: 'Four games and a little moon for your wrist. Walk to one.', solid: E.SOLID,
+ROOM['Game House'] = {make: 'Game House', bg: '#EFE6F2', at: [.25, 1.0], sun: ['#FFEBD8', 1.95], sky: ['#FFF6FF', '#A48DB0', 1.7], hint: 'Five games and a little moon for your wrist. Walk to one.', solid: E.SOLID,
   spots: E.SPOTS.map(([x, z, d, k]) => { const a = i => E.about(k, rm?.live)[i]; return {c: new T.Vector3(x, 0, z), d, get n() { return a(0); }, get line() { return a(1); }, get cta() { return a(2); }, go: () => { a(3)(); near = null; }}; })};
 for (const q of Object.values(ROOM)) q.spots.forEach(p => p.dp = '#3D4234');
 const YAW = Math.atan2(9.5, 17), rooms = {};

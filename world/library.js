@@ -36,9 +36,9 @@ function bookcase(w, rows, live, D = .42) {
   return g;
 }
 
-export const BOOKS = SHOPS.Library.items.filter(i => i.tab === 'Books').slice(0, 8);
-const LINES = {'b-protocols': 'Daily routines, written down like a manual.', 'b-why-we-sleep': 'What goes on while we are asleep.', 'b-sleep-solution': 'A sleep doctor on bad nights.', 'b-breath': 'A journalist looks into the way we breathe.', 'b-oxygen': 'All about breathing through the nose.', 'b-music': 'What music does in our heads.', 'b-outlive': 'The long game of getting older.', 'b-spark': 'What moving does for the brain.'};
-const CX = -2.28, CW = 2.74, slot = i => new T.Vector3(CX - .93 + (i % 4) * .62, i < 4 ? 2.02 : 1.24, -2.72);
+export const BOOKS = SHOPS.Library.items.filter(i => i.tab === 'Books').slice(0, 9);
+const LINES = {'b-protocols': 'Daily routines, written down like a manual.', 'b-why-we-sleep': 'What goes on while we are asleep.', 'b-sleep-solution': 'A sleep doctor on bad nights.', 'b-breath': 'A journalist looks into the way we breathe.', 'b-oxygen': 'All about breathing through the nose.', 'b-music': 'What music does in our heads.', 'b-outlive': 'The long game of getting older.', 'b-spark': 'What moving does for the brain.', 'b-conscious-breathing': 'A clear guide to slow nasal breathing by the founder of Conscious Breathing.'};
+const CX = -2.28, CW = 2.74, slot = i => new T.Vector3(i < 4 ? CX - .93 + i * .62 : CX - 1 + (i - 4) * .5, i < 4 ? 2.02 : 1.24, -2.72);
 
 export function library() {
   const g = G(), live = {evening: false, k: 0, fly: null, left: [], tm: 0}; sd = 9;

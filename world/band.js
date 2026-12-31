@@ -2,7 +2,7 @@
 import {T, PI, box, sph, tor, G, at, dyn, flat, W} from './gparts.js';
 import {$, store, hooks, pop, closeDialog, esc, shared} from './shops.js';
 import {BAND} from './data.js';
-const N = BAND.need, blank = () => ({t0: 0, cold: 0, red: 0, heat: 0, ladle: 0, oil: [], sleep: 0, video: 0, pod: 0, yoga: {}, stones: 0, sand: 0, pan: 0, water: [], rate: [], wish: 0, globe: 0, chat: 0});
+const N = BAND.need, blank = () => ({t0: 0, cold: 0, red: 0, heat: 0, ladle: 0, oil: [], sleep: 0, video: 0, pod: 0, yoga: {}, stones: 0, sand: 0, pan: 0, cuke: 0, water: [], rate: [], wish: 0, globe: 0, chat: 0});
 let S = {on: false, p: blank(), full: 0, sent: null, ...store.get('band', {})}; S.p = {...blank(), ...S.p};
 let api = null, dirty = 0, shown = '', ask = 0, db = null; import('./db.js').then(m => { if (m.on) db = m; }).catch(() => {});
 const save = () => { dirty = 0; store.set('band', S); }, part = (v, n) => Math.min(1, v / n), avg = a => a.reduce((x, y) => x + y, 0) / a.length, next = a => a.find(q => q[1] < 1)?.[0] ?? '';
@@ -16,9 +16,9 @@ const MOONS = [
   ['Watch a video', 'Video', () => 'Watch in the Library.', () => part(S.p.video, N.video)],
   ['Listen to a podcast', 'Podcast', () => 'Listen in the Library.', () => part(S.p.pod, N.podcast)],
   ['The yoga class', 'Yoga', () => 'Hold all three poses.', () => avg(['tree', 'warrior', 'lotus'].map(k => part(S.p.yoga[k] || 0, N.pose)))],
-  ['All four games', 'Games', () => next(games()), () => avg(games().map(q => q[1]))],
+  ['All five games', 'Games', () => next(games()), () => avg(games().map(q => q[1]))],
   ['Life in town', 'Town', () => next(town()), () => avg(town().map(q => q[1]))]];
-const games = () => [[`${N.stones} stones high`, part(S.p.stones, N.stones)], ['Sand: three tools and one thing', S.p.sand ? 1 : 0], [`${N.notes} notes on the handpan`, part(S.p.pan, N.notes)], [`${N.water} water levels`, part(S.p.water.length, N.water)]];
+const games = () => [[`${N.stones} stones high`, part(S.p.stones, N.stones)], [`${N.sand} drawings with the sand master`, part(S.p.sand, N.sand)], [`${N.slices} cucumber slices`, part(S.p.cuke, N.slices)], [`${N.notes} notes on the handpan`, part(S.p.pan, N.notes)], [`${N.water} water levels`, part(S.p.water.length, N.water)]];
 const town = () => [['A product in the basket', shared.list().length ? 1 : 0], [`${N.scores} products scored`, part(S.p.rate.length, N.scores)], ['A wish on the tree', S.p.wish ? 1 : 0], ['The globe', S.p.globe ? 1 : 0], ['A chat with the guests', S.p.chat ? 1 : 0]];
 const parts = () => MOONS.map(m => m[3]()), done = () => parts().filter(k => k >= 1).length;
 export const score = () => { const p = parts(); return p.every(k => k >= 1) ? 10 : Math.min(9.9, Math.floor(p.reduce((a, b) => a + b, 0) * 10) / 10); };
@@ -28,7 +28,7 @@ const roll = () => { if (S.p.t0 && !left()) { S.p = blank(); save(); } };
 
 // everything in town reports here: a key, and seconds, a number or a name
 hooks.did = (k, v = 1, dt) => { if (!S.on) return; roll(); const p = S.p, was = parts(); if (!p.t0) p.t0 = Date.now();
-  if (['cold', 'red', 'heat', 'video', 'pod'].includes(k)) p[k] += v; else if (k === 'yoga') p.yoga[v] = (p.yoga[v] || 0) + dt; else if (['oil', 'water', 'rate'].includes(k)) { if ((k !== 'oil' || v) && !p[k].includes(v)) p[k].push(v); } else if (['stones', 'sleep', 'pan'].includes(k)) p[k] = Math.max(p[k], v); else if (k === 'ladle') p.ladle++; else if (k in p) p[k] = 1;
+  if (['cold', 'red', 'heat', 'video', 'pod'].includes(k)) p[k] += v; else if (k === 'yoga') p.yoga[v] = (p.yoga[v] || 0) + dt; else if (['oil', 'water', 'rate'].includes(k)) { if ((k !== 'oil' || v) && !p[k].includes(v)) p[k].push(v); } else if (['stones', 'sleep', 'pan', 'sand', 'cuke'].includes(k)) p[k] = Math.max(p[k], v); else if (k === 'ladle') p.ladle++; else if (k in p) p[k] = 1;
   dirty ||= 1; const now = parts(); now.forEach((x, i) => { if (x >= 1 && was[i] < 1) { save(); const n = now.filter(q => q >= 1).length; if (n < 10) hooks.say?.(`${KL(MOONS[i][0])}: ${n} ${KL(n === 1 ? 'moon of ten' : 'moons of ten')}`); [659, 880, 1175].forEach((f, j) => api?.tone(f, j * .09, .8, .1)); } });
   if (!S.full && now.every(x => x >= 1)) { S.full = Date.now(); ask = 1.2; save(); } };
 
