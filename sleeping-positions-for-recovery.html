@@ -13,35 +13,11 @@
 <link rel="icon" href="favicon.jpg">
 <link rel="preload" href="montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
-<style>
-:root{--ivory:#FAF7F2;--linen:#EFE6DA;--sage:#8A9578;--sage-d:#6F7A5E;--ink:#3D4234;--mute:#7A7A6B;--blush:#F4CFDC;--rose:#E8679F;--line:#E2D8CB}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--ivory);color:var(--ink);font:17px/1.75 Montserrat,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
-a{color:var(--sage-d)}
-header{border-bottom:1px solid var(--line)}
-.top{max-width:1080px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
-.logo{font-family:"Playfair Display",Georgia,serif;font-size:22px;font-weight:600;text-decoration:none;color:var(--ink)}
-.logo b{color:var(--rose);font-weight:600}
-.top nav a{font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--mute);margin-left:18px}
-article{max-width:700px;margin:0 auto;padding:56px 24px 72px}
-.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--sage-d);margin:0 0 14px}
-h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:500;letter-spacing:-.015em;line-height:1.1}
-h1{font-size:clamp(36px,6vw,54px);margin:0 0 18px}
-h2{font-size:28px;margin:44px 0 10px}
-.dek{font-size:19px;color:#55594A;margin:0 0 28px}
-img{display:block;width:100%;max-width:360px;border-radius:22px;margin:8px auto 32px}
-.score{display:inline-block;font-weight:600;padding:2px 12px;border-radius:999px;background:var(--linen);font-size:15px;margin-left:6px}
-.score.hi{background:var(--sage);color:#fff}.score.lo{background:var(--blush)}
-.box{background:var(--linen);border-radius:22px;padding:22px 24px;margin:36px 0}
-.box p{margin:0}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:var(--ink);color:var(--ivory);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;margin-top:8px}
-.src{font-size:14px;color:var(--mute)}
-footer{background:var(--ink);color:var(--linen);padding:32px 24px;text-align:center;font-size:13px}
-footer a{color:var(--linen)}
-</style>
+<link rel="stylesheet" href="town.css">
 </head>
-<body>
-<header><div class="top"><a class="logo" href="/">Rated by <b>Kurt</b></a><nav><a href="/#rated">Rated</a><a href="/#sleep">Sleep guide</a></nav></div></header>
+<body class="story">
+<header><div class="wrap nav"><a class="logo" href="/">Rated by <b>Kurt</b></a><nav class="links few"><a href="/#rated">Rated</a><a href="/#sleep">Sleep guide</a><a href="/world/">Kurt's World</a></nav></div></header>
+<div class="scene"><img src="world/img/town/sleep-night.webp" alt=""></div>
 <article>
   <p class="eyebrow">Sleep · Rated</p>
   <h1>The best sleeping position for recovery, rated worst to best</h1>
@@ -75,7 +51,8 @@ footer a{color:var(--linen)}
   <p class="src" style="margin-top:44px"><b>Sources:</b> Cary D, Jacques A, Briffa K (2021). Examining relationships between sleep posture, waking spinal symptoms and quality of sleep: a cross-sectional study. PLoS One. · Drews HJ et al. (2020). Bed-sharing in couples is associated with increased and stabilized REM sleep and sleep-stage synchronization. Frontiers in Psychiatry.</p>
   <p style="margin-top:36px;padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:#fff"><b>Found this on Google?</b><br><a href="https://www.google.com/preferences/source?q=ratedbykurt.com" target="_blank" rel="noopener">Add Rated by Kurt to your Google sources</a> and tick the box, so you see my ratings first.</p>
 </article>
-<footer>© Rated by Kurt · <a href="/">ratedbykurt.com</a></footer>
+<div class="pad"></div>
+<footer class="land"><img src="world/img/town/town-night.webp" alt="" loading="lazy"><div class="wrap">© Rated by Kurt · <a href="/">ratedbykurt.com</a></div></footer>
 <script data-goatcounter="https://ratedbykurt.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="lang.js" data-dict="lang-"></script>
 <title>Rated by Kurt · Wellness & recovery, rated honestly</title>
-<meta name="claude:search" content="A personal website for a wellness and recovery creator who rates sleep habits, saunas, spas, massages and recovery gear from 1 to 10. Visitors browse weekly topic guides, a reading list, podcasts, sound frequencies, collaboration info, and an about page. Ivory and linen ground with sage green, soft blush pink and serif headings, like a calm spa brand site or link-in-bio hub.">
+<meta name="claude:search" content="Website of Rated by Kurt, a wellness and recovery creator who scores sleep habits, saunas, spas, massages and recovery gear from 1 to 10. It looks like the 3D spa town that belongs to it: pictures of the town on top of every page, white cards, gold labels and seven houses that lead into the shops. Visitors find topic guides, breathing sessions, books, podcasts, community goals and ways to work together.">
 <meta name="description" content="Rated by Kurt: honest ratings for sleep, saunas, spas, massages and recovery gear, plus the books and podcasts worth your time.">
 <meta property="og:title" content="Rated by Kurt">
 <meta property="og:description" content="Wellness & recovery, rated honestly.">
@@ -19,296 +19,7 @@
 <meta name="p:domain_verify" content="3f4ff408d27addf4378f5b61ac757e23"/>
 <link rel="preload" href="montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
-<style>
-/* PALETTE v2
-   Ivory    #FAF7F2  ground, ~60%
-   Linen    #EFE6DA  cards and bands, ~20%
-   Sage     #8A9578  main green, buttons and accents, ~10%
-   Olive ink#3D4234  text only
-   Blush    #F4CFDC  soft pink fills, ~5%
-   Rose     #E8679F  the score accent, small doses only */
-:root{--ivory:#FAF7F2;--linen:#EFE6DA;--sage:#8A9578;--sage-d:#6F7A5E;--ink:#3D4234;--mute:#7A7A6B;--blush:#F4CFDC;--rose:#E8679F;--line:#E2D8CB}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--ivory);color:var(--ink);font:16px/1.65 Montserrat,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
-a{color:inherit}
-img{display:block;max-width:100%}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-/* header */
-header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--ivory) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
-.logo{font-family:"Playfair Display",Georgia,serif;font-size:22px;font-weight:600;text-decoration:none;letter-spacing:-.01em}
-.logo b{color:var(--rose);font-weight:600}
-.links{display:flex;gap:22px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
-.links a{text-decoration:none;color:var(--mute);padding:6px 0;border-bottom:1px solid transparent}
-.links a:hover,.links a.on{color:var(--ink);border-color:var(--ink)}
-.menu{display:none;border:1px solid var(--line);background:none;border-radius:999px;padding:8px 14px;font:600 12px Montserrat;letter-spacing:.1em;color:var(--ink)}
-@media(max-width:760px){.links{display:none;position:absolute;left:0;right:0;top:64px;background:var(--ivory);flex-direction:column;gap:0;padding:8px 24px 16px;border-bottom:1px solid var(--line)}.links.open{display:flex}.links a{padding:12px 0;border:0}.menu{display:block}}
-/* type */
-.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--sage-d);margin:0 0 14px}
-h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:500;letter-spacing:-.015em;margin:0}
-h1{font-size:clamp(44px,8vw,84px);line-height:1}
-h2{font-size:clamp(32px,5vw,48px);line-height:1.05}
-h3{font-size:22px;line-height:1.2}
-.lead{font-size:18px;max-width:560px;color:#55594A}
-section{padding:72px 0}
-.band{background:var(--linen)}
-/* buttons */
-.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border:1px solid var(--ink)}
-.btn.fill{background:var(--ink);color:var(--ivory)}
-.btn.sage{background:var(--sage);border-color:var(--sage);color:#fff}
-.btn:hover{opacity:.88}
-/* hero */
-.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding-top:64px;padding-bottom:72px}
-.hero .ph{position:relative;border-radius:200px 200px 24px 24px;overflow:hidden;aspect-ratio:4/5;background:var(--linen)}
-.hero .ph img{width:100%;height:100%;object-fit:cover}
-.chip{position:absolute;left:16px;bottom:16px;background:var(--ivory);border-radius:16px;padding:12px 16px;font-size:13px;box-shadow:0 8px 24px rgba(61,66,52,.12)}
-.score{display:flex;gap:3px;margin-top:6px}
-.score i{width:14px;height:5px;border-radius:3px;background:var(--line)}
-.score i.on{background:var(--rose)}
-@media(max-width:760px){.hero{grid-template-columns:1fr;gap:32px;padding-top:40px}}
-/* grids */
-.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:32px}
-.card{background:var(--ivory);border:1px solid var(--line);border-radius:22px;padding:22px;text-decoration:none;display:flex;flex-direction:column;gap:8px;transition:transform .2s,border-color .2s}
-.band .card{background:#FBF8F3}
-a.card:hover{transform:translateY(-2px);border-color:var(--sage)}
-.card .tag{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--sage-d)}
-.card p{margin:0;color:#5E6253;font-size:14.5px}
-.card.soon{opacity:.55}
-.buy{display:flex;flex-wrap:wrap;gap:16px;margin-top:auto;padding-top:8px}.buy a{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--rose);text-decoration:none}.buy a:hover{text-decoration:underline}
-.card .go{margin-top:auto;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--rose)}
-.topic{padding:0;overflow:hidden}
-.topic .im{aspect-ratio:4/3;background:var(--linen);overflow:hidden}
-.topic .im img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
-.topic .tx{padding:18px 22px 22px;display:flex;flex-direction:column;gap:6px;flex:1}
-.ic{width:100%;aspect-ratio:4/3;display:grid;place-items:center;font-family:"Playfair Display",serif;font-size:56px;color:var(--sage);background:linear-gradient(160deg,var(--linen),var(--blush) 160%)}
-/* pillars */
-.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:32px}
-.pillars div{border-top:1px solid var(--ink);padding-top:14px}
-.pillars b{display:block;font-family:"Playfair Display",serif;font-weight:500;font-size:20px;margin:6px 0 4px}
-.pillars span{font-size:12px;color:var(--sage-d);letter-spacing:.15em}
-.pillars p{margin:0;font-size:14px;color:#5E6253}
-@media(max-width:760px){.pillars{grid-template-columns:1fr 1fr}}
-/* rating list */
-.rank{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:10px}
-.rank li{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:14px;background:#FBF8F3;border:1px solid var(--line);border-radius:18px;padding:14px 18px}
-.rank .n{font-family:"Playfair Display",serif;font-size:26px;color:var(--sage)}
-.rank .s{font-weight:600;font-size:15px}
-.rank .s.lo{color:#B4535E}.rank .s.hi{color:var(--sage-d)}
-.rank small{display:block;color:var(--mute);font-size:13px}
-/* page head */
-.phead{padding-top:64px;padding-bottom:24px}
-.back{font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--mute)}
-.split{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:start}
-.split .ph{border-radius:24px;overflow:hidden}
-@media(max-width:760px){.split{grid-template-columns:1fr}}
-.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.facts span{padding:7px 14px;border-radius:999px;background:var(--blush);font-size:13px;font-weight:500}
-.offer{display:grid;grid-template-columns:1fr auto;gap:12px 24px;align-items:end;padding:26px;border:1px solid var(--line);border-radius:22px;background:#FBF8F3}
-.offer + .offer{margin-top:14px}
-.offer p{margin:6px 0 0;color:#5E6253;font-size:15px}
-.pill{font-size:11px;letter-spacing:.16em;text-transform:uppercase;background:var(--sage);color:#fff;border-radius:999px;padding:6px 12px;white-space:nowrap}
-@media(max-width:600px){.offer{grid-template-columns:1fr}}
-.note{font-size:13px;color:var(--mute);margin-top:18px}
-/* footer */
-footer{background:var(--ink);color:var(--linen);padding:56px 0 40px;margin-top:40px}
-footer .cols{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap}
-footer .logo{color:var(--ivory)}
-footer nav{display:flex;flex-wrap:wrap;gap:10px}
-footer nav{align-items:center}
-footer .soc a{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid color-mix(in srgb,var(--linen) 30%,transparent);color:var(--linen);transition:background .2s,color .2s}
-footer .soc a:hover{background:var(--blush);color:var(--ink);border-color:var(--blush)}
-main .soch{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
-main .soch a{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--linen);color:var(--ink);transition:background .2s,color .2s}
-main .soch a:hover{background:var(--sage);color:#fff}
-main .soch svg{width:18px;height:18px;fill:currentColor}
-footer .soc svg{width:19px;height:19px;fill:currentColor}
-footer small{display:block;margin-top:28px;color:color-mix(in srgb,var(--linen) 60%,transparent)}
-.rtools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.rtools input,.rtools select{min-height:44px;font:16px Montserrat,sans-serif;color:var(--ink);background:#FBF8F3;border:1px solid var(--line);border-radius:999px;padding:0 18px}
-.rtools input{flex:1 1 220px}
-.rtools input:focus-visible,.rtools select:focus-visible,.chips button:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#FBF8F3;font:500 13px Montserrat,sans-serif;color:var(--ink);cursor:pointer}
-.chips button.on{background:var(--sage);border-color:var(--sage);color:#fff}
-.rank a{text-decoration:none}
-.vote{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-top:30px}
-.vote button{position:relative;overflow:hidden;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:150px;padding:22px;border-radius:22px;border:1px solid var(--line);background:#FBF8F3;color:var(--ink);font:inherit;cursor:pointer;transition:transform .2s,border-color .2s}
-.vote button:hover:not(:disabled){transform:translateY(-2px);border-color:var(--sage)}
-.vote button:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
-.vote button:disabled{cursor:default}
-.vote .g svg{width:34px;height:34px;fill:none;stroke:var(--sage);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.vote b{font-family:"Playfair Display",serif;font-weight:500;font-size:22px}
-.vote small{color:#5E6253;font-size:14px}
-.vote .bar{position:absolute;left:0;bottom:0;height:6px;width:0;background:var(--blush);transition:width .8s ease}
-.vote .pct{position:absolute;right:20px;top:20px;font-weight:600;font-size:15px;color:var(--sage-d);opacity:0;transition:opacity .4s}
-.vote.done .pct{opacity:1}
-.vote button.mine{border-color:var(--rose)}.vote button.mine .bar{background:var(--rose)}
-.page{display:none}.page.on{display:block}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-
-/* goals + support */
-.goal{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px 26px 22px;margin-top:28px}
-.goal .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-.goal .big{font-family:"Playfair Display",Georgia,serif;font-size:44px;line-height:1}
-.goal .big small{font:600 12px Montserrat;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-left:8px}
-.meter{height:14px;border-radius:999px;background:var(--linen);overflow:hidden;margin:18px 0 6px}
-.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sage),var(--rose));border-radius:999px;transition:width 1.2s ease}
-.miles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
-.miles div{border-radius:18px;background:var(--ivory);padding:16px 18px;border:1px solid var(--line)}
-.miles b{display:block;font-family:"Playfair Display",Georgia,serif;font-size:24px;font-weight:500}
-.miles span{font-size:14px;color:#5E6253}
-.miles .done{background:var(--blush);border-color:var(--blush)}
-.miles .next{border-color:var(--rose)}
-@media(max-width:760px){.miles{grid-template-columns:1fr}}
-.tip{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px;margin-top:28px;text-align:center}
-.tip .amt{font-family:"Playfair Display",Georgia,serif;font-size:64px;line-height:1;margin:6px 0 18px}
-.tip input[type=range]{width:100%;max-width:560px;accent-color:var(--rose);height:28px}
-.tip .ends{display:flex;justify-content:space-between;max-width:560px;margin:4px auto 0;font-size:13px;color:var(--mute)}
-.tip .presets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
-.tip .presets button{border:1px solid var(--line);background:var(--ivory);border-radius:999px;padding:8px 16px;font:600 13px Montserrat;color:var(--ink);cursor:pointer}
-.tip .presets button:hover{border-color:var(--ink)}
-.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
-.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
-@media(max-width:900px){.packs{grid-template-columns:1fr}}
-.pack{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px}
-.pack .ic{width:54px;height:54px;border-radius:16px;background:var(--linen);display:grid;place-items:center;margin-bottom:14px}
-.pack .ic svg{width:28px;height:28px;fill:none;stroke:var(--sage-d);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.pack ul{padding-left:18px;margin:10px 0 0;color:#5E6253;font-size:15px}
-.pack .nums{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
-.pack .nums b{color:var(--ink)}
-.pack .promise{font-size:14px;background:var(--ivory);border-radius:14px;padding:12px 14px;margin-top:14px}
-
-.vids{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
-@media(max-width:760px){.vids{grid-template-columns:1fr}}
-.vid{display:block;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;padding-bottom:18px;transition:transform .2s}
-.vid:hover{transform:translateY(-2px)}
-.vid img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top}
-.vid .tag,.vid h3,.vid p{margin-left:18px;margin-right:18px}
-.vid .tag{display:block;margin-top:14px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--sage-d)}
-.vid h3{margin-top:6px}.vid p{margin-top:6px;margin-bottom:0;color:#5E6253;font-size:15px}
-.vid.soon{cursor:default}.vid.soon:hover{transform:none}
-.vote .pct{opacity:1}
-
-.miles .win{display:block;margin-top:10px;font-style:normal;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--rose);font-weight:600}
-#support-sec .tip{padding:22px;margin-top:22px}
-#support-sec .tip .amt{font-size:46px;margin:0 0 10px}
-#support-sec .packs{margin-top:18px}
-#support-sec .pack{padding:22px}
-#support-sec .pack .ic{width:44px;height:44px;margin-bottom:10px}
-#support-sec .pack p{font-size:15px;margin:6px 0 0}
-
-.miles div{display:flex;flex-direction:column}
-.miles .win{margin-top:auto;padding-top:10px}
-.pack{display:flex;flex-direction:column}
-.pack .meter{margin-top:auto}
-.pack .nums{flex-wrap:wrap;gap:4px 8px}
-.pack .meter i{width:0}
-.pack .meter[aria-valuenow]:not([aria-valuenow="0"]) i{background:var(--sage-d);position:relative}
-.pack .meter[aria-valuenow]:not([aria-valuenow="0"]) i::after{content:"";position:absolute;right:-5px;top:2px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:var(--rose);border:2px solid var(--sage-d)}
-.who{text-align:center;margin-top:26px}
-.tabs2{display:flex;gap:10px;margin:0 0 26px}.tabs2 .btn{flex:0 1 200px;justify-content:center}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
-.names{padding:26px;background:#fff;border:1px solid var(--line);border-radius:22px}.names h2{font-size:26px;margin-bottom:12px}.names ul{list-style:none;margin:0;padding:0}
-.names li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--line)}.names li b{overflow-wrap:anywhere}.names li span{text-align:right}.names li small{display:block;color:var(--mute);font-size:13px}.names p{margin:0;color:#5E6253}
-#sl .names{max-width:640px}
-.fl{display:flex;gap:18px;align-items:center;font-size:14px}
-@media(max-width:760px){.two{grid-template-columns:1fr}.tabs2 .btn{flex:1}}
-#next-topic{padding-bottom:0}
-#next-topic .wrap:after{content:"";display:block;margin-top:42px;border-bottom:1px solid var(--line)}
-#next-topic+section{padding-top:42px}
-#packs .pack .meter{margin:18px 0 6px}
-#packs .nums{display:grid;grid-template-columns:1fr auto;align-items:start}
-#packs .nums span:last-child{white-space:nowrap}
-#packs .promise{margin-top:14px}
-@media(min-width:901px){
- #packs .pack,.paths .pack{display:grid;grid-template-rows:subgrid;grid-row:span 7;row-gap:0;grid-template-columns:minmax(0,1fr)}
- .paths .pack{grid-row:span 4}
-}
-.paths{margin:0 0 28px}
-.paths p{color:#515747;font-size:15px;margin:12px 0 24px}
-.paths .btn{justify-self:start;align-self:start}
-#p-work button,#p-work .btn{cursor:pointer;justify-content:center;text-align:center;padding:10px 17px}
-#p-work button:not(.fill){background:transparent;color:var(--ink)}
-.paths .pack:nth-child(2) .ic{background:#fbe7ee}
-.paths .pack:nth-child(3) .ic{background:#e8ecdf}
-.pitch{padding:clamp(18px,4vw,36px);width:min(570px,94vw);max-height:90vh;max-height:90dvh;border:1px solid var(--line);border-radius:24px;color:var(--ink);background:var(--ivory);margin:auto;overscroll-behavior:contain}
-.pitch::backdrop{background:rgba(35,39,29,.62)}
-body:has(.pitch[open]){overflow:hidden}
-.pitch h2{font-size:clamp(24px,5vw,34px);padding-right:36px}
-#p-work .pitch .dismiss{position:absolute;right:10px;top:10px;font:26px/1 sans-serif;border:0;padding:10px}
-.pitch label{display:block;font-size:14px;font-weight:600;margin:15px 0}
-.pitch input,.pitch textarea{width:100%;display:block;font-family:inherit;font-size:16px;font-weight:400;line-height:1.45;background:white;border:1px solid #aeb39f;padding:10px;border-radius:10px;margin-top:5px;color:var(--ink);resize:vertical}
-.pitch .note{font-size:14px;color:#515747;overflow-wrap:anywhere}
-.pitch .btns{margin-top:16px}
-.shelf{padding-bottom:72px}
-.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.choices .card,.shelf .card{background:#fff;gap:14px}
-.choices .card{padding:clamp(22px,4vw,40px)}
-.choices h3{font-size:clamp(26px,3vw,34px)}
-.choices svg{width:54px;height:54px;padding:12px;border-radius:16px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;background:var(--linen)}
-.choices a:nth-child(2) svg{background:#fbe7ee}
-.shelf .go{color:#a52a60;padding-top:12px}
-.shelf .grid{margin-top:0}
-.shelf .massage-music{background:var(--linen);padding:clamp(22px,4vw,40px)}
-.massage-music h3{font-size:clamp(26px,3vw,34px)}
-.massage-music .tag,.upcoming .tag{color:var(--ink)}
-.upcoming{margin-top:20px}
-@media(max-width:620px){.choices{grid-template-columns:1fr}}
-.tide-list{margin:26px 0 12px}
-.tide-list .card{position:relative;overflow:hidden;padding:28px}
-.tide-list .card::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:#ca6287}
-.tide-list [data-session="box"]::before{background:#478694}
-.tide-list [data-session="478"]::before{background:#59745b}
-.tide-list [data-session="tide"]::before{background:linear-gradient(#ca6287,#478694,#59745b)}
-.tide-list .card .tag,.tide-list span.go{color:#555949}
-.tide-list .card .go{font-size:12px}
-.tide-list a.go{text-underline-offset:4px}
-/* 10/10 shelf */
-#ten{padding-bottom:56px}
-.ten{list-style:none;margin:44px 0 0;padding:0 0 6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:52px}
-.ten li{display:flex;flex-direction:column;align-items:center;text-align:center}
-.ten .stand{position:relative;width:100%;flex:none;display:flex;justify-content:center;padding:0 18px}
-.ten .stand::after{content:"";position:absolute;left:0;right:0;bottom:-16px;height:16px;background:linear-gradient(#E3D3BD,#D3BFA4);box-shadow:0 12px 18px -10px rgba(61,66,52,.35)}
-.ten li:first-child .stand::after,.ten li:nth-child(3n+1) .stand::after{border-radius:5px 0 0 5px}
-.ten li:last-child .stand::after,.ten li:nth-child(3n) .stand::after{border-radius:0 5px 5px 0}
-.ten li:only-child .stand::after{border-radius:5px}
-.ten .frame{position:relative;display:block;width:min(100%,236px);aspect-ratio:3/4;border-radius:118px 118px 8px 8px;background:#fff;border:8px solid #fff;box-shadow:0 0 0 1px var(--line),0 14px 26px -14px rgba(61,66,52,.4)}
-.ten .frame>svg,.ten .frame>img{display:block;width:100%;height:100%;object-fit:cover;border-radius:110px 110px 3px 3px}
-.ten a.frame{transition:transform .25s}.ten a.frame:hover{transform:translateY(-4px)}
-.ten a:focus-visible{outline:2px solid var(--sage-d);outline-offset:3px}
-.ten .seal{position:absolute;right:-20px;bottom:18px;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:var(--blush);color:var(--ink);font:500 17px "Playfair Display",Georgia,serif;border:3px solid #fff;box-shadow:0 6px 14px -6px rgba(61,66,52,.45)}
-.ten .free .frame{background:none;border:0;box-shadow:none;outline:2px dashed #CDBFAB;outline-offset:-2px;display:grid;place-items:center;color:var(--sage-d)}
-.ten .free .frame svg{width:46px;height:46px;border-radius:0;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.ten .cap{padding:38px 14px 0;max-width:300px}
-.ten .tag{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--sage-d)}
-.ten h3{margin-top:6px}
-.ten p{margin:8px 0 0;font-size:14.5px;line-height:1.55;color:#5E6253}
-.ten .gift{font-size:12.5px;color:var(--mute)}
-.ten .go{display:inline-block;margin-top:10px;padding:6px 0;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#a52a60;text-decoration:none}
-.ten .go:hover{text-decoration:underline}
-.tenfoot{margin:40px 0 0;text-align:center;color:#5E6253}
-.tenfoot a{color:#a52a60;font-weight:600}
-@media(max-width:760px){
- .ten{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-24px;padding:4px 24px 14px;scroll-padding:24px}
- .ten li{flex:0 0 74%;scroll-snap-align:start}
- .ten li .stand::after{border-radius:0!important}
-}
-/* Kurt's World, top of the home page: the whole video is the way in */
-.page .kw{position:relative;padding:0;border:0;background:#DFE6DC;overflow:hidden;animation:kwin .9s cubic-bezier(.2,.7,.2,1) both}
-.kw a{display:block}.kw video{display:block;width:100%;height:auto;aspect-ratio:64/31}
-.kw a span{position:absolute;right:76px;top:20px;background:rgba(61,66,52,.94)}
-.kw a:hover span{background:#23271d}
-.kw a:focus-visible{outline:3px solid var(--ink);outline-offset:-6px}
-.kw button{position:absolute;right:20px;top:22px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(250,247,242,.94);color:var(--ink);cursor:pointer;display:grid;place-items:center}
-.kw svg{width:16px;height:16px;fill:currentColor}
-.kw button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-@keyframes kwin{from{transform:translateX(-60px);opacity:0}}
-@media(max-width:1150px){.kw a span{position:static;display:flex;justify-content:center;margin:14px 16px 16px}}
-@media(max-width:820px){.kw video{aspect-ratio:4/5}.kw a span{position:static;display:flex;justify-content:center;margin:14px 16px 16px}.kw button{top:calc(125vw - 58px);right:14px}}
-@media(prefers-reduced-motion:reduce){.page .kw{animation:none}}
-</style>
+<link rel="stylesheet" href="town.css">
 </head>
 <body>
 <header><div class="wrap nav">
@@ -320,6 +31,7 @@ body:has(.pitch[open]){overflow:hidden}
     <a href="#topics" data-p="topics">Topics</a>
     <a href="#support" data-p="support">Support</a>
     <a href="#work" data-p="work">Work with me</a>
+    <a href="world/">Kurt's World</a>
   </nav>
 </div></header>
 
@@ -335,18 +47,34 @@ const s=()=>{p.setAttribute('d',v.paused?'M4 2l10 6-10 6z':'M3 2h4v12H3zM9 2h4v1
 v.onplay=v.onpause=s;b.onclick=()=>v.paused?v.play():v.pause();s();
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})})()</script>
   </section>
-  <div class="wrap hero">
+<section class="sea"><div class="wrap hello">
     <div>
       <p class="eyebrow">Wellness · Recovery · Spa</p>
       <h1>Wellness, rated honestly.</h1>
-      <p class="lead" style="margin-top:22px">I test sleep habits, saunas, spas, massages and recovery gear, then give everything a real score from 1 to 10. No hype, no paid opinions. A new topic every week.</p>
-            <div class="soc soch" aria-label="Follow Rated by Kurt"><a href="https://www.instagram.com/ratedbykurt" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.2.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 4 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 100 12.4 6.2 6.2 0 000-12.4zM12 16a4 4 0 110-8 4 4 0 010 8zm6.4-11.8a1.4 1.4 0 100 2.9 1.4 1.4 0 000-2.9z"/></svg></a><a href="https://www.tiktok.com/@ratedbykurt" rel="noopener" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a><a href="https://www.youtube.com/@ratedbykurt?sub_confirmation=1" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.5 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></a><a href="https://x.com/intent/follow?screen_name=ratedbykurt" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 1.2h3.7l-8 9.2L24 22.8h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L0 1.2h7.6l5.2 6.9 6.1-6.9zm-1.3 19.4h2L6.5 3.2H4.3l13.3 17.4z"/></svg></a></div>
+      <p class="lead">I test sleep habits, saunas, spas, massages and recovery gear, then give everything a real score from 1 to 10. No hype, no paid opinions. A new topic every week.</p>
+      <div class="soc soch" aria-label="Follow Rated by Kurt"><a href="https://www.instagram.com/ratedbykurt" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.2.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 4 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 100 12.4 6.2 6.2 0 000-12.4zM12 16a4 4 0 110-8 4 4 0 010 8zm6.4-11.8a1.4 1.4 0 100 2.9 1.4 1.4 0 000-2.9z"/></svg></a><a href="https://www.tiktok.com/@ratedbykurt" rel="noopener" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a><a href="https://www.youtube.com/@ratedbykurt?sub_confirmation=1" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.5 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></a></div>
     </div>
-    <div class="ph"><img src="kurt.jpg" alt="Kurt, wellness therapist">
-    </div>
-  </div>
+    <div class="ph arch"><img src="kurt.jpg" alt="Kurt, wellness therapist"></div>
+  </div></section>
 
-  <section class="band"><div class="wrap">
+  <!-- the houses: every card opens the shop with the same name in Kurt's World -->
+  <section class="land lawn"><div class="wrap">
+    <p class="eyebrow">Kurt's World</p>
+    <h2>Pick a door and walk in.</h2>
+    <p class="lead">Every house in town has its own room, its own products and my scores.</p>
+    <div class="doors">
+<a class="door" href="world/#sleep" style="--b:#262D52;--t:#F1EEFA;--d:#CDD3E8;--e:#262D52"><div class="im"><img src="world/img/town/d-sleep.webp" alt="" loading="lazy" width="640" height="800"></div><div class="tx"><h3>Sleep</h3><p>A dark, cool room and everything for the night.</p><span class="in">Go inside</span></div></a>
+<a class="door" href="world/#recovery" style="--b:#FBEDE2;--t:#7C3420;--d:#7C3420"><div class="im"><img src="world/img/town/d-recovery.webp" alt="" loading="lazy" width="640" height="800"></div><div class="tx"><h3>Recovery</h3><p>Heat, cold, light and compression.</p><span class="in">Go inside</span></div></a>
+<a class="door" href="world/#sauna" style="--b:#F5E6D5;--t:#5C3A24;--d:#5C3A24"><div class="im"><img src="world/img/town/d-sauna.webp" alt="" loading="lazy" width="640" height="800"></div><div class="tx"><h3>Sauna</h3><p>Barrel, infrared or tent. Come and warm up.</p><span class="in">Go inside</span></div></a>
+<a class="door" href="world/#massage" style="--b:#E9EDDD;--t:#45523A;--d:#45523A"><div class="im"><img src="world/img/town/d-massage.webp" alt="" loading="lazy" width="640" height="800"></div><div class="tx"><h3>Massage</h3><p>Treatments I try, and tools for home.</p><span class="in">Go inside</span></div></a>
+<a class="door" href="world/#library" style="--b:#F8EFD3;--t:#5E4A10;--d:#5E4A10"><div class="im"><img src="world/img/town/d-library.webp" alt="" loading="lazy" width="640" height="800"></div><div class="tx"><h3>Library</h3><p>My videos, podcasts and books.</p><span class="in">Go inside</span></div></a>
+<a class="door" href="world/#travel-agency" style="--b:#DFEEEC;--t:#1F4F55;--d:#1F4F55"><div class="im"><img src="world/img/town/d-travel.webp" alt="" loading="lazy" width="640" height="800"></div><div class="tx"><h3>Travel Agency</h3><p>Tell us what kind of break you need.</p><span class="in">Go inside</span></div></a>
+<a class="door" href="world/#game-house" style="--b:#EFE6F2;--t:#54394E;--d:#6B4A63"><div class="im"><img src="world/img/town/d-games.webp" alt="" loading="lazy" width="640" height="800"></div><div class="tx"><h3>Game House</h3><p>Five games, and a small moon for your wrist.</p><span class="in">Go inside</span></div></a>
+<a class="door" href="#work" style="--b:#FFF6DC;--t:#3D4234;--d:#E8C15A;--e:#3D4234"><div class="im"><img src="world/img/town/d-plot.webp" alt="" loading="lazy" width="640" height="800"></div><div class="tx"><h3>Be a partner shop</h3><p>This spot is open for one brand.</p><span class="in">See this spot</span></div></a>
+    </div>
+  </div></section>
+
+  <section class="land eve dark"><img src="world/img/town/garden-night.webp" alt="" loading="lazy"><div class="wrap">
     <p class="eyebrow">Topic of the week</p>
     <h2><a href="#sessions" style="text-decoration:none">Breathwork &amp; Frequencies →</a></h2>
     <p class="lead">I made Midnight Tide for the moment you put your phone down. Follow the light for a few breaths, or just close your eyes and listen. Four sessions, one each day.</p>
@@ -363,7 +91,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})
     <p class="note" id="vnote">One vote per person. Results show after you vote.</p>
   </div></section>
 
-  <section><div class="wrap">
+  <section class="land sand"><div class="wrap">
     <p class="eyebrow">Community goals</p>
     <h2>Grow with me, win with me.</h2>
     <p class="lead">Every follower counts, on every platform. When we hit a goal, I keep my promise.</p>
@@ -375,7 +103,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})
     <div class="who"><a class="btn" href="#winners">Winners</a></div>
   </div></section>
 
-  <section class="band" id="support-sec"><div class="wrap">
+  <section class="land lawn" id="support-sec"><div class="wrap">
     <p class="eyebrow">Support</p>
     <h2>Like what I make?</h2>
     <p class="lead">Everything here is free. If a video helped you, you can send a small thank-you or help fill one of the goals below.</p>
@@ -393,7 +121,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})
 
 
 
-  <section><div class="wrap">
+  <section class="land plot"><div class="scene"><img src="world/img/town/plot.webp" alt="" loading="lazy"></div><div class="wrap phead">
     <p class="eyebrow">Work with me</p>
     <h2>Work together</h2>
     <p class="lead">Film with me, send a product for testing or invite me to your spa.</p>
@@ -423,7 +151,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})
 </div>
 
 <!-- RATED -->
-<div class="page" id="p-rated">
+<div class="page" id="p-rated"><div class="scene"><img src="world/img/town/gate.webp" alt="" loading="lazy"></div>
   <div class="wrap phead">
     <p class="eyebrow">Everything rated</p>
     <h1>All my scores.</h1>
@@ -441,26 +169,26 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})
 </div>
 
 <!-- TOPICS -->
-<div class="page" id="p-topics">
+<div class="page" id="p-topics"><div class="scene"><img src="world/img/town/town.webp" alt="" loading="lazy"></div>
   <div class="wrap phead">
     <p class="eyebrow">Topics</p>
     <h1>One topic a week.</h1>
     <p class="lead" style="margin-top:18px">Each guide collects my videos and my ratings on that topic.</p>
   </div>
-  <div class="wrap"><div class="grid" style="margin-bottom:72px">
-    <a class="card topic" href="#sleep"><div class="im"><img src="sleep.jpg" alt="Sleeping positions rated for recovery"></div><div class="tx"><span class="tag">Previous week</span><h3>Sleep</h3><p>Three videos: sleeping positions, the 7-day reset and sleepmaxxing.</p><span class="go">Open guide →</span></div></a>
-    <a class="card topic" href="#sessions"><div class="im"><img src="box-breathing.jpg" alt="Box Breathing, 1 hour, Rated by Kurt" style="object-position:center"></div><div class="tx"><span class="tag">This week</span><h3>Breathwork &amp; Frequencies</h3><p>Three breathing patterns, three soundscapes and a four-hour mix.</p><span class="go">Explore Midnight Tide →</span></div></a>
-    <div class="card topic"><div class="im"><img src="red-light.jpg" alt="Red light sauna, mask and panel side by side" style="object-position:center"></div><div class="tx"><span class="tag">Next up</span><h3>Red light</h3><p>Sauna, mask or panel? I tried all three.</p></div></div>
-    <div class="card topic soon"><div class="ic">$</div><div class="tx"><span class="tag">Coming soon</span><h3>The wellness industry</h3><p>Where the money in wellness really goes.</p></div></div>
-    <div class="card topic soon"><div class="ic">❄</div><div class="tx"><span class="tag">Coming soon</span><h3>Cold plunge</h3><p>How cold, how long, and is it worth it?</p></div></div>
-    <div class="card topic soon"><div class="ic">≈</div><div class="tx"><span class="tag">Coming soon</span><h3>Lymphatic drainage</h3><p>From the therapist's side of the table.</p></div></div>
-    <div class="card topic soon"><div class="ic">❦</div><div class="tx"><span class="tag">Coming soon</span><h3>Feet</h3><p>Foot massage and why your feet matter.</p></div></div>
-    <div class="card topic soon"><div class="ic">☕</div><div class="tx"><span class="tag">Coming soon</span><h3>Caffeine</h3><p>Your coffee, your sleep, your energy.</p></div></div>
+  <div class="wrap"><div class="grid few-grid">
+    <a class="card topic" href="#sleep"><div class="im"><img src="world/img/town/d-sleep.webp" alt="" style="object-position:50% 40%"></div><div class="tx"><span class="tag">Previous week</span><h3>Sleep</h3><p>Three videos: sleeping positions, the 7-day reset and sleepmaxxing.</p><span class="go">Open guide →</span></div></a>
+    <a class="card topic" href="#sessions"><div class="im"><img src="world/img/town/garden-night.webp" alt="" style="object-position:62% 50%"></div><div class="tx"><span class="tag">This week</span><h3>Breathwork &amp; Frequencies</h3><p>Three breathing patterns, three soundscapes and a four-hour mix.</p><span class="go">Explore Midnight Tide →</span></div></a>
+    <div class="card topic"><div class="im" style="--c:#F3D3BF"><img class="mini" src="world/img/town/t-panel.webp" alt="" loading="lazy"></div><div class="tx"><span class="tag">Next up</span><h3>Red light</h3><p>Sauna, mask or panel? I tried all three.</p></div></div>
+    <div class="card topic soon"><div class="im"><img src="world/img/town/d-plot.webp" alt="" loading="lazy"></div><div class="tx"><span class="tag">Coming soon</span><h3>The wellness industry</h3><p>Where the money in wellness really goes.</p></div></div>
+    <div class="card topic soon"><div class="im" style="--c:#C7DFDD"><img class="mini" src="world/img/town/t-plunge.webp" alt="" loading="lazy"></div><div class="tx"><span class="tag">Coming soon</span><h3>Cold plunge</h3><p>How cold, how long, and is it worth it?</p></div></div>
+    <div class="card topic soon"><div class="im" style="--c:#D2DABF"><img class="mini" src="world/img/town/t-lymph.webp" alt="" loading="lazy"></div><div class="tx"><span class="tag">Coming soon</span><h3>Lymphatic drainage</h3><p>From the therapist's side of the table.</p></div></div>
+    <div class="card topic soon"><div class="im" style="--c:#E6CBAE"><img class="mini" src="world/img/town/t-towel.webp" alt="" loading="lazy"></div><div class="tx"><span class="tag">Coming soon</span><h3>Feet</h3><p>Foot massage and why your feet matter.</p></div></div>
+    <div class="card topic soon"><div class="im" style="--c:#CDD3E8"><img class="mini" src="world/img/town/t-sunrise.webp" alt="" loading="lazy"></div><div class="tx"><span class="tag">Coming soon</span><h3>Caffeine</h3><p>Your coffee, your sleep, your energy.</p></div></div>
   </div></div>
 </div>
 
 <!-- SLEEP -->
-<div class="page" id="p-sleep">
+<div class="page dusk" id="p-sleep"><div class="scene"><img src="world/img/town/sleep-night.webp" alt="" loading="lazy"></div>
   <div class="wrap phead">
     <a class="back" href="#topics">← All topics</a>
     <p class="eyebrow" style="margin-top:28px">Topic · Sleep</p>
@@ -471,11 +199,11 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})
     <div>
       <p class="lead">Five sleeping positions, ranked from worst to best for recovery, with an x-ray view of what your spine and neck do all night.</p>
       <ol class="rank">
-        <li><span class="n">1</span><div>Back<small>Head, neck and spine stay in one line</small></div><span class="s hi">8/10</span></li>
-        <li><span class="n">2</span><div>Side, done right<small>Pillow between the knees, neck in line</small></div><span class="s hi">6/10</span></li>
-        <li><span class="n">3</span><div>Tight fetal<small>Neck bent, back rounded, shallow breathing</small></div><span class="s">3/10</span></li>
-        <li><span class="n">4</span><div>Twisted, one leg up<small>Hips one way, shoulders the other</small></div><span class="s lo">2/10</span></li>
-        <li><span class="n">5</span><div>Stomach<small>Neck turned to one side for hours</small></div><span class="s lo">−3/10</span></li>
+        <li><img src="world/img/town/t-pose-back.webp" alt="" loading="lazy"><div>Back<small>Head, neck and spine stay in one line</small></div><span class="s hi">8/10</span></li>
+        <li><img src="world/img/town/t-pose-side.webp" alt="" loading="lazy"><div>Side, done right<small>Pillow between the knees, neck in line</small></div><span class="s hi">6/10</span></li>
+        <li><img src="world/img/town/t-pose-fetal.webp" alt="" loading="lazy"><div>Tight fetal<small>Neck bent, back rounded, shallow breathing</small></div><span class="s">3/10</span></li>
+        <li><img src="world/img/town/t-pose-twisted.webp" alt="" loading="lazy"><div>Twisted, one leg up<small>Hips one way, shoulders the other</small></div><span class="s lo">2/10</span></li>
+        <li><img src="world/img/town/t-pose-stomach.webp" alt="" loading="lazy"><div>Stomach<small>Neck turned to one side for hours</small></div><span class="s lo">−3/10</span></li>
       </ol>
       <p class="note">The only 10/10: sleeping next to someone you love. My own scores, not medical advice. <a href="sleeping-positions-for-recovery.html">Read the full breakdown →</a></p>
       <div class="btns"><a class="btn fill" href="https://www.youtube.com/shorts/vFf70Ukj3hE" rel="noopener">Watch the video</a></div>
@@ -505,12 +233,12 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})
   <section><div class="wrap">
     <p class="eyebrow">Products</p>
     <h2>What I actually use</h2>
-    <p class="lead">Only things I've tested myself end up here, with my score. The first sleep products are being tested now.</p>
+    <div class="btns"><a class="btn fill" href="world/#sleep">Go inside</a></div>
   </div></section>
 </div>
 
 <!-- VIDEO 30 · BREATHE resource guide -->
-<div class="page" id="p-breathe">
+<div class="page dusk" id="p-breathe"><div class="scene"><img src="world/img/town/garden-night.webp" alt="" loading="lazy"></div>
   <div class="wrap phead">
     <p class="eyebrow"><a href="#topics">← Rated by Kurt</a> · Sleep &amp; Breathwork</p>
     <h1>Your sleep &amp; breathwork starter kit.</h1>
@@ -525,8 +253,8 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})
     <div class="btns" style="margin:24px 0 42px"><a class="btn fill" href="https://www.youtube.com/@ratedbykurt/videos" rel="noopener">Visit my YouTube channel</a></div>
   </div>
 </div>
-<div class="page" id="p-reading"><div class="wrap phead"><p class="eyebrow">Reading</p><h1>How do you like to read?</h1></div><div class="wrap shelf"><div class="choices"><a href="#online" class="card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 3h18v26H7zM11 9h10M11 13h8M15 25h2"/></svg><h3>Read online</h3><p>Look for a digital copy to borrow through Open Library.</p><span class="go">Browse online books →</span></a><a href="#print" class="card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8Q10 4 2 6v20Q10 24 16 28Q22 24 30 26V6Q22 4 16 8V28"/></svg><h3>Order a book</h3><p>Find a print edition for your bookshelf on Bookshop.org.</p><span class="go">Browse print books →</span></a></div></div></div>
-<div class="page" id="p-online"><div class="wrap phead"><p class="eyebrow"><a href="#reading">← Reading</a></p><h1>Read online</h1><p class="lead" style="margin-top:16px">Select a title to check Open Library. Borrowing may require a free account. Some titles only have a preview or a catalogue entry.</p></div><div class="wrap shelf"><div class="grid"><a class="card" href="https://openlibrary.org/search?q=Protocols+Andrew+Huberman" rel="noopener"><span class="tag">Sleep · New</span><h3>Protocols</h3><p>Andrew Huberman. His first book: science-based routines for sleep, light, stress, exercise and focus.</p><span class="go">Check availability →</span></a>
+<div class="page" id="p-reading"><div class="scene"><img src="world/img/town/library.webp" alt="" loading="lazy"></div><div class="wrap phead"><p class="eyebrow">Reading</p><h1>How do you like to read?</h1></div><div class="wrap shelf"><div class="choices"><a href="#online" class="card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 3h18v26H7zM11 9h10M11 13h8M15 25h2"/></svg><h3>Read online</h3><p>Look for a digital copy to borrow through Open Library.</p><span class="go">Browse online books →</span></a><a href="#print" class="card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8Q10 4 2 6v20Q10 24 16 28Q22 24 30 26V6Q22 4 16 8V28"/></svg><h3>Order a book</h3><p>Find a print edition for your bookshelf on Bookshop.org.</p><span class="go">Browse print books →</span></a></div></div></div>
+<div class="page" id="p-online"><div class="scene"><img src="world/img/town/library.webp" alt="" loading="lazy"></div><div class="wrap phead"><p class="eyebrow"><a href="#reading">← Reading</a></p><h1>Read online</h1><p class="lead" style="margin-top:16px">Select a title to check Open Library. Borrowing may require a free account. Some titles only have a preview or a catalogue entry.</p></div><div class="wrap shelf"><div class="grid"><a class="card" href="https://openlibrary.org/search?q=Protocols+Andrew+Huberman" rel="noopener"><span class="tag">Sleep · New</span><h3>Protocols</h3><p>Andrew Huberman. His first book: science-based routines for sleep, light, stress, exercise and focus.</p><span class="go">Check availability →</span></a>
 <a class="card" href="https://openlibrary.org/search?q=Why+We+Sleep+Matthew+Walker" rel="noopener"><span class="tag">Sleep</span><h3>Why We Sleep</h3><p>Matthew Walker</p><span class="go">Check availability →</span></a>
 <a class="card" href="https://openlibrary.org/search?q=The+Sleep+Solution+Chris+Winter" rel="noopener"><span class="tag">Sleep</span><h3>The Sleep Solution</h3><p>W. Chris Winter</p><span class="go">Check availability →</span></a>
 <a class="card" href="https://openlibrary.org/search?q=Breath+James+Nestor" rel="noopener"><span class="tag">Breath</span><h3>Breath</h3><p>James Nestor</p><span class="go">Check availability →</span></a>
@@ -535,7 +263,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})
 <a class="card" href="https://openlibrary.org/search?q=Outlive+Peter+Attia" rel="noopener"><span class="tag">Longevity</span><h3>Outlive</h3><p>Peter Attia</p><span class="go">Check availability →</span></a>
 <a class="card" href="https://openlibrary.org/search?q=Spark+John+Ratey" rel="noopener"><span class="tag">Movement</span><h3>Spark</h3><p>John J. Ratey</p><span class="go">Check availability →</span></a>
 </div></div></div>
-<div class="page" id="p-print"><div class="wrap phead"><p class="eyebrow"><a href="#reading">← Reading</a></p><h1>Order a book</h1><p class="lead" style="margin-top:16px">Choose a title to see available editions on Bookshop.org. Stock and delivery depend on your location.</p></div><div class="wrap shelf"><div class="grid"><a class="card" href="https://bookshop.org/search?keywords=Protocols+Andrew+Huberman" rel="noopener"><span class="tag">Sleep · New</span><h3>Protocols</h3><p>Andrew Huberman. His first book: science-based routines for sleep, light, stress, exercise and focus.</p><span class="go">Find print edition →</span></a>
+<div class="page" id="p-print"><div class="scene"><img src="world/img/town/library.webp" alt="" loading="lazy"></div><div class="wrap phead"><p class="eyebrow"><a href="#reading">← Reading</a></p><h1>Order a book</h1><p class="lead" style="margin-top:16px">Choose a title to see available editions on Bookshop.org. Stock and delivery depend on your location.</p></div><div class="wrap shelf"><div class="grid"><a class="card" href="https://bookshop.org/search?keywords=Protocols+Andrew+Huberman" rel="noopener"><span class="tag">Sleep · New</span><h3>Protocols</h3><p>Andrew Huberman. His first book: science-based routines for sleep, light, stress, exercise and focus.</p><span class="go">Find print edition →</span></a>
 <a class="card" href="https://bookshop.org/search?keywords=Why+We+Sleep+Matthew+Walker" rel="noopener"><span class="tag">Sleep</span><h3>Why We Sleep</h3><p>Matthew Walker</p><span class="go">Find print edition →</span></a>
 <a class="card" href="https://bookshop.org/search?keywords=The+Sleep+Solution+Chris+Winter" rel="noopener"><span class="tag">Sleep</span><h3>The Sleep Solution</h3><p>W. Chris Winter</p><span class="go">Find print edition →</span></a>
 <a class="card" href="https://bookshop.org/search?keywords=Breath+James+Nestor" rel="noopener"><span class="tag">Breath</span><h3>Breath</h3><p>James Nestor</p><span class="go">Find print edition →</span></a>
@@ -544,8 +272,8 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})
 <a class="card" href="https://bookshop.org/search?keywords=Outlive+Peter+Attia" rel="noopener"><span class="tag">Longevity</span><h3>Outlive</h3><p>Peter Attia</p><span class="go">Find print edition →</span></a>
 <a class="card" href="https://bookshop.org/search?keywords=Spark+John+Ratey" rel="noopener"><span class="tag">Movement</span><h3>Spark</h3><p>John J. Ratey</p><span class="go">Find print edition →</span></a>
 </div></div></div>
-<div class="page" id="p-listening"><div class="wrap phead"><p class="eyebrow">Listening</p><h1>What would you like to hear?</h1></div><div class="wrap shelf"><div class="choices"><a href="#podcasts" class="card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 20v-4a12 12 0 0 1 24 0v4M4 18h6v10H7q-3 0-3-3zM28 18h-6v10h3q3 0 3-3z"/></svg><h3>Podcasts</h3><p>Conversations on sleep, recovery and living longer.</p><span class="go">Explore podcasts →</span></a><a href="#sessions" class="card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 14v4M7 9v14M12 4v24M17 11v10M22 6v20M27 12v8M31 15v2"/></svg><h3>Music &amp; Guided Sessions</h3><p>Explore Midnight Tide, my breathing sessions with sleep music, or play my massage playlist.</p><span class="go">Explore sessions →</span></a></div></div></div>
-<div class="page" id="p-sessions">
+<div class="page" id="p-listening"><div class="scene"><img src="world/img/town/library.webp" alt="" loading="lazy"></div><div class="wrap phead"><p class="eyebrow">Listening</p><h1>What would you like to hear?</h1></div><div class="wrap shelf"><div class="choices"><a href="#podcasts" class="card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 20v-4a12 12 0 0 1 24 0v4M4 18h6v10H7q-3 0-3-3zM28 18h-6v10h3q3 0 3-3z"/></svg><h3>Podcasts</h3><p>Conversations on sleep, recovery and living longer.</p><span class="go">Explore podcasts →</span></a><a href="#sessions" class="card"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 14v4M7 9v14M12 4v24M17 11v10M22 6v20M27 12v8M31 15v2"/></svg><h3>Music &amp; Guided Sessions</h3><p>Explore Midnight Tide, my breathing sessions with sleep music, or play my massage playlist.</p><span class="go">Explore sessions →</span></a></div></div></div>
+<div class="page dusk" id="p-sessions"><div class="scene"><img src="world/img/town/garden-night.webp" alt="" loading="lazy"></div>
   <div class="wrap phead"><p class="eyebrow"><a href="#topics">← Topics</a></p>
     <h1>Music &amp; Guided Sessions</h1>
   </div>
@@ -575,7 +303,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})
   </div>
 </div>
 <!-- PODCASTS -->
-<div class="page" id="p-podcasts">
+<div class="page" id="p-podcasts"><div class="scene"><img src="world/img/town/library.webp" alt="" loading="lazy"></div>
   <div class="wrap phead">
     <p class="eyebrow"><a href="#listening">← Listening</a></p>
     <h1>Podcasts I trust.</h1>
@@ -591,14 +319,14 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})
 
 <!-- WORK -->
 <!-- WINNERS AND SUPPORTERS -->
-<div class="page" id="p-thanks"><div class="wrap phead"><p class="eyebrow">Community</p><h1>Thank you, by name.</h1><p class="lead" style="margin-top:18px">Everyone who won something here, and everyone who helped to make it possible.</p></div>
+<div class="page" id="p-thanks"><div class="scene"><img src="world/img/town/board.webp" alt="" loading="lazy"></div><div class="wrap phead"><p class="eyebrow">Community</p><h1>Thank you, by name.</h1><p class="lead" style="margin-top:18px">Everyone who won something here, and everyone who helped to make it possible.</p></div>
   <div class="wrap" style="padding-bottom:72px">
     <div class="tabs2" role="group" aria-label="Choose a list"><a class="btn" id="tw" href="#winners">Winners</a><a class="btn" id="ts" href="#supporters">Supporters</a></div>
     <div id="wl"></div><div id="sl" hidden></div>
   </div>
 </div>
 
-<div class="page" id="p-work">
+<div class="page" id="p-work"><div class="scene"><img src="world/img/town/plot.webp" alt="" loading="lazy"></div>
   <div class="wrap phead">
     <p class="eyebrow">Work with me</p>
     <h1>Let's work together.</h1>
@@ -606,7 +334,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})
   </div>
   <div class="wrap" style="padding-bottom:72px">
     <div class="packs paths"><article class="pack"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M2 20v-2a7 5 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 3q4 1 4 6"/></svg></div><h3>Creator Collaboration</h3><p>I can’t wait to meet new people and try new things. What’s one wellness experience you’d love to try together on camera?</p><button class="btn fill" type="button" aria-haspopup="dialog" data-pitch="pitch0">Pitch a collab</button></article>
-<article class="pack"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9Q2 8 6 4Q10 1 12 9Q14 1 18 4Q22 8 12 9Z"/></svg></div><h3>Brand / Product Testing</h3><p>We don’t use discount codes at Rated by Kurt. Instead, we give a group of followers your product for free so they can try it for themselves.</p><button class="btn fill" type="button" aria-haspopup="dialog" data-pitch="pitch1">Propose a test</button></article>
+<article class="pack"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9Q2 8 6 4Q10 1 12 9Q14 1 18 4Q22 8 12 9Z"/></svg></div><h3>Brand / Product Testing</h3><p>We give a group of followers your product for free so they can try it for themselves.</p><button class="btn fill" type="button" aria-haspopup="dialog" data-pitch="pitch1">Propose a test</button></article>
 <article class="pack"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h20M4 21h16M6 17a6 6 0 0 1 12 0M12 3v4M3 7l3 3m15-3-3 3M2 14h1m18 0h1"/></svg></div><h3>Hosted Visits &amp; Sponsorships</h3><p>Invite me to your spa for a day or a two-day stay, or sponsor a video. I’ll share what the experience was like, disclose your support and give my own honest rating.</p><button class="btn fill" type="button" aria-haspopup="dialog" data-pitch="pitch2">Invite me</button></article>
 </div>
 <dialog class="pitch" id="pitch0" aria-labelledby="pt0"><button type="button" class="dismiss" aria-label="Close">×</button>
@@ -647,10 +375,10 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})
 </div>
 
 <!-- ABOUT -->
-<div class="page" id="p-about">
+<div class="page" id="p-about"><div class="scene"><img src="world/img/town/garden.webp" alt="" loading="lazy"></div>
   <div class="wrap phead"><p class="eyebrow">About</p><h1>Hi, I'm Kurt.</h1></div>
   <div class="wrap split" style="padding-bottom:72px">
-    <div class="ph"><img src="about.jpg" alt="Kurt"></div>
+    <div class="ph arch"><img src="about.jpg" alt="Kurt"></div>
     <div>
       <p class="lead">Wellness therapist and triathlete. Before this channel I built my own wellness brand and sold its products across Europe and the US, from saunas to masks.</p>
       <p style="color:#5E6253">After seven years in wellness, I noticed how much of it is hype. So now I test sleep habits, saunas, spas, massages and recovery gear myself, look at what the research actually says, and give everything an honest score. If something doesn't deserve a high number, it doesn't get one.</p>
@@ -661,19 +389,18 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})
 </div>
 </main>
 
-<footer><div class="wrap">
+<footer class="land"><img src="world/img/town/town-night.webp" alt="" loading="lazy"><div class="wrap">
   <div class="cols">
-    <div><a class="logo" href="#home">Rated by Kurt</a><p style="margin:8px 0 0;max-width:320px">Wellness & recovery, rated honestly. A new topic every week.</p></div>
-    <nav aria-label="Community" class="fl"><a href="#winners">Winners</a><a href="#supporters">Supporters</a></nav>
+    <div><a class="logo" href="#home">Rated by Kurt</a><p style="margin:4px 0 0">Wellness & recovery, rated honestly. A new topic every week.</p></div>
+    <nav aria-label="Community" class="fl"><a href="#winners">Winners</a><a href="#supporters">Supporters</a><a href="world/">Kurt's World</a></nav>
     <nav aria-label="Social" class="soc">
       <a href="https://www.instagram.com/ratedbykurt" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.2.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 4 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 100 12.4 6.2 6.2 0 000-12.4zM12 16a4 4 0 110-8 4 4 0 010 8zm6.4-11.8a1.4 1.4 0 100 2.9 1.4 1.4 0 000-2.9z"/></svg></a>
       <a href="https://www.tiktok.com/@ratedbykurt" rel="noopener" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
       <a href="https://www.youtube.com/@ratedbykurt?sub_confirmation=1" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.5 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg></a>
-      <a href="https://x.com/intent/follow?screen_name=ratedbykurt" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 1.2h3.7l-8 9.2L24 22.8h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L0 1.2h7.6l5.2 6.9 6.1-6.9zm-1.3 19.4h2L6.5 3.2H4.3l13.3 17.4z"/></svg></a>
       
     </nav>
   </div>
-  <small>© Rated by Kurt · Scores are personal opinions, not medical advice. Some future links may be affiliate links; they never change a score.</small>
+  <small>© Rated by Kurt · Scores are personal opinions, not medical advice.</small>
 </div></footer>
 
 <script>
