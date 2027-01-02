@@ -2,6 +2,7 @@
 import * as T from 'three';
 import * as W from './world.js';
 import {hooks, pop, sc} from './shops.js';
+import {head as folkHead, skin} from './folk.js';
 import {humming} from './sleep-sound.js';
 const {G, at, box, cyl, sph, tor, limb, pot} = W, PI = Math.PI;
 const NIGHT = '#232B57', DEEP = '#1A2046', VELVET = '#3F4A8C', VELVET2 = '#4C58A0', BRASS = '#D9AE62', WOOD = '#4A3226', MARBLE = '#E9E3E6', LINEN = '#EFEAF2', AMBER = '#FFB765';
@@ -80,9 +81,9 @@ let tm = 0; const E = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), id
 // ---------- one night. A game score: curtain, lamp and sound
 const NIGHT_S = 18, piano = () => !['Music off', KL('Music off')].includes(document.querySelector('[data-music]').textContent);
 const check = l => [[l.want.curtain, 4, 'The curtains were closed.', 'The moon looked at you all night.'], [l.want.light ? 0 : 1, 3, 'The lamp was off.', 'The lamp was on. You dreamed of a supermarket.'], [humming() ? 1 : piano() ? .67 : 0, 3, 'The sleep frequency was playing.', humming() || !piano() ? 'It was so quiet that you heard yourself think.' : 'The piano was nice, but the speaker hums you deeper.']];
-export function lie(l, me, robe, look) {
-  const [x, y, z] = BED, b = G(), head = W.figure('lotus', robe, look).children.at(-1); head.position.set(0, 1.2, -.98); head.rotation.set(-PI / 2 + .12, 0, 0);
-  l.body = sph(1, VELVET2, .4, .2, 1.08); b.add(head, at(sph(.3, robe, 1.15, .5, .8), 0, 1.02, -.6), at(l.body, 0, .97, .38), limb([-.3, 1.1, -.5], [-.12, 1.2, -.12], .075, robe), limb([.3, 1.1, -.5], [.12, 1.2, -.12], .075, robe), at(sph(.08, look.skin || '#D9A886'), -.05, 1.21, -.08), at(sph(.08, look.skin || '#D9A886'), .06, 1.22, -.06)); b.userData.dyn = 1; at(b, x - .66, y, z); l.g.add(b);
+export function lie(l, me, v) {
+  const [x, y, z] = BED, b = G(), {robe} = v, sk = skin(v), head = folkHead(v, {shut: true, down: .3}); head.position.set(0, 1.2, -.98); head.rotation.set(-PI / 2 + .12, 0, 0);
+  l.body = sph(1, VELVET2, .4, .2, 1.08); b.add(head, at(sph(.3, robe, 1.15, .5, .8), 0, 1.02, -.6), at(l.body, 0, .97, .38), limb([-.3, 1.1, -.5], [-.12, 1.2, -.12], .075, robe), limb([.3, 1.1, -.5], [.12, 1.2, -.12], .075, robe), at(sph(.08, sk), -.05, 1.21, -.08), at(sph(.08, sk), .06, 1.22, -.06)); b.userData.dyn = 1; at(b, x - .66, y, z); l.g.add(b);
   l.cush.visible = false; me.visible = false; const c = check(l), bad = c.filter(q => q[0] < 1).map(q => q[3]), good = ['Deep and quiet.', 'Not even the cat moves.', 'The best part of the night.'];
   l.sleep = {t: 0, k: 0, b, c, say: ['Eyes closed.', ...[...bad, ...good].slice(0, 3), 'Good morning.']}; return l.sleep.say[0];
 }

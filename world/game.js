@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {folk, pose as posed, skin, KINDS, PHONES, lap as knees} from './folk.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as W from './world.js';
 import {$, store, hooks, openShop, mail, shelf, closeCast, closeDialog} from './shops.js';
@@ -17,6 +18,7 @@ import * as B from './library.js';
 import * as N from './thanks.js';
 import * as E from './games.js';
 import * as Band from './band.js';
+import {makeFine} from './fine.js';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const {G, at} = W, PI = Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 
@@ -34,14 +36,14 @@ const hemi = new T.HemisphereLight('#EEF1FB', '#CDBFA8', 1.75); sc.add(sun, sun.
 // ---------- everything that never moves becomes a few big meshes
 function bake(root, into) {
   const bins = new Map(), gone = []; root.updateMatrixWorld(true);
-  const walk = o => { if (o.userData.dyn) return; if (o.isMesh) {
-      const c = new T.Vector3().setFromMatrixPosition(o.matrixWorld), k = [o.material.uuid, o.castShadow, Math.round(c.x / 16), Math.round(c.z / 16)].join();
+  const walk = (o, shop) => { if (o.userData.dyn) return; shop = o.userData.shop || shop; if (o.isMesh) { const own = o.material.map ? '' : shop || ''; // a building stays apart from the rest, its letters do not
+      const c = new T.Vector3().setFromMatrixPosition(o.matrixWorld), k = [o.material.uuid, o.castShadow, own || Math.round(c.x / 16), own || Math.round(c.z / 16)].join();
       const g = new T.BufferGeometry(); for (const a of ['position', 'normal', 'uv']) g.setAttribute(a, o.geometry.attributes[a].clone());
       const n = g.attributes.position.count; g.setIndex(o.geometry.index ? o.geometry.index.clone() : [...Array(n).keys()]);
-      g.applyMatrix4(o.matrixWorld); if (!bins.has(k)) bins.set(k, {m: o.material, s: o.castShadow, g: []}); bins.get(k).g.push(g); gone.push(o); }
-    o.children.forEach(walk); };
+      g.applyMatrix4(o.matrixWorld); if (!bins.has(k)) bins.set(k, {m: o.material, s: o.castShadow, g: [], own}); bins.get(k).g.push(g); gone.push(o); }
+    o.children.forEach(c => walk(c, shop)); };
   walk(root); gone.forEach(o => o.parent.remove(o));
-  for (const b of bins.values()) { const m = new T.Mesh(mergeGeometries(b.g), b.m); m.castShadow = b.s; m.receiveShadow = true; into.add(m); }
+  for (const b of bins.values()) { const m = new T.Mesh(mergeGeometries(b.g), b.m); m.castShadow = b.s; m.receiveShadow = true; if (b.own) m.userData.shop = b.own; into.add(m); }
 }
 const town = W.town(), {yoga, fall, couple, tree} = town.userData;
 const chimney = town.getObjectByName('puffs'); chimney.updateWorldMatrix(true, false); const puff = new T.Vector3().setFromMatrixPosition(chimney.matrixWorld); chimney.removeFromParent();
@@ -51,16 +53,17 @@ const look3 = makeLook({r, sc, sun, hemi, sunDir, calm, low: matchMedia('(pointe
 // ---------- the visitor's own time of day, see sky.js
 const turn = ([x, z, q], a, b) => [x + a * Math.cos(q) + b * Math.sin(q), z - a * Math.sin(q) + b * Math.cos(q)];
 const LAMPS = [.35, 1.2, 1.95, 2.8, -.45, -1.05, -2.05, -2.7].map(a => [Math.cos(a) * 5.25, 1.75, Math.sin(a) * 5.25, 1.15]), WOOD = [[-1.6, 16.2], [1.6, 16.2], [-1.6, 11.6], [1.6, 11.6], [-1.6, 7.6], [1.6, 7.6]].map(([x, z]) => [x, .95, z, .95]);
-look3.beams([...LAMPS, ...WOOD]); look3.steam([[puff.x, puff.y - .15, puff.z, .1, 2.6, .85, calm ? 7 : 14, .75], [W.FALL[0], .25, W.FALL[1] + 1.6, 1.5, 1.1, 1.3, calm ? 6 : 12, .4]]);
+look3.beams([...LAMPS, ...WOOD]); look3.U.fxFall.value.set(W.FALL[0], W.FALL[1] + 2.5); look3.rays([[-6.5, -11.5, .9], [-4.6, -12.6, .6], [6.2, -12, .8], [13.5, 4.5, .9], [-14, 3.5, .8], [-5.6, 6.2, .7], [5.8, 7.2, .8], [9.5, -3.5, .6]]); look3.steam([[puff.x, puff.y - .15, puff.z, .1, 2.6, .85, calm ? 7 : 14, .75], [W.FALL[0], .25, W.FALL[1] + 1.6, 1.5, 1.1, 1.3, calm ? 6 : 12, .4]]);
 const sky = makeSky({sc, sun, hemi, sunDir, look: look3, mats: W.mats, calm, spots: [...[.35, 1.2, 1.95, 2.8, -.45, -1.05, -2.05, -2.7].map(a => [Math.cos(a) * 5.25, Math.sin(a) * 5.25, 2.5]), ...[[-1.6, 16.2], [1.6, 16.2], [-1.6, 11.6], [1.6, 11.6], [-1.6, 7.6], [1.6, 7.6]].map(p => [...p, 2.3]), ...Object.values(W.PLACES).map(p => [...turn(p, .3, 3.1), 2.9])]});
 let pair = null, wish = null;
 
 // ---------- people
-const visitor = store.get('visitor', {name: '', man: false, robe: '#F4CFDC'}), ROBES = ['#F4CFDC', '#8A9578', '#EFE6DA', '#A9B2CF', '#F1D68F', '#D99A7C'], GOLD = '#E8B93A', GOLDEN = 'A golden robe!';
+const visitor = store.get('visitor', {name: '', man: false, kind: 'human', robe: '#F4CFDC'}), ROBES = ['#F4CFDC', '#8A9578', '#EFE6DA', '#A9B2CF', '#F1D68F', '#D99A7C'], GOLD = '#E8B93A', GOLDEN = 'A golden robe!';
+if (!KINDS.includes(visitor.kind)) visitor.kind = 'human';
 let me, rm = null;
-const dress = () => { const p = me ? [me.position.clone(), me.rotation.y] : [new T.Vector3(0, .08, 9.6), .25]; const home = me?.parent || sc; if (me) home.remove(me); me = W.person(visitor.robe, visitor.man ? {man: 1, hair: '#33261f'} : {}); me.userData.full = me.scale.clone().multiplyScalar(1.3); me.scale.copy(me.userData.full); if (rm) me.scale.divideScalar(1.3); me.position.copy(p[0]); me.rotation.y = p[1]; home.add(me); Band.wear(me); store.set('visitor', visitor); pair?.hello(); };
+const dress = () => { const p = me ? [me.position.clone(), me.rotation.y] : [new T.Vector3(0, .08, 9.6), .25]; const home = me?.parent || sc; if (me) home.remove(me); me = folk(visitor); me.userData.full = me.scale.clone().multiplyScalar(1.3); me.scale.copy(me.userData.full); if (rm) me.scale.divideScalar(1.3); me.position.copy(p[0]); me.rotation.y = p[1]; home.add(me); Band.wear(me); store.set('visitor', visitor); pair?.hello(); };
 dress();
-const stride = (s, f = me) => { const c = f.children; c[0].position.z = s * .1; c[1].position.z = -s * .1; c[2].position.z = .05 + s * .18; c[3].position.z = .05 - s * .18; c[6].position.z = -s * .1; c[8].position.z = -s * .16; c[7].position.z = s * .1; c[9].position.z = s * .16; };
+const stride = (s, f = me) => { const c = f.children; c[0].position.z = s * .1; c[1].position.z = -s * .1; c[2].position.z = .05 + s * .18; c[3].position.z = .05 - s * .18; c[6].position.z = -s * .1; c[8].position.z = -s * .16; c[7].position.z = s * .1; c[9].position.z = s * .16; const t = f.userData.tail; if (t) t.rotation.y = s * .3 + (calm ? 0 : Math.sin(performance.now() / 520) * .16); };
 const others = (_, i) => i !== W.FREE, home = W.CLASS.filter(others).map(([x, z]) => new T.Vector3(x, .12, z));
 
 // ---------- confetti
@@ -109,17 +112,17 @@ const aim = e => { ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 
 r.domElement.style.touchAction = 'none';
 r.domElement.addEventListener('pointerdown', e => { if (e.button === 0 && mode === 'walk' && !overview) { down = true; aim(e); } }); addEventListener('pointermove', e => down && mode === 'walk' && aim(e)); addEventListener('pointerup', () => down = false); addEventListener('pointercancel', () => down = false);
 // solids: [x, z, radius] or [x, z, half width, half depth]
-const solid = [...Object.values(W.PLACES).map(([x, z]) => [x, z, 3.1]), ...[-1.2, 0, 1.2].map(a => [...turn(N.SPOT, a, 0), .95]), [W.PLOT[0], W.PLOT[1], 4.3], [0, 0, 3], [0, -19.5, 5.2], [-4, -18.6, 2.6], [4, -18.6, 2.6], [21.2, -12.6, 2.4], [-21, -12.6, 3], [8.1, -13.05, 1.25], ...home.map(h => [h.x, h.z, .7]), [0, -14.4, .9], [-1.75, 20.4, .6], [1.75, 20.4, .6], ...W.TALK.map(([x, z]) => [x, z, .95])];
+const solid = [...Object.values(W.PLACES).map(([x, z]) => [x, z, 3.1]), ...[-1.2, 0, 1.2].map(a => [...turn(N.SPOT, a, 0), .95]), [W.PLOT[0], W.PLOT[1], 4.3], [0, 0, 3], [0, -19.5, 5.2], [-4, -18.6, 2.6], [4, -18.6, 2.6], [21.2, -12.6, 2.4], [-21, -12.6, 3], (p => [...turn(p, -3.8, 1.55), 1.25])(W.PLACES.Recovery), ...home.map(h => [h.x, h.z, .7]), [0, -14.4, .9], [-1.75, 20.4, .6], [1.75, 20.4, .6], ...W.TALK.map(([x, z]) => [x, z, .95])];
 const push = (list, x, z) => { for (const [a, b, q, h] of list) { const dx = x - a, dz = z - b; if (h) { const ox = q - Math.abs(dx), oz = h - Math.abs(dz); if (ox > 0 && oz > 0) { if (ox < oz) x = a + Math.sign(dx || 1) * q; else z = b + Math.sign(dz || 1) * h; } } else { const d = Math.hypot(dx, dz); if (d < q && d > 0) { x = a + dx / d * q; z = b + dz / d * q; } } } return [x, z]; };
 // the planted beds between the paths: slide along their edge
 const offBeds = (x, z) => { const r = Math.hypot(x, z); let a = Math.atan2(z, x); for (const [a1, a2, r1, r2] of W.BEDS) { let t = a; while (t < a1 - .2) t += 2 * PI; while (t > a2 + .2) t -= 2 * PI; if (r <= r1 - .3 || r >= r2 + .3 || t <= a1 || t >= a2) continue; const e = Math.asin(1.1 / r), l = (t - a1 - e) * r, m = (a2 - e - t) * r; if (l <= 0 || m <= 0) continue; const i = r - r1 + .3, o = r2 + .3 - r, k = Math.min(l, m, i, o); let R = r; if (k === i) R = r1 - .3; else if (k === o) R = r2 + .3; else t = k === l ? a1 + e : a2 - e; return [Math.cos(t) * R, Math.sin(t) * R]; } return [x, z]; };
 const MAT = W.CLASS[W.FREE], mid = new T.Vector3((W.TALK[0][0] + W.TALK[1][0]) / 2, 0, (W.TALK[0][1] + W.TALK[1][1]) / 2);
 // at a door the camera comes down in front of the building
-const TURN = {Massage: .12}; // from the side there, a crane stands in the way
+const TURN = {Massage: .12, 'Travel Agency': .25}; // from the side there, another roof stands in the way
 const front = (x, z, q, wide = 6.6, y = 2.5, turn = .8) => (a, b) => { const tall = cam.aspect < 1, w = q * turn, d = Math.max(17, wide / (.536 * cam.aspect)); a.set(x + Math.sin(q) * 1.2, y - (tall ? d * .055 : 1.15), z + Math.cos(q) * 1.2); b.set(a.x + Math.sin(w) * d * .86, a.y + d * .5, a.z + Math.cos(w) * d * .86); };
 const SPOTS = [...Object.entries(W.PLACES).map(([n, [x, z, q]]) => ({n, top: new T.Vector3(x, 6.6, z), low: n === 'Travel Agency' && new T.Vector3(x, 3.6, z), door: new T.Vector3(x + Math.sin(q) * 4.1, .08, z + Math.cos(q) * 4.1), d: 2.3, cam: front(x, z, q, 6.6, 2.5, TURN[n]), line: SHOPS[n].door, cta: 'Go inside', dp: SHOPS[n].dp, go: () => stepIn(n)})),
   {n: N.NAME, g: 1, cam: front(N.SPOT[0], N.SPOT[1], N.SPOT[2], 5.2, 2.2), top: new T.Vector3(N.SPOT[0], 4, N.SPOT[1]), low: new T.Vector3(N.SPOT[0] + 3.2, 0, N.SPOT[1] + 8.6), door: (([x, z]) => new T.Vector3(x, .08, z))(turn(N.SPOT, -.2, 2.1)), d: 1.9, line: 'See who won and who helps.', cta: 'See the names', dp: '#3F5B45', go: () => { mode = 'page'; near = null; $('near').hidden = $('hint').hidden = true; N.openThanks(); }},
-  {n: 'Be a partner shop', g: 1, cam: front(W.PLOT[0], W.PLOT[1], W.PLOT[2], 8.6), top: new T.Vector3(W.PLOT[0], 5.6, W.PLOT[1]), door: new T.Vector3(W.PLOT[0] + 1.1, .08, W.PLOT[1] + 4.7), d: 1.9, line: 'This spot is open for one brand.', cta: 'See this spot', go: () => mail('partner')},
+  {n: 'Be a partner shop', g: 1, cam: front(W.PLOT[0], W.PLOT[1], W.PLOT[2], 8.6), top: new T.Vector3(W.PLOT[0], 5.6, W.PLOT[1]), door: (([x, z]) => new T.Vector3(x, .08, z))(turn(W.PLOT, 0, 4.9)), d: 1.9, line: 'This spot is open for one brand.', cta: 'See this spot', go: () => mail('partner')},
   {n: 'Free mat', g: 1, top: new T.Vector3(MAT[0], 1.5, MAT[1]), door: new T.Vector3(MAT[0], .08, MAT[1] + 1.7), c: new T.Vector3(MAT[0], 0, MAT[1]), d: 2.3, line: 'One mat is still free. Join the class.', cta: 'Do yoga', go: () => startYoga()},
   {n: 'Say hello', g: 1, top: mid.clone().setY(3.6), low: mid.clone().setZ(mid.z + 5).setY(0), door: new T.Vector3(-18.7, .08, 12.3), c: mid, d: 3.6, line: 'Two guests are talking about their massage.', cta: 'Join them', go: () => startChat()},
   {n: 'Wish tree', g: 1, auto: 1, top: new T.Vector3(0, 5.2, 2.6), door: new T.Vector3(-.2, .08, 4.3), c: new T.Vector3(0, 0, 4.1), d: 1.75, get line() { return wish.mine.length ? 'Your wishes hang up there.' : 'Every paper is for a wish. Hang yours.'; }, get cta() { return wish.mine.length ? 'Write another wish' : 'Write a wish'; }, go: () => { wrote = true; wish.start(); }}];
@@ -127,6 +130,8 @@ let wrote = false, dwell = 0;
 // "Go inside": the door swings open, you walk in, then the shop page opens
 const leaves = {}; town.traverse(o => { if (o.name === 'leaf') { const p = o.getWorldPosition(new T.Vector3()); leaves[Object.entries(W.PLACES).reduce((a, b) => Math.hypot(p.x - a[1][0], p.z - a[1][1]) < Math.hypot(p.x - b[1][0], p.z - b[1][1]) ? a : b)[0]] = o; } });
 let inT = -1, inTo = null, inFrom = null;
+// the detailed buildings come in behind you while you walk, see fine.js
+const fine = makeFine({r, sc, look3, leaves, places: W.PLACES, low: matchMedia('(pointer:coarse)').matches});
 // the season's decorations, see christmas.js; switched on and off in data.js
 let season = null; { const S = CONFIG.season, q = new URLSearchParams(location.search).get('season'); if (S && q !== '0' && (q === '1' || new Date() < new Date(S.until + 'T23:59:59'))) await import('./' + S.file).then(m => season = m.deck({sc, solid, leaves, couple, calm})).catch(e => console.warn('no decorations:', e.message)); }
 const stepIn = n => { if (calm || !leaves[n]) return enter(n); still('step'); inT = 0; inTo = n; inFrom = me.position.clone(); tone(392, 0, .5, .1); tone(523, .14, .6, .1); };
@@ -149,7 +154,8 @@ const setMap = on => { endFly(); overview = on; goal = null; $('map').setAttribu
 $('map').onclick = () => { if (mode !== 'step') setMap(!overview); };
 function enter(n) { mode = 'page'; if (overview) setMap(false); $('hint').hidden = true; near = null; $('near').hidden = true; tone(660, 0, .5, .12); tone(880, .12, .7, .12); openShop(n); }
 hooks.page = () => { if (mode === 'step') stepOut(); if (mode === 'seat') stand(); if (mode === 'yoga') endYoga(); if (mode === 'chat') endChat(); if (mode === 'wish') wish.stop(); outRoom(); if (mode === 'walk' || mode === 'desk') mode = 'page'; };
-hooks.leave = () => { outRoom(); if (mode === 'page' || mode === 'desk') { mode = 'walk'; near = null; } for (const k in keys) keys[k] = 0; joyOff(); };
+const HIDE = ['near', 'hint', 'pins', 'hud', 'me', 'out'];
+hooks.leave = () => { outRoom(); if (hooks.guest) { mode = 'intro'; snap = true; for (const k of HIDE) $(k).hidden = true; $('intro').hidden = false; return; } if (mode === 'page' || mode === 'desk') { mode = 'walk'; near = null; } for (const k in keys) keys[k] = 0; joyOff(); };
 hooks.count = n => { try { window.goatcounter?.count?.({path: '/world/' + n.toLowerCase().replace(/ /g, '-'), title: n}); } catch { } };
 const v = new T.Vector3(), put = (e, p) => { v.copy(p).project(cam); const on = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; e.style.visibility = on ? '' : 'hidden'; let X = (v.x + 1) / 2 * innerWidth; if (e.classList.contains('bubble')) { const w = e.offsetWidth / 2 + 8; X = clamp(X, w, innerWidth - w); } if (on) e.style.transform = `translate(${X}px,${(1 - v.y) / 2 * innerHeight}px) translate(-50%,-100%)`; };
 
@@ -166,9 +172,9 @@ const ROOM = {
     spots: M.SPOTS.map(([x, z, d, k]) => { const a = i => M.about(k, rm?.live)[i]; return {c: new T.Vector3(x, 0, z), d, get n() { return a(0); }, get line() { return a(1); }, get cta() { return a(2); }, get go() { const f = a(3); return () => { if (f() === 'oil') { hooks.did('oil', rm.live.air); [[330], [294, 440], [349, 523], [392, 587], [330, 494]][rm.live.air].forEach((q, i) => tone(q, i * .12, 1.6, .1)); } near = null; }; }}; })},
   Library: {make: 'Library', bg: '#F8EFD3', at: [-.75, -.6], sun: ['#FFEBD2', 2.1], sky: ['#FFF6E4', '#C9A880', 1.75], hint: 'Walk to the books or to the fire.', solid: B.SOLID,
     spots: B.SPOTS.map(([x, z, d, k]) => { const a = i => B.about(k, rm?.live)[i]; return {c: new T.Vector3(x, 0, z), d, get n() { return a(0); }, get line() { return a(1); }, get cta() { return a(2); }, go: () => { if (k === 'phones') return sit('Podcasts'); if (k === 'chair') return sit('Videos'); if (k === 'books') { tone(520, 0, .4, .08); B.choose(rm.live, me); near = null; } else { rm.live.evening = !rm.live.evening; tone(rm.live.evening ? 262 : 392, 0, .8, .1); near = null; } }}; })},
-  Travel: {make: 'Travel Agency', bg: '#0F3035', at: [.55, 1.05], sun: ['#FFE7C4', 2.1], sky: ['#FFF6E6', '#B79B74', 1.75], lamp: [.4, 3.1, -1.2, '#FFCB80', 9, 8], hint: 'Walk to the globe, the window seats or the passport.',
-    solid: [[0, -.78, 1.95, .95], [A.GLOBE[0], A.GLOBE[2], .85], [-3.0, 1.1, .78, 1.3], [-2.05, 1.12, .4], [3.05, 1.1, .5], [1.55, -2.35, .8, .5]],
-    spots: [[-.1, .55, 1.15, 'The front desk', 'Tell us what you are in the mood for.', 'Talk to the agent', 'home'], [A.GLOBE[0] - .2, A.GLOBE[2] + 1, 1.15, 'The globe', 'Close your eyes and give it a spin.', 'Spin the globe', 'globe'], [-1.95, 1.2, 1.2, 'Window seats', 'First class. Pull the shade and see where you land.', 'Take a seat', 'seat'], [3.05, 1.2, 1.15, 'Your passport', 'Every country you look at gives you a stamp.', 'Open my passport', 'passport']].map(([x, z, d, n, line, cta, to]) => ({c: new T.Vector3(x, 0, z), d, n, line, cta, go: () => hooks.agency(to)}))}};
+  Travel: {make: 'Travel Agency', bg: '#0F3035', at: [.55, 1.05], sun: ['#FFE7C4', 2.1], sky: ['#FFF6E6', '#B79B74', 1.75], lamp: [.4, 3.1, -1.2, '#FFCB80', 9, 8], hint: 'Walk to the globe or the window seats.',
+    solid: [[0, -.78, 1.95, .95], [A.GLOBE[0], A.GLOBE[2], .85], [-3.0, 1.1, .78, 1.3], [-2.05, 1.12, .4], [1.55, -2.35, .8, .5]],
+    spots: [[-.1, .55, 1.15, 'The front desk', 'Tell us what you are in the mood for.', 'Talk to the agent', 'home'], [A.GLOBE[0] - .2, A.GLOBE[2] + 1, 1.15, 'The globe', 'Close your eyes and give it a spin.', 'Spin the globe', 'globe'], [-1.95, 1.2, 1.2, 'Window seats', 'First class. Pull the shade and see where you land.', 'Take a seat', 'seat']].map(([x, z, d, n, line, cta, to]) => ({c: new T.Vector3(x, 0, z), d, n, line, cta, go: () => hooks.agency(to)}))}};
 ROOM['Game House'] = {make: 'Game House', bg: '#EFE6F2', at: [.25, 1.0], sun: ['#FFEBD8', 1.95], sky: ['#FFF6FF', '#A48DB0', 1.7], hint: 'Five games and a little moon for your wrist. Walk to one.', solid: E.SOLID,
   spots: E.SPOTS.map(([x, z, d, k]) => { const a = i => E.about(k, rm?.live)[i]; return {c: new T.Vector3(x, 0, z), d, get n() { return a(0); }, get line() { return a(1); }, get cta() { return a(2); }, go: () => { a(3)(); near = null; }}; })};
 for (const q of Object.values(ROOM)) q.spots.forEach(p => p.dp = '#3D4234');
@@ -181,7 +187,7 @@ function room3d(n) { if (rooms[n]) return rooms[n]; const R = ROOM[n], s = new T
 let was = null, shot = 'desk', desking = false;       // where you stood in town, and what the camera looks at in the agency
 function intoRoom(n) { if (rm?.n === n) return; outRoom(); was = [me.position.clone(), me.rotation.y]; rm = room3d(n); goal = near = null; for (const k in keys) keys[k] = 0; rm.s.add(me); me.scale.copy(me.userData.full).divideScalar(1.3); me.position.set(rm.R.at[0], .05, rm.R.at[1]); me.rotation.y = PI * 1.1; snap = true; $('near').hidden = true; $('pins').hidden = true; $('map').hidden = $('mylook').hidden = true; $('hud').hidden = $('out').hidden = desking; $('out').textContent = n === 'Travel' ? '← Back to the desk' : SHOPS[n].play ? '← Back to town' : '← Back to shop'; stride(0); }
 function outRoom() { if (!rm) return; if (mode === 'game') endGame(); if (mode === 'night') endNight(); if (mode === 'seat') stand(); if (mode === 'plunge') endDip(); if (mode === 'bench') endWarm(); if (rm.n === 'Sleep') hooks.hush(rm.live); sc.add(me); me.scale.copy(me.userData.full); me.position.copy(was[0]); me.rotation.y = was[1]; rm = null; near = goal = null; snap = true; $('near').hidden = $('out').hidden = $('hint').hidden = true; $('pins').hidden = $('map').hidden = $('mylook').hidden = false; $('me').hidden = $('hud').hidden = false; if (mode === 'desk') mode = 'page'; }
-const backToShop = () => { if (rm.n === 'Travel') return hooks.agency('home'); const n = rm.n; outRoom(); if (SHOPS[n].play) { mode = 'walk'; me.position.copy(SPOTS.find(q => q.n === n).door); me.rotation.y = W.PLACES[n][2]; return; } mode = 'page'; openShop(n); };
+const backToShop = () => { if (rm.n === 'Travel') return hooks.agency('home'); const n = rm.n; outRoom(); if (SHOPS[n].play && hooks.guest) return hooks.leave(); if (SHOPS[n].play) { mode = 'walk'; me.position.copy(SPOTS.find(q => q.n === n).door); me.rotation.y = W.PLACES[n][2]; return; } mode = 'page'; openShop(n); };
 $('out').onclick = backToShop;
 // back swipe on the phone, see back.js: true when there was something to step out of
 hooks.back = () => {
@@ -206,14 +212,14 @@ let dried = 0;
 hooks.hiss = () => { if (!ac || muted) return; const n = ac.sampleRate * 3.2 | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) { const t = i / ac.sampleRate; d[i] = (Math.random() * 2 - 1) * Math.min(1, t * 25) * (Math.exp(-t * 1.5) * .8 + Math.exp(-t * 7) * .5) * (1 + (Math.random() < .002 ? 2 : 0)); } const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = 4200; f.Q.value = .5; g.gain.value = .3; s.connect(f).connect(g).connect(out); s.start(); };
 hooks.pour = () => { const wet = H.pour(rm.live); if (wet) hooks.did('ladle'); if (wet && mode === 'walk') me.rotation.y = Math.atan2(1.45 - me.position.x, .4 - me.position.z); };
 let warmLine = '';
-hooks.warm = () => { still('bench'); $('out').hidden = true; warmLine = H.sit(rm.live, me, visitor.robe); talk('<p><span class="cold"><b id="cs">0:00</b><i id="cl"></i></span></p><button>Pour water</button><button>Stand up</button>', (b, i) => { audio(); b.blur(); i ? endWarm() : hooks.pour(); }); $('cl').textContent = warmLine; };
+hooks.warm = () => { still('bench'); $('out').hidden = true; warmLine = H.sit(rm.live, me, visitor); talk('<p><span class="cold"><b id="cs">0:00</b><i id="cl"></i></span></p><button>Pour water</button><button>Stand up</button>', (b, i) => { audio(); b.blur(); i ? endWarm() : hooks.pour(); }); $('cl').textContent = warmLine; };
 function endWarm() { if (mode !== 'bench') return; const t = H.up(rm.live, me); mode = 'walk'; near = null; walked = 0; talk(''); $('me').hidden = $('out').hidden = false; $('hint').textContent = t; $('hint').hidden = false; dried = 5; }
 // the game house: every game has its own table and its own camera, see games.js
 const clack = f => { tone(f, 0, .09, .3, 'triangle'); tone(f * 2.7, 0, .04, .1, 'square'); };
 // a soft noise that lasts as long as the hand moves: sand, water, a stroke on skin
 let hiss = null; const rub = (f, q = .7) => { let s, g; if (ac) { if (!hiss) { hiss = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } s = ac.createBufferSource(); g = ac.createGain(); const b = ac.createBiquadFilter(); s.buffer = hiss; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.value = 0; s.connect(b).connect(g).connect(out); s.start(); } return {set(v) { g?.gain.setTargetAtTime(muted ? 0 : v, ac.currentTime, .05); }, stop() { if (!g) return; g.gain.setTargetAtTime(0, ac.currentTime, .06); s.stop(ac.currentTime + .5); g = null; }}; };
 const photo = (x, y, z, w, d) => { const W2 = 1500, H2 = Math.round(W2 * d / w), o = new T.OrthographicCamera(-w / 2, w / 2, d / 2, -d / 2, .1, 9), c = document.createElement('canvas'), pr = r.getPixelRatio(); o.position.set(x, y + 1.4, z); o.up.set(0, 0, -1); o.lookAt(x, y, z); r.setPixelRatio(1); r.setSize(W2, H2, false); r.render(rm.s, o); c.width = W2; c.height = H2; const q = c.getContext('2d'); q.drawImage(r.domElement, 0, 0); q.font = '600 30px "Playfair Display"'; q.textAlign = 'center'; q.fillStyle = '#FFF6E8'; q.fillText('ratedbykurt.com', W2 / 2, H2 - 22); r.setPixelRatio(pr); size(); return c; };
-const kit = {photo, tone, clack, rub, calm, splash: () => splash(), talk: (h, f) => talk(h, f && ((b, i) => { audio(); b.blur(); f(b, i); })), burst: () => burst(), clap, get me() { return me; }, get tall() { return cam.aspect < 1; }, sit: () => W.figure('pan', visitor.robe, look2()), stop: () => endGame(), say: t => { $('hint').textContent = t; $('hint').hidden = !t; }};
+const kit = {photo, tone, clack, rub, calm, splash: () => splash(), talk: (h, f) => talk(h, f && ((b, i) => { audio(); b.blur(); f(b, i); })), burst: () => burst(), clap, get me() { return me; }, get tall() { return cam.aspect < 1; }, sit: () => posed('pan', visitor), get skin() { return skin(visitor); }, stop: () => endGame(), say: t => { $('hint').textContent = t; $('hint').hidden = !t; }};
 hooks.play = k => { audio(); still('game'); $('out').hidden = true; rm.live.g = rm.live.games[k]; $('talk').className = 'gm'; rm.live.g.begin(kit); };
 function endGame() { if (mode !== 'game') return; const g = rm.live.g; rm.live.g = null; hold = null; g.end(); mode = 'walk'; near = null; walked = 0; talk(''); $('talk').className = ''; me.visible = true; me.position.y = .05; $('hint').hidden = true; $('me').hidden = $('out').hidden = false; }
 // the mouse or one finger on the table
@@ -222,7 +228,7 @@ r.domElement.addEventListener('pointerdown', e => { if (e.button !== 0 || mode !
 addEventListener('pointermove', e => { if (mode !== 'game') return; const g = rm.live.g; if (hold === e.pointerId) { for (const q of e.getCoalescedEvents?.() || []) g.move?.(beam(q), q); g.move?.(beam(e), e); } else if (hold === null && e.target === r.domElement) g.hover?.(beam(e)); });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId !== hold) return; hold = null; if (mode === 'game') rm.live.g.up?.(); });
 // a night in the sleep room, see suite.js
-hooks.night = () => { audio(); still('night'); $('out').hidden = true; const say = Z.lie(rm.live, me, visitor.robe, look2()); talk('<p><span class="cold"><b id="cs">23:00</b><i id="cl"></i></span></p><button>Wake up</button>', endNight); $('cl').textContent = say; tone(392, 0, 1.6, .08); tone(294, .5, 2, .08); };
+hooks.night = () => { audio(); still('night'); $('out').hidden = true; const say = Z.lie(rm.live, me, visitor); talk('<p><span class="cold"><b id="cs">23:00</b><i id="cl"></i></span></p><button>Wake up</button>', endNight); $('cl').textContent = say; tone(392, 0, 1.6, .08); tone(294, .5, 2, .08); };
 function endNight() { if (mode !== 'night') return; mode = 'walk'; const t = Z.rise(rm.live, me); near = null; walked = 0; talk(''); $('me').hidden = $('out').hidden = false; if (t) { $('hint').textContent = t; $('hint').hidden = false; dried = 5; } }
 // the fire in the Library: a real recording, 40 seconds, loops without a seam
 let fire = null, fireBuf = null;
@@ -236,7 +242,7 @@ const hearth = on => {
 const FIRE = 1.8;
 // sit in the armchair, with or without the headphones
 let lap = null;
-function sit(tab) { mode = 'seat'; near = null; $('near').hidden = true; $('hint').hidden = true; $('out').hidden = true; const [x, z, q] = W.CHAIR; me.position.set(x + Math.sin(q) * .05, .3, z + Math.cos(q) * .05); me.rotation.y = q; stride(0); for (let i = 0; i < 4; i++) me.children[i].visible = false; const sk = '#D9A886'; lap = G(at(W.sph(.33, visitor.robe, 1, .55, 1.25), 0, .5, .26)); for (const e of [-.13, .13]) lap.add(W.limb([e, .44, .5], [e, -.12, .68], .075, sk), at(W.box(.17, .1, .3, '#FFFDF9', .05), e, -.24, .75)); me.add(lap); if (tab === 'Podcasts') { const p = rm.phones; me.add(p); p.position.set(0, 1.45, -.02); p.scale.setScalar(1.28); } shelf(tab); }
+function sit(tab) { mode = 'seat'; near = null; $('near').hidden = true; $('hint').hidden = true; $('out').hidden = true; const [x, z, q] = W.CHAIR; me.position.set(x + Math.sin(q) * .05, .3, z + Math.cos(q) * .05); me.rotation.y = q; stride(0); for (let i = 0; i < 4; i++) me.children[i].visible = false; lap = knees(visitor, at(W.sph(.33, visitor.robe, 1, .55, 1.25), 0, .5, .26), [.44, .5, -.2, .75]); me.add(lap); if (tab === 'Podcasts') { const p = rm.phones; me.add(p); p.position.set(0, 1.45, -.02); p.scale.setScalar(PHONES[visitor.kind]); } shelf(tab); }
 function stand() { if (mode !== 'seat') return; mode = 'walk'; me.remove(lap); for (let i = 0; i < 4; i++) me.children[i].visible = true; const p = rm.phones; if (p.parent === me) { rm.s.add(p); p.position.set(W.HEAD[0], .62, W.HEAD[1]); p.scale.setScalar(1); } me.position.set(W.CHAIR[0] - 1.05, .05, W.CHAIR[1] - .5); closeCast(); $('out').hidden = false; }
 hooks.stand = stand;
 
@@ -251,9 +257,8 @@ function startChat() { still('chat'); me.position.set(-20.6, .08, 16.0); const n
     setTimeout(() => { if (mode !== 'chat' || n !== line) return; say(a, HER); setTimeout(() => { if (mode !== 'chat' || n !== line) return; say(c, HIM); hooks.did('chat'); talk('<button>See you around</button>', endChat); }, 3200); }, 700); }); }
 function endChat() { line++; me.position.set(-18.7, .08, 12.3); free(); }
 const POSES = [['Tree', 'tree'], ['Warrior', 'warrior'], ['Lotus', 'lotus']]; let sets = null, pose = null, mine = null, breath = 0;
-const look2 = () => ({hair: visitor.man ? '#33261f' : '#5A4031', man: visitor.man});
 function setPose(k) { pose = k; sets ??= Object.fromEntries(['warrior', 'lotus'].map(q => [q, [...yoga.userData.people.map((p, i) => { const [c, o] = W.LOOK.filter(others)[i]; return [p, W.figure(q, c, o)]; }), [yoga.userData.teacher, W.figure(q, '#FFFDF9', {hair: '#5A4031', pt: '#8A9578'})]].map(([p, f]) => { f.position.copy(p.position); f.rotation.copy(p.rotation); f.scale.copy(p.scale); f.visible = false; sc.add(f); return f; })]));
-  const all = [...yoga.userData.people, yoga.userData.teacher]; all.forEach(p => p.visible = !k || k === 'tree'); for (const q in sets) sets[q].forEach(f => f.visible = q === k); if (mine) sc.remove(mine); mine = null; if (k) { mine = W.figure(k, visitor.robe, look2()); mine.position.set(MAT[0], .18, MAT[1] + .1); mine.rotation.y = PI; mine.scale.setScalar(1.2); sc.add(mine); } }
+  const all = [...yoga.userData.people, yoga.userData.teacher]; all.forEach(p => p.visible = !k || k === 'tree'); for (const q in sets) sets[q].forEach(f => f.visible = q === k); if (mine) sc.remove(mine); mine = null; if (k) { mine = posed(k, visitor); mine.position.set(MAT[0], .18, MAT[1] + .1); mine.rotation.y = PI; mine.scale.setScalar(1.2); sc.add(mine); } }
 function startYoga() { still('yoga'); me.visible = false; breath = 0; const pick = k => { setPose(k); talk(`${POSES.map(([t, q]) => `<button aria-pressed="${q === k}">${t}</button>`).join('')}<button>Stand up</button>`, (b, i) => i < 3 ? pick(POSES[i][1]) : endYoga()); }; pick('tree'); tone(330, 0, 2.5, .16); tone(495, 0, 2.5, .08); }
 function endYoga() { setPose(null); me.visible = true; me.position.set(MAT[0], .08, MAT[1] + 1.6); me.rotation.y = PI; free(); }
 
@@ -301,7 +306,7 @@ function tick(dt) {
   if (nod >= 0 && rm?.agent) { nod += dt; rm.agent.rotation.y = calm ? 0 : Math.sin(nod * 5) * .12 * Math.max(0, 1 - nod / 2); rm.agent.position.y = .1 + (calm ? 0 : Math.abs(Math.sin(nod * 7)) * .06 * Math.max(0, 1 - nod / 1.4)); if (nod > 2) nod = -1; }
   if (snap) { look.copy(tl); cp.copy(tp); snap = false; } const K = 4.2; for (const a of ['x', 'y', 'z']) { look[a] = ease(look[a], tl[a], K, dt); cp[a] = ease(cp[a], tp[a], K, dt); } cam.position.copy(cp); cam.lookAt(look);
   for (const n in leaves) leaves[n].rotation.y = ease(leaves[n].rotation.y, inTo === n ? -1.9 : 0, 6, dt);
-  { const p = me.position, back = !rm && mode === 'walk' && p.z < -1 && p.z > -9.4 && Math.abs(p.x) < 4.6; tree.userData.crown.visible = mode !== 'yoga'; wish.step(dt, sky.glow, back || mode === 'yoga'); } sky.step(dt, me.position, look); season?.step(dt, sky.glow); pair.step(dt, stride);
+  { const p = me.position, back = !rm && mode === 'walk' && p.z < -1 && p.z > -9.4 && Math.abs(p.x) < 4.6; tree.userData.crown.visible = mode !== 'yoga'; wish.step(dt, sky.glow, back || mode === 'yoga'); } sky.step(dt, me.position, look); if (!rm) fine?.step(dt, me.position, cam, sky.glow, overview || mode === 'fly'); season?.step(dt, sky.glow); pair.step(dt, stride);
   if (conf.visible) { let alive = 0; bits.forEach((b, i) => { b.v.y -= 7.5 * dt * conf.userData.s; b.v.multiplyScalar(1 - .9 * dt); if (b.v.y < -1.6 * conf.userData.s) b.v.y = -1.6 * conf.userData.s; b.p.addScaledVector(b.v, dt); b.a += b.s * dt; if (b.p.y > 0) alive++; dummy.position.copy(b.p); dummy.position.x += Math.sin(b.a * .7) * .15; dummy.rotation.set(b.a, b.a * .7, i); dummy.scale.setScalar(conf.userData.s); dummy.updateMatrix(); conf.setMatrixAt(i, dummy.matrix); }); conf.instanceMatrix.needsUpdate = true; if (!alive) conf.visible = false; }
   const wide = overview || mode === 'fly' ? 40 : 24, sh = sun.shadow.camera; if (sh.right !== wide) { Object.assign(sh, {left: -wide, right: wide, top: wide, bottom: -wide}); sh.updateProjectionMatrix(); }
   const c = overview ? {x: 0, z: 0} : me.position; sun.target.position.set(Math.round(c.x), 0, Math.round(c.z) - 3); sun.position.copy(sun.target.position).addScaledVector(sunDir, 55);
@@ -321,7 +326,7 @@ function draw() { badge(); look3.view(!rm, rm ? rm.s : sc); r.render(rm ? rm.s :
 const v2 = new T.Vector3();
 const size = () => { r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; look3.resized = size; size(); addEventListener('resize', size);
 let id, live = true, pt = performance.now(), was0 = pt;
-const loop = t => { if (!live) return; const dt = Math.min(.05, (t - pt) / 1000); pt = t; if (!$('tv').hidden) ; else if (mode === 'page') music(dt); else { look3.pace(t - was0); tick(dt); draw(); } was0 = t; id = requestAnimationFrame(loop); };
+const loop = t => { if (!live) return; const dt = Math.min(.05, (t - pt) / 1000); pt = t; if (!$('tv').hidden) ; else if (mode === 'page') music(dt); else { if (!fine || rm || fine.pace(t - was0)) look3.pace(t - was0); tick(dt); draw(); } was0 = t; id = requestAnimationFrame(loop); };
 const coarse = matchMedia('(pointer:coarse)').matches;
 
 // ---------- the wish tree and your partner
@@ -335,23 +340,25 @@ pair = makePair({sc, me: () => me, visitor, roomNow: () => rm?.n || '', shopDoor
 // ---------- the headset: vr.js is loaded only where there is one
 const tidy = (x, z) => { if (rm) { x = clamp(x, -3.5, 3.65); z = clamp(z, -2.4, 2.75); [x, z] = push(rm.R.solid, x, z); return [clamp(x, -3.5, 3.65), clamp(z, -2.4, 2.75)]; } [x, z] = push(solid, ...offBeds(x, z)); const e = Math.hypot(x / 27.2, z / 23.4); return e > 1 ? [x / e, z / e] : [x, z]; };
 const port = {r, sc, cam, xr, look3, SPOTS, PLACES: W.PLACES, joy, YAW, tone, tick, tidy, outRoom, audio, get me() { return me; }, get rm() { return rm; }, get near() { return near; }, get mode() { return mode; },
-  begin() { if (mode === 'intro') $('join').requestSubmit(); if (!ready2()) return false; $('page').hidden = true; $('page').innerHTML = ''; mode = 'walk'; near = goal = null; xr.on = true; live = false; cancelAnimationFrame(id); return true; },
+  begin() { if (mode === 'intro' || hooks.guest) $('join').requestSubmit(); if (!ready2()) return false; $('page').hidden = true; $('page').innerHTML = ''; mode = 'walk'; near = goal = null; xr.on = true; live = false; cancelAnimationFrame(id); return true; },
   end() { outRoom(); xr.on = false; me.visible = true; joyOff(); near = null; snap = true; size(); if (!live) { live = true; was0 = pt = performance.now(); id = requestAnimationFrame(loop); } },
   page(f) { mode = 'page'; near = null; $('near').hidden = $('hint').hidden = true; f(); }};
 const headset = () => { if (!navigator.xr || (/Android/.test(navigator.userAgent) && !/Quest|Oculus|Pico|VR|XR/.test(navigator.userAgent))) return; navigator.xr.isSessionSupported('immersive-vr').then(ok => ok && import('./vr.js').then(m => m.setup(port))).catch(() => {}); };
 
 // ---------- arrival
 const drawRobes = () => { const all = store.get('prizes', []).some(p => p.t === GOLDEN) ? [...ROBES, GOLD] : ROBES; $('robes').replaceChildren(...all.map(c => { const b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--c', c); b.setAttribute('aria-label', c === GOLD ? 'Gold robe' : ['Blush', 'Sage', 'Linen', 'Blue', 'Yellow', 'Clay'][ROBES.indexOf(c)] + ' robe'); b.setAttribute('aria-pressed', c === visitor.robe); b.onclick = () => { visitor.robe = c; dress(); drawRobes(); }; return b; })); };
-const drawMan = () => document.querySelectorAll('[data-man]').forEach(b => b.setAttribute('aria-pressed', !!+b.dataset.man === !!visitor.man));
+const drawMan = () => { $('mw').hidden = visitor.kind !== 'human'; document.querySelector('[data-kind=human] img').src = `img/f-${visitor.man ? 'man' : 'human'}.webp`; document.querySelectorAll('[data-kind]').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === visitor.kind)); document.querySelectorAll('[data-man]').forEach(b => b.setAttribute('aria-pressed', !!+b.dataset.man === !!visitor.man)); };
+document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { visitor.kind = b.dataset.kind; dress(); drawMan(); tone(b.dataset.kind === 'cat' ? 880 : b.dataset.kind === 'cuke' ? 392 : 587, 0, .3, .07); });
 document.querySelectorAll('[data-man]').forEach(b => b.onclick = () => { visitor.man = !!+b.dataset.man; dress(); drawMan(); });
 let entered = false, from2 = null;
-const enterTown = direct => { $('intro').hidden = true; $('hud').hidden = $('me').hidden = $('pins').hidden = false; $('me').textContent = visitor.name || KL('You'); me.rotation.y = PI; document.activeElement?.blur?.(); pair.hello(); if (entered) { mode = 'walk'; snap = true; if (from2) { me.position.copy(from2[0]); me.rotation.y = from2[1]; } return; } entered = true; if (invited) me.position.x = 1.9; pair.join(); if (direct) { mode = 'walk'; const s = SPOTS.find(q => q.n === direct); me.position.copy(s.door); enter(direct); } else startFly(); };
+const enterTown = direct => { hooks.guest = false; $('intro').hidden = true; $('hud').hidden = $('me').hidden = $('pins').hidden = false; $('me').textContent = visitor.name || KL('You'); me.rotation.y = PI; document.activeElement?.blur?.(); pair.hello(); if (entered) { mode = 'walk'; snap = true; if (from2) { me.position.copy(from2[0]); me.rotation.y = from2[1]; } return; } entered = true; if (invited) me.position.x = 1.9; pair.join(); if (direct) { mode = 'walk'; const s = SPOTS.find(q => q.n === direct); me.position.copy(s.door); enter(direct); } else startFly(); };
 $('mylook').onclick = () => { if (mode !== 'walk' || rm) return; if (overview) setMap(false); from2 = [me.position.clone(), me.rotation.y]; me.position.set(0, .08, 9.6); snap = true; mode = 'intro'; goal = near = null; me.rotation.y = .25; for (const k of ['near', 'hint', 'pins', 'hud', 'me']) $(k).hidden = true; $('intro').hidden = false; $('start').textContent = 'Done'; $('start').nextElementSibling.hidden = true; drawRobes(); };
 export function ready(direct) {
   if (invited) { const p = $('join').querySelectorAll('p')[1]; p.textContent = 'You are invited for a walk. Pick a name, pick a robe and meet your partner inside.'; $('join').classList.add('inv'); }
-  drawRobes(); drawMan(); $('nick').value = visitor.name; $('start').disabled = false; $('start').textContent = direct ? `Go to ${direct}` : 'Start walking';
+  drawRobes(); drawMan(); $('nick').value = visitor.name; $('start').disabled = false; if (hooks.guest) { direct = null; if (!$('page').hidden) { mode = 'page'; $('intro').hidden = true; } }
+  $('start').textContent = direct ? `Go to ${direct}` : 'Start walking';
   $('join').onsubmit = e => { e.preventDefault(); visitor.name = $('nick').value.trim(); store.set('visitor', visitor); audio(); startMusic(); enterTown(direct); };
   Band.start({tone, clap, burst, calm, dress, me: () => me, mode: () => mode, rm: () => rm});
   tick(.016); draw(); id = requestAnimationFrame(loop); headset();
-  if (['localhost','127.0.0.1'].includes(location.hostname) && /#test$|-test$/.test(location.hash)) window.KW = {step(s, n = 1) { for (let i = 0; i < n; i++) tick(s); if (mode !== 'page') draw(); }, stop() { live = false; cancelAnimationFrame(id); }, fly() { return fly; }, warp(n) { me.position.copy(SPOTS.find(q => q.n === n).door); }, put(x, z) { me.position.x = x; me.position.z = z; }, push(k, v) { keys[k] = v; }, skip(n) { if (fly >= 0) fly = n; }, solid: (x, z) => push(solid, ...offBeds(x, z)), sky, play: k => hooks.play(k), band: Band, get rm() { return rm; }, cam, get wish() { return wish; }, get pair() { return pair; }, get at() { return {mode, room: rm?.n, info: r.info.render.calls, near: near?.n, x: me.position.x, z: me.position.z, music: deck.map(d => !d.paused)}; }};
+  if (['localhost','127.0.0.1'].includes(location.hostname) && /#test$|-test$/.test(location.hash)) window.KW = {fine, step(s, n = 1) { for (let i = 0; i < n; i++) tick(s); if (mode !== 'page') draw(); }, stop() { live = false; cancelAnimationFrame(id); }, fly() { return fly; }, warp(n) { me.position.copy(SPOTS.find(q => q.n === n).door); }, put(x, z) { me.position.x = x; me.position.z = z; }, push(k, v) { keys[k] = v; }, skip(n) { if (fly >= 0) fly = n; }, solid: (x, z) => push(solid, ...offBeds(x, z)), sky, play: k => hooks.play(k), band: Band, get rm() { return rm; }, cam, get wish() { return wish; }, get pair() { return pair; }, get at() { return {mode, room: rm?.n, info: r.info.render.calls, near: near?.n, x: me.position.x, z: me.position.z, music: deck.map(d => !d.paused)}; }};
 }

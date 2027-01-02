@@ -22,7 +22,7 @@ export function deck({sc, solid, leaves, couple, calm}) {
   const cord = (pts, r = .02) => { for (let i = 0; i < pts.length - 1; i++) still.add(limb(pts[i].toArray(), pts[i + 1].toArray(), r, '#4B5D45')); };
 
   // ---------- the big tree by the main path, with presents
-  const X = 4.5, Z = 12.7, tree = G(at(cyl(.24, .3, .8, '#8C5C3C'), X, 0, Z)); still.add(at(cyl(.62, .5, .5, RED), X, .02, Z), at((() => { const t = tor(.6, .05, GOLD); t.rotation.x = PI / 2; return t; })(), X, .5, Z));
+  const X = 4, Z = 12, tree = G(at(cyl(.24, .3, .8, '#8C5C3C'), X, 0, Z)); still.add(at(cyl(.62, .5, .5, RED), X, .02, Z), at((() => { const t = tor(.6, .05, GOLD); t.rotation.x = PI / 2; return t; })(), X, .5, Z));
   const green = [], tiers = [[1.75, 1.75, .7], [1.45, 1.55, 1.65], [1.14, 1.4, 2.5], [.82, 1.25, 3.3], [.5, 1.05, 4.05]]; tiers.forEach(([r, h, y], i) => { const c = at(cyl(.06, r, h, i % 2 ? '#587D55' : PINE, {k: 'leaf'}, 40), X, y, Z); green.push(c); sc.add(c); });
   tiers.forEach(([r, h, y], i) => { const n = 9 - i, R = r * .93; for (let j = 0; j < n; j++) { const a = j / n * 2 * PI + i * .5; still.add(at(sph(.12, [RED, GOLD, CREAM, '#D98CA3'][(j + i) % 4]), X + Math.cos(a) * R, y + .07, Z + Math.sin(a) * R)); } });
   const spiral = []; for (let i = 0; i <= 150; i++) { const k = i / 150, y = .95 + k * 3.95, t = tiers.findLast(q => y >= q[2]) || tiers[0], R = Math.max(.12, t[0] * (1 - (y - t[2]) / t[1]) * .98 + .05), a = k * 7 * 2 * PI; spiral.push(new T.Vector3(X + Math.cos(a) * R, y, Z + Math.sin(a) * R)); } line(spiral, .36);
@@ -43,7 +43,7 @@ export function deck({sc, solid, leaves, couple, calm}) {
   for (const n in roof) { const [x, z, q] = W.PLACES[n], c = Math.cos(q), d = Math.sin(q), pts = roof[n].map(([a, b, e]) => new T.Vector3(x + (a * c + e * d) * K, b * K, z + (e * c - a * d) * K)); cord(pts); line(pts, .34); }
 
   // ---------- wreaths that open with the doors, bows on the lanterns, candy canes, hats for the two guests
-  for (const n in leaves) { const m = fuse(wreath(.21)); m.position.set(.5, 1.12, .13); leaves[n].add(m); }
+  for (const n in leaves) { const m = fuse(wreath(.21)); m.position.set(.5, 1.12, .13); m.userData.deco = 1; leaves[n].add(m); }
   for (const [x, z] of [[-1.6, 16.2], [1.6, 16.2], [-1.6, 11.6], [1.6, 11.6], [-1.6, 7.6], [1.6, 7.6]]) still.add(at(bow(.75), x, .62, z + .33));
   for (const [x, z] of [[-1.55, 13.9], [1.55, 13.9], [-1.55, 18.0], [1.55, 18.0]]) still.add(at(cane(), x, .02, z, x < 0 ? 0 : PI));
   couple.forEach(f => { const h = fuse(hat()); h.position.set(0, 1.7, -.04); h.rotation.x = -.12; f.add(h); });

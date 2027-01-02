@@ -14,7 +14,7 @@ function step() {
   if (!$('cast').hidden) return closeCast();
   if (!$('veil').hidden) return $('bye') ? leave() : closeDialog();
   const b = !page.hidden && page.querySelector('.bar .pill');
-  if (b) return b.click();
+  if (b) return b.href ? leave() : b.click();
   if (!hooks.back?.()) ask();
 }
 addEventListener('popstate', e => { const n = e.state?.kw; if (n == null || going) return; const fwd = n > cur; cur = n; if (fwd) return; step(); if (!cur && !going) push(); });

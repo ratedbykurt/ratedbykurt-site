@@ -2,6 +2,7 @@
 import * as T from 'three';
 import * as W from './world.js';
 import {hooks} from './shops.js';
+import {lap, HAT} from './folk.js';
 const {G, at, box, cyl, sph, tor, limb} = W, PI = Math.PI;
 const WALNUT = '#5B3724', DARK = '#3B261B', HONEY = '#B87C4E', ASPEN = ['#E6BD8F', '#DDB081', '#EBC79E'], BRASS = '#C99A55', CREAM = '#FBF2E6', IRON = '#2E2A28', FELT = '#8A9578';
 const HOT = [1.45, .4], PAIL = [.2, 1.3], A0 = PI * .25, A1 = PI * .84;       // the stones, the bucket, and how far the fan opens
@@ -110,7 +111,7 @@ const live2 = l => { l.north.offset.x = Math.sin(tm * .05) * .3 + tm * .006; l.n
 const LINES = [[0, 'Hat on. Shoulders down.'], [6, 'Pour some water on the stones.'], [15, 'Look at the lights over the lake.'], [26, 'No phone in here. Well, except this one.'], [38, 'Listen to the stones.'], [50, 'Is somebody coming in?'], [60, 'The duck. It got cold in the plunge.'], [74, 'It even has its own hat.'], [92, 'It never asks for the time.'], [120, 'Two minutes. You are a regular now.'], [150, 'The duck wants one more ladle.']];
 export const SEAT = 1.98; const seatAt = () => { const [r, h] = TIER[1], [x, z] = spin(r + .3, SEAT); return [x, h - .5, z]; };
 let gear = null;
-export function sit(l, me, robe) { l.t = 0; l.duck.visible = false; const [x, y, z] = seatAt(); me.position.set(x, y, z); me.rotation.y = Math.atan2(HOT[0] - x, HOT[1] - z); for (let i = 0; i < 4; i++) me.children[i].visible = false; const sk = '#D9A886', h = at(hat(FELT), 0, 1.62, -.03); h.rotation.x = -.08; gear = G(at(sph(.33, robe, 1, .52, 1.35), 0, .6, .24), h); for (const e of [-.13, .13]) gear.add(limb([e, .56, .56], [e, .2, .62], .072, sk), at(box(.16, .09, .28, '#FFFDF9', .04), e, .1, .68)); me.add(gear); return LINES[0][1]; }
+export function sit(l, me, v) { l.t = 0; l.duck.visible = false; const [x, y, z] = seatAt(); me.position.set(x, y, z); me.rotation.y = Math.atan2(HOT[0] - x, HOT[1] - z); for (let i = 0; i < 4; i++) me.children[i].visible = false; const [hy, hs] = HAT[v.kind], h = at(hat(FELT), 0, hy, -.03); h.scale.setScalar(hs); h.rotation.x = -.08; gear = G(lap(v, at(sph(.33, v.robe, 1, .52, 1.35), 0, .6, .24), [.56, .56, .14, .68]), h); me.add(gear); return LINES[0][1]; }
 export function sitStep(l, dt, me, calm) { l.t += dt; const t = l.t, d = l.duck; if (!calm) me.rotation.z = Math.sin(t * 1.3) * .012;
   if (t > 60) { const k = calm ? 1 : Math.min(1, (t - 60) / 1.6), [r, h] = TIER[1], a = SEAT + .36 + (1 - k) * .5, [x, z] = spin(r + .26, a); d.visible = true; d.position.set(x, h + .03 + (k < 1 ? Math.abs(Math.sin(k * PI * 4)) * .2 : calm ? 0 : Math.max(0, Math.sin(t * 1.7) - .92) * .5), z); d.rotation.y = Math.atan2(-(HOT[1] - z), HOT[0] - x) + (k < 1 ? -.9 : 0); }
   let s = LINES[0][1]; for (const [a, x] of LINES) if (t >= a) s = x; return s; }

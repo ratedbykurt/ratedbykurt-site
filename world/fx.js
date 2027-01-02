@@ -27,7 +27,8 @@ const noise = (() => {
   for (let y = 0, i = 0; y < n; y++) for (let x = 0; x < n; x++, i += 4) { d[i + 2] = clamp(128 + (at(x + 1, y) - at(x - 1, y)) * 2, 0, 255); d[i + 3] = clamp(128 + (at(x, y + 1) - at(x, y - 1)) * 2, 0, 255); }
   const t = new T.DataTexture(d, n, n); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapNearestFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; })();
 const blank = new T.DataTexture(new Uint8Array(4), 1, 1); blank.needsUpdate = true;
-const U = {fxN: {value: noise}, fxH: {value: blank}, fxOn: {value: 1}, fxT: {value: 0}, fxEnv: {value: null}, fxSun: {value: V3(0, 1, 0)}, fxSunC: {value: new T.Color()}, fxLx: {value: V3()}, fxLz: {value: V3()}};
+const U = {fxN: {value: noise}, fxH: {value: blank}, fxOn: {value: 1}, fxT: {value: 0}, fxEnv: {value: null}, fxSun: {value: V3(0, 1, 0)}, fxSunC: {value: new T.Color()}, fxLx: {value: V3()}, fxLz: {value: V3()}, fxHi: {value: 0}, fxFall: {value: new T.Vector2(0, 99)}}; // fxHi: 1 on a strong device, see fine.js
+const STRONG = !matchMedia('(pointer:coarse)').matches;
 
 // [size of the pattern across, along, color strength, relief]
 const KIND = {wood: [.55, .07, .26, .25], stone: [.2, .2, .12, .3], leaf: [.5, .5, .3, .75], bloom: [.5, .5, .1, .5], grass: [.13, .13, .17, .12], wall: [.2, .2, .07, .15], roof: [.3, .3, .13, .3]};
@@ -49,28 +50,31 @@ export function tex(m, c, o = {}) {
   if (o.e || o.a) return m;
   const wet = WATER[c];
   if (wet) {
-    m.onBeforeCompile = s => { Object.assign(s.uniforms, {fxN: U.fxN, fxH: U.fxH, fxOn: U.fxOn, fxT: U.fxT, fxEnv: U.fxEnv, fxSun: U.fxSun, fxSunC: U.fxSunC, fxK: {value: new T.Vector4(0, 0, 0, wet)}}); s.vertexShader = vert(s.vertexShader);
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG + 'uniform samplerCube fxEnv;uniform vec3 fxSun,fxSunC;').replace('#include <aomap_fragment>', 'float fxa=fxAO();reflectedLight.indirectDiffuse*=fxa;')
+    m.onBeforeCompile = s => { Object.assign(s.uniforms, {fxN: U.fxN, fxH: U.fxH, fxOn: U.fxOn, fxT: U.fxT, fxEnv: U.fxEnv, fxSun: U.fxSun, fxSunC: U.fxSunC, fxHi: U.fxHi, fxK: {value: new T.Vector4(0, 0, 0, wet)}}); s.vertexShader = vert(s.vertexShader);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG + 'uniform samplerCube fxEnv;uniform vec3 fxSun,fxSunC;uniform float fxHi;').replace('#include <aomap_fragment>', 'float fxa=fxAO();reflectedLight.indirectDiffuse*=fxa;')
         .replace('#include <envmap_fragment>', `if(fxOn>0.){ if(fxK.w<0.){ float t=fxT*.012,d=length(fxW.xz*vec2(.86,1.)); float a=texture2D(fxN,fxW.xz*vec2(.012,.03)+vec2(t*.5,t)).g+texture2D(fxN,fxW.zx*vec2(.027,.011)-vec2(t,t*.3)).g; float shore=1.-smoothstep(26.,33.+a*3.,d);
           vec3 deep=outgoingLight*vec3(.66,.87,.93),pale=outgoingLight*vec3(.90,1.,1.); outgoingLight=mix(deep,pale,clamp(shore*.75+smoothstep(.98,1.2,a)*.35,0.,1.)); outgoingLight+=outgoingLight*smoothstep(.03,.0,abs(a-1.08))*.10; } else {
           vec2 q=fxW.xz*.11; float t=fxT*.018; vec2 r=texture2D(fxN,q+vec2(t,t*.6)).rg+texture2D(fxN,q*1.7-vec2(t*.8,-t)).rg-1.;
           vec3 n=normalize(vec3(r.x*.34,1.,r.y*.34)),e=normalize(cameraPosition-fxW),R=reflect(-e,n); R.y=abs(R.y); float f=.10+.90*pow(1.-max(dot(e,n),0.),4.);
-          outgoingLight=mix(outgoingLight*(1.+r.y*.22),textureCube(fxEnv,vec3(-R.x,R.yz)).rgb,clamp(f*2.1*fxK.w,0.,.62)); outgoingLight+=fxSunC*pow(max(dot(R,fxSun),0.),90.)*.5*fxK.w; } }\n#include <envmap_fragment>`); };
+          outgoingLight=mix(outgoingLight*(1.+r.y*.22),textureCube(fxEnv,vec3(-R.x,R.yz)).rgb,clamp(f*(2.1+fxHi*.5)*fxK.w,0.,.62+fxHi*.1)); outgoingLight+=fxSunC*(pow(max(dot(R,fxSun),0.),90.)*.5+fxHi*pow(max(dot(R,fxSun),0.),420.)*1.3)*fxK.w; } }\n#include <envmap_fragment>`); };
     m.customProgramCacheKey = () => 'fx-water'; return m; }
-  const k = KIND[o.k] || OF[c] || [.3, .3, 0, 0];
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, {fxN: U.fxN, fxH: U.fxH, fxOn: U.fxOn, fxT: U.fxT, fxLx: U.fxLx, fxLz: U.fxLz, fxK: {value: new T.Vector4(...k)}}); s.vertexShader = vert(s.vertexShader);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG)
+  const k = KIND[o.k] || OF[c] || [.3, .3, 0, 0], damp = STRONG && k === KIND.stone; // stone near the pond and the waterfall is wet
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, {fxN: U.fxN, fxH: U.fxH, fxOn: U.fxOn, fxT: U.fxT, fxLx: U.fxLx, fxLz: U.fxLz, fxK: {value: new T.Vector4(...k)}}); if (damp) Object.assign(s.uniforms, {fxEnv: U.fxEnv, fxSun: U.fxSun, fxSunC: U.fxSunC, fxHi: U.fxHi, fxFall: U.fxFall}); s.vertexShader = vert(s.vertexShader);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG + (damp ? 'uniform samplerCube fxEnv;uniform vec3 fxSun,fxSunC;uniform float fxHi;uniform vec2 fxFall;float fxwet=0.;' : ''))
+      .replace('#include <envmap_fragment>', damp ? `if(fxwet>.01){ vec3 e=normalize(cameraPosition-fxW),n=normalize(vec3(fxd.x*.22,1.,fxd.z*.22)),R=reflect(-e,n); float f=.06+.94*pow(1.-max(dot(e,n),0.),4.);
+        outgoingLight=mix(outgoingLight,textureCube(fxEnv,vec3(-R.x,abs(R.y),R.z)).rgb,clamp(f*1.5,0.,.5)*fxwet); outgoingLight+=fxSunC*pow(max(dot(R,fxSun),0.),60.)*.3*fxwet*fxa; }\n#include <envmap_fragment>` : '#include <envmap_fragment>')
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 fxd=vec3(0.);
         if(fxK.z*fxOn>0.){ vec3 w=fxNo*fxNo;w*=w;w*=w;w/=w.x+w.y+w.z; vec3 dx=dFdx(fxP),dy=dFdy(fxP); vec2 s=fxK.xy; float g=0.; // flat faces, so most of the screen, read the pattern only once
           if(w.y>.03){ vec4 a=textureGrad(fxN,fxP.xz*s.yx,dx.xz*s.yx,dy.xz*s.yx)*w.y; g+=a.r*.6+a.g*.4; fxd.xz+=a.ba-.502*w.y; }
           if(w.x>.03){ vec4 a=textureGrad(fxN,fxP.zy*s,dx.zy*s,dy.zy*s)*w.x; g+=a.r*.6+a.g*.4; fxd.zy+=a.ba-.502*w.x; }
           if(w.z>.03){ vec4 a=textureGrad(fxN,fxP.xy*s,dx.xy*s,dy.xy*s)*w.z; g+=a.r*.6+a.g*.4; fxd.xy+=a.ba-.502*w.z; }
-          diffuseColor.rgb*=1.+(g-.5)*2.*fxK.z; fxd*=2.; }`)
+          diffuseColor.rgb*=1.+(g-.5)*2.*fxK.z; fxd*=2.; }${damp ? `
+        if(fxHi*fxOn>0.&&fxNo.y>.6){ float a=length(fxW.xz),b=length((fxW.xz-fxFall)*vec2(.72,1.)),p=texture2D(fxN,fxW.xz*.09).g; fxwet=max(1.-smoothstep(2.6,4.6,a),1.-smoothstep(2.4,4.6,b)); fxwet=fxHi*fxOn*smoothstep(.3,.75,fxwet*(.55+p*.8)); diffuseColor.rgb*=1.-fxwet*vec3(.15,.12,.09); }` : ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         if(fxK.w*fxOn>0.)normal=normalize(normal-(viewMatrix*vec4(fxd*fxK.w,0.)).xyz);`)
       .replace('#include <aomap_fragment>', 'float fxa=fxAO();reflectedLight.indirectDiffuse=max(vec3(0.),reflectedLight.indirectDiffuse+fxOn*BRDF_Lambert(diffuseColor.rgb)*(fxLx*fxNo.x+fxLz*fxNo.z))*fxa;reflectedLight.directDiffuse*=mix(1.,fxa,.45);'); };
-  m.customProgramCacheKey = () => 'fx-solid'; return m;
+  m.customProgramCacheKey = () => damp ? 'fx-damp' : 'fx-solid'; return m;
 }
 
 // ---------- the sky as light: a painted sky turned into light from every side, and into the reflections in the water
@@ -133,12 +137,21 @@ export function makeLook({r, sc, sun, hemi, sunDir, calm, low}) {
     const g = new T.CylinderGeometry(.16, 1, 1, low ? 14 : 24, 1, true).translate(0, -.5, 0), q = new T.InstancedMesh(g, m, at.length), o = new T.Object3D(); at.forEach(([x, h, z, R], i) => { o.position.set(x, h, z); o.scale.set(R, h - .1, R); o.updateMatrix(); q.setMatrixAt(i, o.matrix); }); q.frustumCulled = false; q.renderOrder = 2; sc.add(q); hide.push(q);
     parts.push({light: k => { q.visible = k > .02; m.uniforms.k.value = k; }}); }
 
+  // soft beams of sun between the trees by day, on strong devices. at: [x, z, width]
+  function rays(at) {
+    const m = new T.ShaderMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: {k: {value: 0}, t: U.fxT},
+      vertexShader: 'uniform float t;varying float y,s;varying vec3 n,e;void main(){y=position.y;s=.7+.3*sin(t*.35+instanceMatrix[3].x);vec4 w=modelViewMatrix*instanceMatrix*vec4(position,1.);n=normalMatrix*mat3(instanceMatrix)*vec3(normal.x,0.,normal.z);e=-w.xyz;gl_Position=projectionMatrix*w;}',
+      fragmentShader: 'uniform float k;varying float y,s;varying vec3 n,e;void main(){float f=abs(dot(normalize(n),normalize(e)));gl_FragColor=vec4(vec3(1.,.9,.68),k*s*.15*f*f*f*smoothstep(0.,.25,y)*(1.-smoothstep(.45,1.,y)));\n#include <colorspace_fragment>\n}'});
+    const q = new T.InstancedMesh(new T.CylinderGeometry(.55, 1, 1, 20, 1, true).translate(0, .5, 0), m, at.length), o = new T.Object3D(); o.quaternion.setFromUnitVectors(up, sunDir); at.forEach(([x, z, w], i) => { o.position.set(x, 0, z); o.scale.set(w, 9, w); o.updateMatrix(); q.setMatrixAt(i, o.matrix); }); q.frustumCulled = false; q.renderOrder = 2; q.visible = false; sc.add(q); hide.push(q);
+    let day = 0; parts.push({light: k => { day = 1 - k; }}); sunny = () => { const k = day * U.fxHi.value; q.visible = k > .02; m.uniforms.k.value = k; }; }
+  let sunny = null;
+
   // if a phone still can't keep up, draw a little less sharp. It never goes back up, so it can't flicker
   const steps = [low ? 1.5 : 1.75, 1.25, 1].filter((q, i) => !i || q < devicePixelRatio); let lvl = 0, slow = 0, n = 0;
   const pace = ms => { if (document.hidden || ms > 250) return; n++; slow += ms > 27 ? 1 : 0; if (n >= 90) { if (slow > 54 && lvl < steps.length - 1) { r.setPixelRatio(Math.min(devicePixelRatio, steps[++lvl])); look.resized?.(); } n = slow = 0; } };
   let odd = 0, last = null;
-  const look = {light, mirror, ground, steam, beams, pace, U, get level() { return lvl; },
-    step(dt) { if (!calm) U.fxT.value += dt; },
+  const look = {light, mirror, ground, steam, beams, rays, pace, U, get level() { return lvl; },
+    step(dt) { if (!calm) U.fxT.value += dt; sunny?.(); },
     // before every frame. On touch screens the shadows are redrawn every second frame, which saves more than all of the above costs
     view(town, scene) { U.fxOn.value = town ? 1 : 0; r.toneMappingExposure = town ? 1.05 : -1; r.shadowMap.autoUpdate = false; odd ^= 1; if (!low || odd || last !== scene) r.shadowMap.needsUpdate = true; last = scene; if (town && seen != null) mirror(); }};
   return look;

@@ -33,7 +33,9 @@ export const where = () => page.hidden ? '' : page.querySelector('.bas') ? 'Bask
 export const shared = {list: () => [...basket], add(id) { if (basket.includes(id)) return; basket.push(id); shared.seen(id); }, del(id) { if (!basket.includes(id)) return; basket = basket.filter(x => x !== id); shared.seen(id); },
   seen(id) { store.set('basket', basket); count(); document.querySelectorAll(`[data-add="${id}"]`).forEach(x => x.textContent = basket.includes(id) ? 'In basket' : '+ Basket'); if (page.querySelector('.bas')) { const y = page.scrollTop; openBasket(); page.scrollTop = y; } }};
 const count = () => document.querySelectorAll('[data-count]').forEach(e => e.textContent = basket.length); count();
-export const bar = (back = '← Back to town') => `<div class="bar"><button class="pill" data-leave>${back}</button><span class="r"><button class="pill" data-music>${document.querySelector('[data-music]').textContent}</button><button class="pill" data-basket>Basket <b data-count>${basket.length}</b></button></span></div>`;
+// a guest came straight from the website (hooks.guest): back means the website, and the town is an offer
+export const HOME = '<a class="pill" href="../">← Website</a>', TOWN = '<button class="pill" data-leave>See the town</button>', tune = () => `<button class="pill" data-music>${document.querySelector('[data-music]').textContent}</button>`;
+export const bar = back => `<div class="bar">${hooks.guest && !back ? HOME : `<button class="pill" data-leave>${back || '← Back to town'}</button>`}<span class="r">${hooks.guest ? back ? '' : TOWN : tune()}<button class="pill" data-basket>Basket <b data-count>${basket.length}</b></button></span></div>`;
 export const show = html => { page.classList.remove('see'); closeCast(); page.innerHTML = html; page.hidden = false; page.scrollTop = 0; page.focus({preventScroll: true}); };
 
 // the same scores and pictures inside the headset, see vr.js
@@ -46,11 +48,13 @@ const card = i => `<article class="card"><${i.url ? 'div' : 'button'} class="pic
 let spot = null, here = {}; hooks.mark = step => { here = {step}; last = 'Travel Agency'; };
 const keep = () => { const r = $('row'); if (r) spot = {s: last, tab: here.tab, x: r.scrollLeft, y: page.scrollTop}; else if (last === 'Travel Agency') spot = {s: last, step: here.step}; };
 export function openShop(name, tab) {
-  const S = SHOPS[name], was = spot?.s === name && tab == null ? spot : null; if (!S) return; spot = null; last = name; paint(S); hooks.count(name); if (!was && tab == null) hooks.tell?.({t: 'shop', s: name}); if (S.play) { last = null; return hooks.room ? hooks.room(name) : simple(); } if (S.desk) return hooks.agency(was?.step || 'home');
+  const S = SHOPS[name], was = spot?.s === name && tab == null ? spot : null; if (!S) return; spot = null; last = name; paint(S); hooks.count(name); if (!was && tab == null) hooks.tell?.({t: 'shop', s: name}); if (S.play) { last = null; return hooks.wait ? opening(name, S) : hooks.room ? hooks.room(name) : simple(); } if (S.desk) return hooks.agency(was?.step || 'home');
   tab ??= was?.tab ?? S.tabs?.[0]; here = {tab}; const list = S.items.filter(i => !S.tabs || i.tab === tab);
-  show(`${bar()}<div class="hero"><div><h1>${name}</h1>${S.line ? `<p>${S.line}</p>` : ''}${S.tabs ? `<div class="tabs">${S.tabs.map(t => `<button data-tab="${t}" aria-pressed="${t === tab}">${t}</button>`).join('')}</div>` : ''}${S.look && (hooks.room || name === 'Library' || name === 'Sleep') ? `<div class="tabs"><button data-look class="go3">${S.look}</button></div>` : ''}</div><img src="${img(S.room)}" alt="Inside the ${name} shop"></div><div class="row" id="row" tabindex="0" aria-label="${name} cards">${list.map(card).join('')}</div><div class="nav"><span></span><span><button data-go="-1" aria-label="Previous">←</button><button data-go="1" aria-label="Next">→</button></span></div>`); if (was) { page.scrollTop = was.y; $('row').scrollLeft = was.x; }
+  show(`${bar()}<div class="hero"><div><h1>${name}</h1>${S.line ? `<p>${S.line}</p>` : ''}${S.tabs ? `<div class="tabs">${S.tabs.map(t => `<button data-tab="${t}" aria-pressed="${t === tab}">${t}</button>`).join('')}</div>` : ''}${S.look && (hooks.room || hooks.wait || name === 'Library' || name === 'Sleep') ? `<div class="tabs"><button data-look class="go3">${S.look}</button></div>` : ''}</div><img src="${img(S.room)}" alt="Inside the ${name} shop"></div><div class="row" id="row" tabindex="0" aria-label="${name} cards">${list.map(card).join('')}</div><div class="nav"><span></span><span><button data-go="-1" aria-label="Previous">←</button><button data-go="1" aria-label="Next">→</button></span></div>`); if (was) { page.scrollTop = was.y; $('row').scrollLeft = was.x; }
 }
-const room = () => { hooks.tell?.({t: 'room', s: last}); return ROOMIN(); }, ROOMIN = () => hooks.room?.(last) || (last === 'Sleep' ? still() : openShop('Library', 'Podcasts'));
+// the 3D is still on its way
+const opening = (name, S) => show(`${bar()}<div class="hero"><div><h1>${name}</h1><p role="status">Opening the door…</p></div><img src="${img(S.room)}" alt=""></div>`);
+const room = async b => { if (hooks.wait) { const n = last; b.textContent = 'Opening the door…'; await hooks.wait; if (page.hidden || last !== n) return; } hooks.tell?.({t: 'room', s: last}); return ROOMIN(); }, ROOMIN = () => hooks.room?.(last) || (last === 'Sleep' ? still() : openShop(last, last === 'Library' ? 'Podcasts' : undefined));
 const still = () => show(`${bar('← Back to products').replace('data-leave', 'data-shop="Sleep"')}<img class="big" src="${img('room-sleep')}" alt="A dark bedroom with one warm, low lamp"><div class="tips">${Object.values(TIPS).map(([a, b]) => `<div><h3>${a}</h3>${b}</div>`).join('')}</div>`);
 
 // ---------- basket
@@ -106,7 +110,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button,a'); if (!b) { if (e.target === $('veil')) closeDialog(); return; } const d = b.dataset;
   if ('leave' in d) { if (last && page.querySelector('.bas')) return openShop(last); leave(); }
   else if ('basket' in d) { keep(); hooks.page?.(); openBasket(); } else if ('music' in d) hooks.music();
-  else if (d.shop) openShop(d.shop); else if (d.tab) openShop(last, d.tab); else if ('look' in d) { keep(); room(); }
+  else if (d.shop) openShop(d.shop); else if (d.tab) openShop(last, d.tab); else if ('look' in d) { keep(); room(b); }
   else if (d.go) { const r = $('row'); r.scrollBy({left: d.go * (r.firstElementChild.offsetWidth + 20), behavior: 'smooth'}); }
   else if (d.open === 'positions') positions(); else if (d.open) { const f = find(d.open); detail(f.i, f.S); hooks.tell?.({t: 'look', id: d.open}); }
   else if (d.add) { if (!basket.includes(d.add)) { basket.push(d.add); store.set('basket', basket); hooks.tell?.({t: 'add', id: d.add}); hooks.did?.('basket'); } document.querySelectorAll(`[data-add="${d.add}"]`).forEach(x => x.textContent = 'In basket'); count(); }
@@ -117,6 +121,6 @@ document.addEventListener('click', async e => {
   else if ('copy' in d) { try { await navigator.clipboard.writeText($('mt').value); b.textContent = 'Copied'; } catch { $('mt').select(); b.textContent = 'Press Ctrl+C'; } }
 });
 function leave() { last = spot = null; page.hidden = true; page.innerHTML = ''; hooks.leave(); }
-addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('tv').hidden) { e.stopImmediatePropagation(); stopTv(); } else if (!$('cast').hidden) { e.stopImmediatePropagation(); closeCast(); } else if (!$('veil').hidden) { e.stopImmediatePropagation(); closeDialog(); } else if (!page.hidden) { e.stopImmediatePropagation(); leave(); } } });
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('tv').hidden) { e.stopImmediatePropagation(); stopTv(); } else if (!$('cast').hidden) { e.stopImmediatePropagation(); closeCast(); } else if (!$('veil').hidden) { e.stopImmediatePropagation(); closeDialog(); } else if (!page.hidden && !hooks.guest) { e.stopImmediatePropagation(); leave(); } } });
 export const simple = () => { paint({bg: '#FAF7F2', tx: '#3D4234', dp: '#3D4234', pc: '#EFE6DA'}); show(`<div class="list"><h1 style="font-size:44px">Kurt’s World</h1><p>The 3D town can’t open on this device. All the shops are still here.</p>${Object.keys(SHOPS).filter(s => !SHOPS[s].play).map(s => `<button data-shop="${s}">${s}</button>`).join('')}<button class="lt" data-mail="partner">Be a partner shop</button></div>`); };
 

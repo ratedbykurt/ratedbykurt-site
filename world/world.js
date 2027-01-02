@@ -66,7 +66,7 @@ export function travel(){const w='#F0E1C4',t='#4E8C93';const globe=G(sph(.55,'#8
 
 export function figure(kind,top,o={}){const sk=o.skin||'#D9A886',hr=o.hair||'#5A4031',pt=o.pt||'#FFFDF9',g=new T.Group();
  const L=(r,c,...p)=>{for(let i=0;i<p.length-1;i++)g.add(limb(p[i],p[i+1],r,c))},hand=(p)=>g.add(at(sph(.075,sk),...p)),foot=(p,r=0)=>g.add(at(sph(.095,sk,1,.7,1.5),...p,r));
- const head=(x,y,z,ry=0)=>{const h=G(sph(.25,sk,1,1.02,.98),at(sph(.27,hr,1.03,1,1),0,.055,-.055));if(!o.man)h.add(at(sph(.13,hr),0,.34,-.08));for(const q of[-1,1]){const e=tor(.036,.01,'#3a2c24',{},Math.PI);e.rotation.z=Math.PI;h.add(at(e,q*.095,.0,.243),at(sph(.04,'#E9A79B',1,.7,.4),q*.16,-.07,.2))}g.add(at(h,x,y,z,ry))};
+ const head=(x,y,z,ry=0)=>{if(o.head)return g.add(at(o.head(),x,y,z,ry));const h=G(sph(.25,sk,1,1.02,.98),at(sph(.27,hr,1.03,1,1),0,.055,-.055));if(!o.man)h.add(at(sph(.13,hr),0,.34,-.08));for(const q of[-1,1]){const e=tor(.036,.01,'#3a2c24',{},Math.PI);e.rotation.z=Math.PI;h.add(at(e,q*.095,.0,.243),at(sph(.04,'#E9A79B',1,.7,.4),q*.16,-.07,.2))}g.add(at(h,x,y,z,ry))};
  if(kind==='pan'){L(.13,pt,[-.12,.16,-.05],[-.5,.14,.22],[.08,.12,.42]);L(.13,pt,[.12,.16,-.05],[.5,.16,.22],[-.08,.2,.4]);foot([.2,.18,.42],1.2);foot([-.2,.26,.4],-1.2);L(.21,top,[0,.32,-.05],[0,.82,-.05]);L(.08,sk,[0,.98,-.05],[0,1.05,-.05]);head(0,1.3,-.04)}
   if(kind==='lotus'){L(.13,pt,[-.12,.16,-.05],[-.5,.14,.22],[.08,.12,.42]);L(.13,pt,[.12,.16,-.05],[.5,.16,.22],[-.08,.2,.4]);foot([.2,.18,.42],1.2);foot([-.2,.26,.4],-1.2);L(.21,top,[0,.32,-.05],[0,.82,-.05]);L(.08,sk,[0,.98,-.05],[0,1.05,-.05]);L(.075,sk,[-.24,.86,-.05],[-.42,.52,.05],[-.46,.3,.3]);L(.075,sk,[.24,.86,-.05],[.42,.52,.05],[.46,.3,.3]);hand([-.46,.3,.33]);hand([.46,.3,.33]);head(0,1.3,-.04)}
  if(kind==='tree'){L(.11,pt,[-.06,.08,0],[-.08,.85,0]);L(.11,pt,[.08,.88,0],[.5,.62,.1],[.06,.5,.08]);foot([-.06,.05,.06]);foot([.0,.47,.1],1.4);L(.19,top,[0,.95,0],[0,1.32,0]);L(.07,sk,[-.2,1.42,0],[-.34,1.78,0],[-.03,2.2,0]);L(.07,sk,[.2,1.42,0],[.34,1.78,0],[.03,2.2,0]);hand([0,2.25,0]);head(0,1.76,.03)}
@@ -153,17 +153,19 @@ export function gamehouse(){const w='#CDB9D8',p='#6B4A63',gd='#E3B95F',iv='#FFFD
  g.add(at(G(box(1.35,.16,1.05,'#A97B57',.05),at(box(1.2,.05,.9,'#F3E6D0',.02),0,.14,0),rip,at(stone(.42,'#8B857E'),-.12,.2,0),at(rk,.36,.24,.2)),-1.85,.12,1.75,.3));
  g.add(at(G(box(.42,.95,.42,'#CFC4B3',.08),at(cyl(.12,.12,.03,'#8FC3C6'),0,.94,0),at(box(.12,.8,.05,'#A9D5DC',.02,{e:.1}),0,.14,.21),at(box(1.15,.14,.62,'#CFC4B3',.06),-.1,0,.45),at(box(.95,.05,.42,'#8FC3C6',.03),-.1,.11,.47),at(lotus(.17),-.36,.16,.5)),1.8,.12,1.5,-.35));
  g.add(at(pot(.95,'#A79BB8'),-1.1,.15,2.15),at(pot(.95,'#A79BB8'),1.1,.15,2.15));return g}
-export const PLOT=[-8.8,14.6,.22],FALL=[0,-20.2];
+export const PLOT=[-12.7,-13.8,.35],FALL=[0,-20.2];
 export const EXTRA=[[PLOT[0],PLOT[1],4.6],[21.2,-12.6,3.3],[-21,-12.6,3.9],[-20.8,14.3,3.9],[19.0,13.6,3.6],[-23.6,2.2,1.7],[0,-20,6.9],[0,-11.5,7.0],[-3.6,-12,4.2],[3.6,-12,4.2]];
 export const TALK=[[-22.0,13.6],[-19.5,14.9]];
-export const PLACES={Sleep:[-18.4,-4.6,.62],Library:[-12.2,-13.2,.35],Recovery:[12.2,-13.2,-.35],Sauna:[18.4,-4.6,-.62],Massage:[-17.6,7.2,.8],'Travel Agency':[17.6,7.2,-.8],'Game House':[9.9,14.5,-.26]};
+export const PLACES={Sleep:[-18.4,-4.6,.62],Library:[-9.3,14.5,.26],Recovery:[9.9,14.5,-.26],Sauna:[18.4,-4.6,-.62],Massage:[-17.6,7.2,.8],'Travel Agency':[17.6,7.2,-.8],'Game House':[12.2,-13.2,-.35]};
+// the two shops beside the entrance; their paths come from the front row
+const FRONT=['Library','Recovery'];
 export const BEDS=[];
 export function town(o={}){BEDS.length=0;reseed(11);const g=G();
  const blob=(r,w,ph)=>{const s=new T.Shape();for(let i=0;i<=160;i++){const a=i/160*Math.PI*2,R=r*(1+w*Math.sin(3*a+ph)+w*.6*Math.sin(5*a+1));const x=Math.cos(a)*R*1.16,y=Math.sin(a)*R;i?s.lineTo(x,y):s.moveTo(x,y)}return s};
  const flat=(s,d,c,y,o)=>{const m=ext(s,d,c,o);m.rotation.x=-Math.PI/2;m.position.y=y;return m};
  g.add(at(mesh(new T.PlaneGeometry(1600,1600).rotateX(-Math.PI/2),o.sea||'#DCEBE8'),0,-1.25,0),flat(blob(26.2,.02,1),.3,'#EFE2CB',-1.28,{b:.25}),flat(blob(24.4,.018,1),.9,'#BFC8A6',-1.05,{b:.15}));
  const path=(x1,z1,x2,z2,w=1.5)=>{const L=Math.hypot(x2-x1,z2-z1);const m=box(w,.06,L+w,'#EFE6DA',.03);m.position.set((x1+x2)/2,-.0,(z1+z2)/2);m.rotation.y=Math.atan2(x2-x1,z2-z1);g.add(m)};
- for(const k in PLACES){const[x,z,r]=PLACES[k];if(k==='Game House')path(x+Math.sin(r)*2.6,z+Math.cos(r)*2.6,x+Math.sin(r)*3.6,18.7,1.4);else path(0,0,x+Math.sin(r)*2.6,z+Math.cos(r)*2.6)}path(0,0,0,21.6,1.9);path(0,0,0,-8,1.9);path(0,18.9,9.1,18.9,1.4);path(0,18.9,PLOT[0]+.4,18.9,1.4);
+ for(const k in PLACES){const[x,z,r]=PLACES[k];if(FRONT.includes(k))path(x+Math.sin(r)*2.6,z+Math.cos(r)*2.6,x+Math.sin(r)*3.6,18.7,1.4);else path(0,0,x+Math.sin(r)*2.6,z+Math.cos(r)*2.6)}path(0,0,0,21.6,1.9);path(0,0,0,-8,1.9);path(0,0,PLOT[0]+Math.sin(PLOT[2])*3.4,PLOT[1]+Math.cos(PLOT[2])*3.4);path(0,18.9,9.1,18.9,1.4);path(0,18.9,-8.5,18.9,1.4);
  const pl=cyl(5,5,.1,'#F3EBDF',{},96);pl.position.y=-.005;g.add(pl);
  const r1=tor(4.35,.05,'#DCCFBC');r1.rotation.x=Math.PI/2;r1.position.y=.09;g.add(r1);
  for(let i=0;i<40;i++){const a=i/40*Math.PI*2;const m=box(.42,.03,.3,i%2?'#E7DAC8':'#EADFCF',.02);m.position.set(Math.cos(a)*4.7,.085,Math.sin(a)*4.7);m.rotation.y=-a;g.add(m)}
@@ -173,7 +175,7 @@ export function town(o={}){BEDS.length=0;reseed(11);const g=G();
  g.userData={tree:wt,yoga:yo,fall:wf};
  const couple=TALK.map(([x,z],i)=>{const f=i?person('#C6CEB4',{hair:'#2f2420',skin:'#B98560'}):person('#A9B2CF',{man:1,hair:'#5b4638'}),o=TALK[1-i];f.scale.multiplyScalar(1.3);f.userData.dyn=1;f.rotation.y=Math.atan2(o[0]-x,o[1]-z);g.add(at(cyl(.85,.9,.08,'#EADFCF'),x,0,z));f.position.set(x,.08,z);g.add(f);return f});g.userData.couple=couple;
  for(const[x,z]of[[-1.6,16.2],[1.6,16.2],[-1.6,11.6],[1.6,11.6],[-1.6,7.6],[1.6,7.6]])g.add(at(woodLamp(),x,.02,z));
- const S={Sleep:sleep,Library:library,Recovery:recovery,Sauna:sauna,Massage:massage,'Travel Agency':travel,'Game House':gamehouse};for(const k in S){const[x,z,r]=PLACES[k];const s=S[k]();s.scale.setScalar(1.15);g.add(at(s,x,0,z,r))}
+ const S={Sleep:sleep,Library:library,Recovery:recovery,Sauna:sauna,Massage:massage,'Travel Agency':travel,'Game House':gamehouse};for(const k in S){const[x,z,r]=PLACES[k];const s=S[k]();s.userData.shop=k;s.scale.setScalar(1.15);g.add(at(s,x,0,z,r))}
  // planting: one framed bed in every wedge between two paths, a hedge ring around the town
  const ang=k=>Math.atan2(PLACES[k][1],PLACES[k][0]),D=2*Math.PI;
  const bed=(a1,a2,r1,r2,tall=1)=>{BEDS.push([a1,a2,r1,r2]);const mid=(a1+a2)/2,e=(r,k=1.4)=>Math.asin(Math.min(.95,k/r)),P=(r,a)=>[Math.cos(a)*r,Math.sin(a)*r],arc=(r,k)=>[a1+e(r,k),a2-e(r,k)];
@@ -184,7 +186,7 @@ export function town(o={}){BEDS.length=0;reseed(11);const g=G();
   row(r1+.55,fit(r1+.55,.5),fl('#FFFDF9'));row(r1+1.05,fit(r1+1.05,.5),fl('#F4CFDC'));row(r1+1.55,fit(r1+1.55,.5),fl('#F1D68F'));
   row(r1+L*.52,fit(r1+L*.52,1.15,2.1),()=>bush(.95,'#9DAA88'),2.1);
   if(tall){const r=r1+L*.72,n=3;row(r,n,i=>i===1?blossom(1.2):cypress(.9),2.3)}else row(r1+L*.84,fit(r1+L*.84,1.5,2.8),()=>blossom(.95),2.8)};
- const A=ang('Massage'),B=ang('Sleep')+D,C=ang('Library')+D,E=ang('Recovery'),F=ang('Sauna'),H=ang('Travel Agency');
+ const A=ang('Massage'),B=ang('Sleep')+D,C=Math.atan2(PLOT[1],PLOT[0])+D,E=ang('Game House'),F=ang('Sauna'),H=ang('Travel Agency');
  bed(B,C,7.6,13.4);bed(E,F,7.6,13.4);bed(A,B,7.6,13.6);bed(F,H,7.6,13.6);bed(Math.PI/2,A,6.9,10.1,0);bed(H,Math.PI/2,6.9,10.1,0);
  {const N=76;for(let i=0;i<N;i++){const a=(i+.5)/N*D,x=Math.cos(a)*23.0*1.13,z=Math.sin(a)*22.4;if(z>12.5&&Math.abs(x)<15||z<-15&&Math.abs(x)<10.4)continue;if(EXTRA.some(([p,q,m])=>Math.hypot(x-p,z-q)<m-.2))continue;if(Object.values(PLACES).some(([p,q])=>Math.hypot(x-p,z-q)<3.9))continue;const k=Math.min(i,N-1-i,Math.abs(i-N/2+.5))|0,t=(i<N/2?(i<N/4?i:N/2-1-i):(i<N*3/4?i-N/2:N-1-i))%3;g.add(at(t===0?tree(1.3,'#93A07F'):t===1?cypress(1.25):bush(1.25,'#9DAA88'),x,0,z))}}
  // low row along the front edge, so the entrance stays open

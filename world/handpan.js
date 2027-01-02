@@ -48,7 +48,7 @@ export function build(g) {
   }
   return {
     get s() { return s; }, press, multi: true,
-    begin(k) { kit = k; hooks.quiet(true); who = k.sit(); at(who, 0, .29, 0); root.add(dyn(who)); arms.forEach(a => { a.k.visible = true; a.p.copy(a.rest); a.tap = 9; }); k.me.position.set(X, .05, Z + .4); k.me.visible = false; start(); },
+    begin(k) { kit = k; hooks.quiet(true); who = k.sit(); const ma = sph(.1, k.skin).material; arms.forEach(a => a.k.traverse(o => { if (o.isMesh) o.material = ma; })); at(who, 0, .29, 0); root.add(dyn(who)); arms.forEach(a => { a.k.visible = true; a.p.copy(a.rest); a.tap = 9; }); k.me.position.set(X, .05, Z + .4); k.me.visible = false; start(); },
     down(ray) { const h = ray.intersectObject(shell)[0] || ray.intersectObjects(F.map(f => f.f), true)[0]; if (!h) return; const p = pan.worldToLocal(h.point.clone()); let b = -1, m = 9; F.forEach((f, i) => { const d = Math.hypot(p.x - f.x, p.z - f.z) / f.r; if (d < m) { m = d; b = i; } }); if (m < 1.4) press(b); },
     key(e) { const n = /^(Digit|Numpad)([1-9])$/.exec(e.code); if (n) { if (!e.repeat) press(+n[2] - 1); return true; } return false; },
     step(dt) {

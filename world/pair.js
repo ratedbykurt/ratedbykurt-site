@@ -1,4 +1,5 @@
 // Walk with your partner: two browsers connected directly to each other (WebRTC, PeerJS). Nothing is stored on a server.
+import {folk, KINDS} from './folk.js';
 import * as T from 'three';
 import * as W from './world.js';
 import {$, store, hooks, pop, closeDialog, openShop, find, shared, where} from './shops.js';
@@ -13,12 +14,12 @@ export function makePair({sc, me, visitor, roomNow, shopDoor, tree, tone, calm, 
   const status = t => { const e = $('pst'); if (e) e.textContent = t; };
   // ---------- a small message, with one thing to do
   let tt = 0; const toast = (text, cta, go) => { clearTimeout(tt); const b = $('toast'); b.replaceChildren(Object.assign(document.createElement('span'), {textContent: text})); if (cta) { const c = document.createElement('button'); c.textContent = cta; c.onclick = e => { e.stopPropagation(); b.hidden = true; go(); }; b.append(c); } b.hidden = false; tt = setTimeout(() => b.hidden = true, cta ? 9000 : 4500); };
-  const face = () => ({name: visitor.name, robe: visitor.robe, man: !!visitor.man});
+  const face = () => ({name: visitor.name, robe: visitor.robe, man: !!visitor.man, kind: visitor.kind});
   function hello() { send({t: 'hi', v: face(), g: store.get('guest', ''), basket: shared.list(), scores: store.get('scores', {}), wishes: tree.mine}); }
-  function dressPal() { if (fig) fig.parent?.remove(fig); fig = W.person(pal.robe, pal.man ? {man: 1, hair: '#33261f'} : {}); fig.userData.full = fig.scale.clone().multiplyScalar(1.3); fig.scale.copy(fig.userData.full); fig.visible = false; sc.add(fig); }
+  function dressPal() { if (fig) fig.parent?.remove(fig); fig = folk(pal); fig.userData.full = fig.scale.clone().multiplyScalar(1.3); fig.scale.copy(fig.userData.full); fig.visible = false; sc.add(fig); }
   const known = id => typeof id === 'string' && !!find(id);
   function on(m) { if (!m || typeof m !== 'object') return; seen = performance.now(); const s = String(m.s ?? '');
-    if (m.t === 'hi') { const first = !pal; pal = {name: String(m.v?.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 16), robe: /^#[0-9a-f]{6}$/i.test(m.v?.robe) ? m.v.robe : '#8A9578', man: !!m.v?.man}; dressPal(); label();
+    if (m.t === 'hi') { const first = !pal; pal = {name: String(m.v?.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 16), robe: /^#[0-9a-f]{6}$/i.test(m.v?.robe) ? m.v.robe : '#8A9578', man: !!m.v?.man, kind: KINDS.includes(m.v?.kind) ? m.v.kind : 'human'}; dressPal(); label();
       if (Array.isArray(m.basket)) m.basket.slice(0, 80).filter(known).forEach(id => shared.add(id)); their = {}; for (const k in m.scores || {}) rate(k, m.scores[k]); tree.theirs(m.wishes);
       if (first) { state = 'on'; hooks.count('Together'); if ($('pst')) closeDialog(); toast(`${who()} is here. You share one basket now.`); [523, 659, 784].forEach((f, i) => tone(f, i * .12, .9, .12)); } }
     else if (m.t === 'full') { bye = true; toast('This link is already in use by two people.'); drop(); }

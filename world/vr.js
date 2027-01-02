@@ -13,7 +13,7 @@ const LUX = {bg: '#F6F0E4', tx: '#1D3B3E', dp: '#1D5157', pc: '#E9DDC6'}, SCALE 
 const minus = n => String(n).replace('-', '−'), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), wrap = a => ((a + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI;
 // these need a keyboard, a video or the figure on the page
 const NOTE = {'Be a partner shop': 'This spot is open for one brand. Write to team@ratedbykurt.com.', 'Wish tree': 'Every paper is a wish. You can hang yours without the headset.', 'Game House': 'Five games and the Moonlight Band. You can look around here and play without the headset.', 'Free mat': 'The class is on. You can join it without the headset.', 'Say hello': 'Two guests are talking about their massage.'};
-const REST = new Set(['The cold plunge', 'The warm bench', 'The bed', 'The sand table', 'Warm stones', 'The handpan', 'The last cucumber', 'The water table', 'Moonlight Band', 'The Moonlight Band', 'The headphones', 'The armchair', 'The bookshelf', 'Window seats', 'Your passport']);
+const REST = new Set(['The cold plunge', 'The warm bench', 'The bed', 'The sand table', 'Warm stones', 'The handpan', 'The last cucumber', 'The water table', 'Moonlight Band', 'The Moonlight Band', 'The headphones', 'The armchair', 'The bookshelf', 'Window seats']);
 
 // ---------- pictures: loaded once, the panel draws itself again when one arrives
 const pics = new Map();
